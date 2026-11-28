@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T16:28:04+00:00\n"
+"POT-Creation-Date: 2026-11-28T18:12:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: send4\n"
@@ -38,8 +38,8 @@ msgstr ""
 #: includes/class-send4-admin.php:344
 #: includes/class-send4-minimum-version.php:256
 #: includes/class-send4-privacy.php:60
-#: includes/class-send4-site-health.php:359
-#: includes/class-send4-site-health.php:431
+#: includes/class-send4-site-health.php:382
+#: includes/class-send4-site-health.php:454
 msgid "Send4"
 msgstr ""
 
@@ -52,7 +52,7 @@ msgstr ""
 #: admin/views/dashboard.php:132
 #: includes/class-send4-admin.php:103
 #: includes/class-send4-admin.php:104
-#: includes/class-send4-site-health.php:279
+#: includes/class-send4-site-health.php:302
 msgid "Connection"
 msgstr ""
 
@@ -132,7 +132,7 @@ msgid "The button above needs Send4 to be able to send your browser back here. I
 msgstr ""
 
 #: admin/views/connection.php:163
-#: includes/class-send4-site-health.php:289
+#: includes/class-send4-site-health.php:312
 msgid "Client ID"
 msgstr ""
 
@@ -278,7 +278,7 @@ msgstr ""
 
 #: admin/views/dashboard.php:137
 #: admin/views/partials/app-bar.php:31
-#: includes/class-send4-site-health.php:392
+#: includes/class-send4-site-health.php:415
 msgid "Connected"
 msgstr ""
 
@@ -304,7 +304,7 @@ msgstr ""
 
 #: admin/views/dashboard.php:141
 #: admin/views/partials/app-bar.php:59
-#: includes/class-send4-site-health.php:390
+#: includes/class-send4-site-health.php:413
 msgid "Not connected"
 msgstr ""
 
@@ -340,7 +340,7 @@ msgid "vs the window before"
 msgstr ""
 
 #: admin/views/dashboard.php:213
-#: includes/class-send4-site-health.php:324
+#: includes/class-send4-site-health.php:347
 msgid "Retry queue"
 msgstr ""
 
@@ -494,7 +494,7 @@ msgstr ""
 
 #: admin/views/dashboard.php:485
 #: admin/views/forms.php:92
-#: includes/class-send4-site-health.php:353
+#: includes/class-send4-site-health.php:376
 msgid "Active"
 msgstr ""
 
@@ -562,7 +562,7 @@ msgstr ""
 
 #: admin/views/forms.php:94
 #: includes/class-send4-admin-dashboard.php:287
-#: includes/class-send4-site-health.php:353
+#: includes/class-send4-site-health.php:376
 msgid "Not installed"
 msgstr ""
 
@@ -1072,6 +1072,7 @@ msgid "Refusing to send: %s is not a Send4 address."
 msgstr ""
 
 #: includes/class-send4-api-client.php:977
+#: includes/class-send4-delivery.php:98
 msgid "The request could not be written as JSON, so it was not sent."
 msgstr ""
 
@@ -1091,15 +1092,15 @@ msgstr ""
 msgid "The submission had no phone number, so there is nobody to follow up with."
 msgstr ""
 
-#: includes/class-send4-delivery.php:145
+#: includes/class-send4-delivery.php:166
 msgid "Send4 was unreachable and the submission could not be queued for a retry: the queue table is missing or not writable."
 msgstr ""
 
-#: includes/class-send4-delivery.php:230
+#: includes/class-send4-delivery.php:251
 msgid "Queued while this site was connected to a different Send4 account, so it was not sent to this one."
 msgstr ""
 
-#: includes/class-send4-delivery.php:304
+#: includes/class-send4-delivery.php:325
 msgid "The stored envelope could not be read."
 msgstr ""
 
@@ -1124,36 +1125,36 @@ msgid "You do not have permission to update plugins."
 msgstr ""
 
 #. translators: Screen-reader name of the country button. Keep ${countryName} and ${dialCode} exactly as written; the picker fills them in.
-#: includes/class-send4-phone-field.php:496
+#: includes/class-send4-phone-field.php:497
 msgid "Change the country of the phone number, currently ${countryName} (${dialCode})"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:497
+#: includes/class-send4-phone-field.php:498
 msgid "Choose the country of the phone number"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:498
+#: includes/class-send4-phone-field.php:499
 msgid "List of countries"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:499
+#: includes/class-send4-phone-field.php:500
 msgid "Search countries"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:500
+#: includes/class-send4-phone-field.php:501
 msgid "Clear search"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:501
+#: includes/class-send4-phone-field.php:502
 msgid "No countries found"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:502
+#: includes/class-send4-phone-field.php:503
 msgid "1 country found"
 msgstr ""
 
 #. translators: %d: number of countries matching the search.
-#: includes/class-send4-phone-field.php:504
+#: includes/class-send4-phone-field.php:505
 #, php-format
 msgid "%d countries found"
 msgstr ""
@@ -1214,7 +1215,7 @@ msgid "Open the Connection screen"
 msgstr ""
 
 #: includes/class-send4-site-health.php:111
-#: includes/class-send4-site-health.php:394
+#: includes/class-send4-site-health.php:417
 msgid "Send4 could not be reached"
 msgstr ""
 
@@ -1300,65 +1301,65 @@ msgstr ""
 msgid "A submission Send4 cannot take straight away is kept in a queue on this site and retried for about a day and a half. The queue is empty."
 msgstr ""
 
-#: includes/class-send4-site-health.php:275
+#: includes/class-send4-site-health.php:298
 msgid "Plugin version"
 msgstr ""
 
-#: includes/class-send4-site-health.php:284
+#: includes/class-send4-site-health.php:307
 msgid "Account"
 msgstr ""
 
-#: includes/class-send4-site-health.php:285
-#: includes/class-send4-site-health.php:290
-#: includes/class-send4-site-health.php:299
+#: includes/class-send4-site-health.php:308
+#: includes/class-send4-site-health.php:313
+#: includes/class-send4-site-health.php:322
 msgid "None"
 msgstr ""
 
-#: includes/class-send4-site-health.php:294
+#: includes/class-send4-site-health.php:317
 msgid "Send4 URL"
 msgstr ""
 
-#: includes/class-send4-site-health.php:298
+#: includes/class-send4-site-health.php:321
 msgid "Plugin version Send4 asks for"
 msgstr ""
 
-#: includes/class-send4-site-health.php:303
+#: includes/class-send4-site-health.php:326
 msgid "Forms sending to Send4"
 msgstr ""
 
 #. translators: 1: the number of forms that send to Send4. 2: the number of forms with Send4 settings.
-#: includes/class-send4-site-health.php:306
+#: includes/class-send4-site-health.php:329
 #, php-format
 msgid "%1$s of %2$s set up"
 msgstr ""
 
-#: includes/class-send4-site-health.php:313
+#: includes/class-send4-site-health.php:336
 msgid "Queue table"
 msgstr ""
 
-#: includes/class-send4-site-health.php:314
+#: includes/class-send4-site-health.php:337
 msgid "Missing"
 msgstr ""
 
 #. translators: 1: submissions being retried. 2: submissions that ran out of retries. 3: submissions Send4 refused.
-#: includes/class-send4-site-health.php:327
+#: includes/class-send4-site-health.php:350
 #, php-format
 msgid "Being retried: %1$s. Ran out of retries: %2$s. Refused by Send4: %3$s."
 msgstr ""
 
-#: includes/class-send4-site-health.php:345
+#: includes/class-send4-site-health.php:368
 msgid "Next retry run"
 msgstr ""
 
-#: includes/class-send4-site-health.php:346
+#: includes/class-send4-site-health.php:369
 msgid "Not scheduled"
 msgstr ""
 
-#: includes/class-send4-site-health.php:396
+#: includes/class-send4-site-health.php:419
 msgid "Send4 refused the connection"
 msgstr ""
 
-#: includes/class-send4-site-health.php:398
+#: includes/class-send4-site-health.php:421
 msgid "Connected, not checked in the last few minutes"
 msgstr ""
 
