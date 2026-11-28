@@ -1,4 +1,4 @@
-=== Send4 – AI SMS Lead Follow-up for Contact Forms ===
+=== AI SMS & Email Lead Follow-up for Contact Forms by Send4 ===
 Contributors: send4
 Tags: sms, lead follow-up, lead generation, contact form 7, wpforms
 Requires at least: 6.2
@@ -8,7 +8,7 @@ Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-SMS lead follow-up for Contact Form 7, WPForms, Gravity Forms and Elementor Pro: an AI assistant texts each new lead in about a minute.
+AI SMS and email lead follow-up for Contact Form 7, WPForms, Gravity Forms and Elementor Pro. Each new lead gets a text in about a minute.
 
 == Description ==
 
@@ -21,6 +21,7 @@ Most leads that come through a contact form go cold before anybody answers them.
 = 💬 What Send4 does with a lead =
 
 * **SMS lead follow-up.** A flow in Send4 texts each new form lead, and it is a two-way SMS conversation, not a one-way notification.
+* **Email follow-up.** It answers by email too, from a Send4 address, and the lead can reply to that like any other email.
 * **Lead qualification.** The AI assistant asks the questions you would ask yourself, before a salesperson spends time on the lead.
 * **Appointment booking.** It offers a time for a call, and the booking goes on your Send4 calendar.
 * **Round-robin lead routing.** Each qualified lead goes to the next salesperson in turn.
@@ -30,7 +31,7 @@ Most leads that come through a contact form go cold before anybody answers them.
 
 In Send4 you decide what happens to a lead in a visual flow builder, with no code. A flow starts from a trigger, here your WordPress form, and each step is a card you connect to the next: Send message, Collect fields, Schedule appointment, Transfer to human, Assign member, Alert. Start from a ready-made flow or an empty one, run it in the Test drawer as a pretend lead before anyone is texted, and switch it on.
 
-= 📣 An AI SDR for inbound and outbound =
+= 📣 Inbound and outbound =
 
 Inbound: every lead that comes in through your forms gets an answer, is asked your qualifying questions and is offered a call. Outbound: text a list you already have with an SMS campaign, and the AI assistant handles the replies the same way, down to the booking. Anyone who texts STOP is opted out.
 
@@ -118,9 +119,9 @@ Contact Form 7, WPForms (including Lite), Gravity Forms and Elementor Pro are su
 
 Yes, in Send4. The flow you build there decides what the AI assistant does with each lead: lead qualification with your own questions, appointment booking on your Send4 calendar, and round-robin lead routing to the next salesperson. The plugin's part is getting every form submission there.
 
-= Is this two-way SMS? =
+= Is Send4 an AI SDR? =
 
-Yes. The lead can answer the text and the AI assistant replies, for as long as the conversation takes. A person on your team can take over at any point, and anyone who texts STOP is opted out.
+It does the inbound half of that job: it answers each new lead by text or email, asks your qualifying questions, books the call and gives the lead to the next salesperson. It can also text a list you already have with a campaign and handle the replies. It does not prospect, and it does not send cold outreach.
 
 = Does Send4 work with Twilio or Vonage? =
 
@@ -162,6 +163,7 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 == Changelog ==
 
 = 0.2.3 =
+* The plugin is now called "AI SMS & Email Lead Follow-up for Contact Forms by Send4" in the directory and on the Plugins screen. Nothing else about it changes.
 * Tools → Site Health now reports on Send4. Two tests say whether this site is connected, and whether form submissions are stuck on their way to Send4: waiting with nothing sending them, which usually means WP-Cron is not running, or never delivered. Nothing is sent to Send4 to produce them.
 * Site Health's Info tab has a Send4 section with what a support request needs: the plugin version, the connection, the retry queue and which form plugins are active. Copying the site info leaves out your account name and client ID.
 * The Send4 screens are tidier: checkboxes line up with their labels, cards are evenly spaced, and the Flows listening card on the dashboard no longer runs to its border.

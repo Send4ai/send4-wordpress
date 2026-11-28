@@ -360,6 +360,14 @@ No. Until you start connecting the site, the plugin makes no outbound requests a
 
 </details>
 
+<details>
+<summary>Is this two-way SMS?</summary>
+
+Yes. The lead can answer the text and the AI assistant replies, for as long as the conversation
+takes. A person on your team can take over at any point, and anyone who texts STOP is opted out.
+
+</details>
+
 ## Contributing
 
 Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the local
