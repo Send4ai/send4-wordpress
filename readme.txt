@@ -37,7 +37,7 @@ In Send4 you decide what happens to a lead in a visual flow builder, with no cod
 
 = 📣 Inbound and outbound =
 
-Inbound: each lead from a form you turned on gets an answer, and your flow decides the rest: your qualifying questions, an offer of a call, a handover to your team. Outbound: text a list you already have with an SMS campaign, and the AI assistant handles the replies the same way, down to the booking. Anyone who texts STOP is opted out.
+Inbound: each lead from a form you turned on gets an answer, and your flow decides the rest: your qualifying questions, an offer of a call, a handover to your team. Outbound: text or email a list you bring with a campaign, and the AI assistant handles the replies the same way, down to the booking. That can be cold outreach: who is on the list is your decision, and so is making sure you are allowed to contact them. Anyone who texts STOP is opted out.
 
 = ✉️ Two-way SMS and two-way email =
 
@@ -126,7 +126,7 @@ It keeps going. The AI assistant answers what the lead writes back, message afte
 
 = Is Send4 an AI SDR? =
 
-It does the inbound half of that job. With the flow you build, it answers each new lead by text or email, asks your qualifying questions, books the call and gives the lead to the next salesperson. It can also text a list you already have with a campaign and handle the replies. It does not prospect, and it does not send cold outreach.
+It does both halves of that job. Inbound, with the flow you build, it answers each new lead by text or email, asks your qualifying questions, books the call and gives the lead to the next salesperson. Outbound, a campaign texts or emails a list you bring, and the AI assistant handles the replies, down to the booking. That can be cold outreach: who is on the list is your decision, and so is making sure you are allowed to contact them. What Send4 does not do is find the contacts for you.
 
 = Does Send4 work with Twilio or Vonage? =
 
