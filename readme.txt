@@ -16,9 +16,9 @@ Send4 is SMS lead follow-up for WordPress forms. When someone submits a Contact 
 
 Most leads that come through a contact form go cold before anybody answers them. The name for that gap is speed to lead, or lead response time: how long a new lead waits for the first reply. Send4 brings it down to about a minute, without anyone on your team watching the inbox.
 
-[What it does for your site](https://send4.ai/integrations/wordpress) | [Send4](https://send4.ai) | [Source code on GitHub](https://github.com/Send4ai/send4-wordpress)
+👉 [What it does for your site](https://send4.ai/integrations/wordpress) | [Send4](https://send4.ai) | [Source code on GitHub](https://github.com/Send4ai/send4-wordpress)
 
-= What Send4 does with a lead =
+= 💬 What Send4 does with a lead =
 
 * **SMS lead follow-up.** A flow in Send4 texts each new form lead, and it is a two-way SMS conversation, not a one-way notification.
 * **Lead qualification.** The AI assistant asks the questions you would ask yourself, before a salesperson spends time on the lead.
@@ -26,7 +26,7 @@ Most leads that come through a contact form go cold before anybody answers them.
 * **Round-robin lead routing.** Each qualified lead goes to the next salesperson in turn.
 * **A person can take over.** Anyone on your team can step into a conversation whenever they want to.
 
-= What the plugin does =
+= 🔌 What the plugin does =
 
 * **No code, no webhooks.** Connect with one button, pick the field that holds the phone number, and turn the form on.
 * **Works with the forms you have.** Contact Form 7, WPForms (including Lite), Gravity Forms and Elementor Pro.
@@ -36,22 +36,26 @@ Most leads that come through a contact form go cold before anybody answers them.
 * **Nothing hidden.** A dashboard in wp-admin shows what was sent for each form, what is waiting to be retried, and which Send4 flows are listening.
 * **Site Health and WP-CLI.** Tools → Site Health reports on the connection and the retry queue, and `wp send4 status` prints both from a shell.
 
-= How it works =
+= ⚙️ How it works =
 
 1. A visitor submits one of your forms.
 2. The plugin sends the submission to Send4. Your visitor sees their usual confirmation and is not kept waiting.
 3. In Send4, a flow, the workflow you build for that form, takes over: the AI assistant texts the lead, asks your qualifying questions, books a call on your Send4 calendar and hands the lead to your team.
 
-= What you need =
+= 🤖 Works with Claude and ChatGPT =
+
+Send4 has an MCP server. People in your Send4 workspace can connect their own AI assistant, such as Claude, ChatGPT, Grok, Mistral Vibe or Perplexity, and ask in their own words how your form leads are doing: which flow lost the most people this week, or why a conversation stopped. It is switched on in Send4, and it is separate from the AI assistant that texts your leads.
+
+= ✅ What you need =
 
 **A Send4 account and a number to text from.** Send4 is a paid service; this plugin is the WordPress half of it. Send4 texts your leads through your own Twilio or Vonage account, which you connect in Send4. Until everything is in place, the plugin's dashboard lists what is still missing, with a link to fix each step in Send4.
 
-= Bugs and security =
+= 🐞 Bugs and security =
 
 * Found a bug? [Open an issue on GitHub](https://github.com/Send4ai/send4-wordpress/issues).
 * Found a security problem? Please report it privately, as the [security policy](https://github.com/Send4ai/send4-wordpress/security/policy) describes.
 
-= Trademarks =
+= 📝 Trademarks =
 
 Contact Form 7, WPForms, Gravity Forms, Elementor, Twilio and Vonage are trademarks of their respective owners. Send4 is not affiliated with or endorsed by them.
 
@@ -83,6 +87,13 @@ Use one API key per website. Send4 binds a key to the site it was created for an
 
 == Frequently Asked Questions ==
 
+= Installation instructions =
+
+1. In WordPress, open **Plugins → Add Plugin**, search for Send4, then select **Install Now** and **Activate**.
+2. Open **Send4 → Connection** and select **Connect with Send4**. Sign in to Send4, check the site address and approve it; you are brought back to WordPress, connected.
+3. Open **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number, tick **Send submissions from this form to Send4** and save.
+4. In Send4, create a flow whose trigger is **WordPress form**, tick the forms it should listen for, and turn it on.
+
 = How do I text a lead as soon as they submit a contact form? =
 
 Connect the plugin to Send4, then go to **Send4 → Forms & Triggers**, pick the form, choose the field that holds the phone number and turn the form on. In Send4, a flow with a **WordPress form** trigger texts each new lead in about a minute. The steps are the same for Contact Form 7, WPForms, Gravity Forms and Elementor Pro.
@@ -98,6 +109,18 @@ Yes, in Send4. The flow you build there decides what the AI assistant does with 
 = Is this two-way SMS? =
 
 Yes. The lead can answer the text and the AI assistant replies, for as long as the conversation takes. A person on your team can take over at any point, and anyone who texts STOP is opted out.
+
+= Does Send4 work with Twilio or Vonage? =
+
+Yes, and to text your leads it needs one of them: Send4 sends and receives texts through your own Twilio or Vonage account. You add the account's keys and your number in Send4 once, and every flow can use them. Twilio or Vonage bills each text to your own account, and Send4 does not add a fee per message. [How to connect Twilio or Vonage](https://send4.ai/support/own-twilio-or-vonage/).
+
+= Is technical knowledge required? =
+
+No code, and nothing to set up on your server. In WordPress it is three steps: connect with one button, pick the field that holds the phone number, turn the form on. In Send4 you build the flow from a ready-made one or card by card. The one part that takes some care is connecting Twilio or Vonage: you copy keys from their dashboard into Send4, and paste the addresses Send4 shows you back into theirs. The help centre walks through it.
+
+= Can I use Send4 with ChatGPT or Claude? =
+
+Yes. Send4 has an MCP server, so people in your workspace can connect their own AI assistant, such as Claude, ChatGPT, Grok, Mistral Vibe or Perplexity, or a code editor, and ask about your flows, campaigns and usage in their own words: "Which flow lost the most people this week?" or "Why did yesterday's conversation from the quote form stop?". An admin switches it on in Send4 under **Settings → Integrations → AI assistants** and decides what a connected assistant may read and change. To begin with it can read and changes nothing. This is part of Send4, not of this plugin, and it is separate from the AI assistant that texts your leads. [How to allow AI assistants](https://send4.ai/support/allow-ai-assistants/).
 
 = Do I need a phone number field? =
 
@@ -169,6 +192,10 @@ No. If a field already has a picker, Send4 leaves it alone, and the check on sub
 = Does it phone home if I do not configure it? =
 
 No. Until you start connecting the site, the plugin makes no outbound requests at all.
+
+= How can I reach the support team? =
+
+Email support@send4.ai, or look in the [help centre](https://send4.ai/support/). For a problem with the plugin itself you can also post in the [support forum on WordPress.org](https://wordpress.org/support/plugin/send4/) or [open an issue on GitHub](https://github.com/Send4ai/send4-wordpress/issues). It helps to include the **Send4** section from **Tools → Site Health → Info**: it has the plugin version, the connection and the retry queue, and copying it leaves out your account name and client ID.
 
 == Third-party libraries ==
 
