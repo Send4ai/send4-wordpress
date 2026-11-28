@@ -17,15 +17,15 @@
 	2  Send4's flow builder: app/flow-builder.png
 	3  setting a form up, a recording that fills the card
 	4  a visitor sending the form, a recording
-	5  an email conversation on the Business plan, drawn here
+	5  an email conversation, drawn here
 	6  an SMS campaign: app/campaign.png
 	7  somebody's own AI assistant, connected to Send4 over MCP, asked to build
 	   the flow for a WordPress form and then to switch it on; drawn here, and
 	   window.play() plays it, once for each time the page is loaded
 	8  the plugin's dashboard, beside a headline
-	9  Site Health, beside a headline
+	9  Send4's analytics and where conversations stop, drawn here
 
-	Cards 3, 4, 8 and 9 show a screen of the plugin in a frame: ?src= gives the
+	Cards 3, 4 and 8 show a screen of the plugin in a frame: ?src= gives the
 	address, on the same origin as this page, of a WordPress site running the
 	plugin. The two pictures in app/ are the website's own drawings of the app,
 	taken from send4.ai. The window in card 7 is nobody's product: it is not
@@ -98,6 +98,24 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 .letter.lead { align-self: flex-start; border: 1px solid #e2e8f0; border-radius: 16px 16px 16px 5px; }
 .letter.ai { align-self: flex-end; background: #0f172a; color: #f8fafc; border-radius: 16px 16px 5px 16px; }
 .mail .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+/* Analytics: four figures, and the step at which conversations stop. */
+.stats { position: absolute; left: 648px; top: 92px; width: 868px; height: 716px; border-radius: 16px; background: #fff; border: 1px solid #cbd5e1; padding: 28px 32px; display: flex; flex-direction: column; }
+.stats header { display: flex; align-items: baseline; gap: 14px; font-size: 20px; font-weight: 600; }
+.stats header small { font-size: 16px; font-weight: 500; color: #64748b; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
+.tiles div { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px 18px; }
+.tiles small { display: block; font-size: 15px; font-weight: 500; color: #64748b; }
+.tiles b { display: block; margin-top: 8px; font-size: 56px; line-height: 1; font-weight: 600; letter-spacing: -.055em; }
+.stats h2 { margin-top: 30px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #047857; }
+.stops { margin-top: 18px; display: flex; flex-direction: column; gap: 26px; }
+.stops div { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; font-size: 21px; }
+.stops b { font-weight: 500; }
+.stops span { color: #64748b; }
+.stops i { grid-column: 1 / -1; height: 12px; border-radius: 999px; background: #f1f5f9; overflow: clip; }
+.stops i::before { content: ""; display: block; height: 100%; width: var(--w); border-radius: 999px; background: #059669; }
+.stops div.most i::before { background: #0f172a; }
+.stats p { margin-top: auto; align-self: flex-start; border-radius: 999px; background: #ecfdf5; color: #047857; padding: 6px 15px; font-size: 16px; font-weight: 600; }
 
 /* Card 1: the conversation, and what Send4 has done by the end of it. */
 .talk { position: absolute; left: 648px; top: 92px; width: 452px; height: 716px; border-radius: 16px; background: #fff; border: 1px solid #cbd5e1; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
@@ -227,6 +245,26 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 
 	<div class="shot" id="shot" hidden><img id="picture" alt=""></div>
 
+	<div id="stats" hidden>
+		<div class="stats">
+			<header>Analytics <small>Website leads · last 30 days</small></header>
+			<div class="tiles">
+				<div><small>Conversations</small><b>31</b></div>
+				<div><small>Replied</small><b>24</b></div>
+				<div><small>Details collected</small><b>19</b></div>
+				<div><small>Calls booked</small><b>11</b></div>
+			</div>
+			<h2>Where conversations stop</h2>
+			<div class="stops">
+				<div style="--w: 100%"><b>Send message</b><span>31 started</span><i></i></div>
+				<div style="--w: 77%"><b>Collect fields</b><span>24 answered</span><i></i></div>
+				<div style="--w: 61%" class="most"><b>Schedule appointment</b><span>19 were offered a time</span><i></i></div>
+				<div style="--w: 35%"><b>Booked</b><span>11 took it</span><i></i></div>
+			</div>
+			<p>Most stop at Schedule appointment: 8 did not take the time offered</p>
+		</div>
+	</div>
+
 	<div id="mail" hidden>
 		<div class="mail">
 			<header>Rachel Hughes <small>rachel@example.org</small><span>Email</span></header>
@@ -253,11 +291,11 @@ const CARDS = {
 	2: { wide: true, shot: 'app/flow-builder.png', eyebrow: 'No-code flow builder', plain: 'Build the flow card by card.', accent: 'No code.' },
 	3: { wide: true, eyebrow: 'Set-up', plain: 'Pick the phone field.', accent: 'Turn the form on.', address: 'your-site.example/wp-admin' },
 	4: { wide: true, eyebrow: 'On your site', plain: 'A visitor sends the form.', accent: 'Send4 has the lead.', address: 'your-site.example/request-a-quote' },
-	5: { mail: true, eyebrow: 'Two-way email', plain: 'Email leads get an answer too.', accent: 'On the Business plan.', sub: 'The AI assistant replies by email from a Send4 address, asks your questions and hands over to your team.' },
+	5: { mail: true, eyebrow: 'Two-way email', plain: 'Email leads get an answer too.', accent: 'And they can reply.', sub: 'The AI assistant replies by email from a Send4 address, asks your questions and hands over to your team.' },
 	6: { wide: true, shot: 'app/campaign.png', eyebrow: 'AI SDR, inbound and outbound', plain: 'Answer every new lead.', accent: 'Text your list too.' },
 	7: { ask: true, eyebrow: 'MCP', plain: 'Ask Claude or ChatGPT.', accent: 'Send4 builds the flow.', sub: 'Connect your own AI assistant to Send4 over MCP and ask it, in your own words, for the flow behind your WordPress form.' },
 	8: { eyebrow: 'Dashboard', plain: 'See what was sent,', accent: 'form by form.', sub: 'Where each submission ended up in the last 30 days: delivered, already received, no flow listening or failed.', address: 'your-site.example/wp-admin' },
-	9: { eyebrow: 'Site Health', plain: 'The connection and the queue,', accent: 'in Site Health.', sub: 'With a section to copy into a support request.', address: 'your-site.example/wp-admin' },
+	9: { stats: true, eyebrow: 'Analytics', plain: 'See where leads drop off.', accent: 'Change that step.', sub: 'Conversations started, replies, details collected and bookings over time, and the card where conversations stop.' },
 };
 
 const query = new URLSearchParams( location.search );
@@ -280,6 +318,8 @@ if ( card.address ) {
 } else if ( card.shot ) {
 	document.getElementById( 'shot' ).hidden = false;
 	document.getElementById( 'picture' ).src = card.shot;
+} else if ( card.stats ) {
+	document.getElementById( 'stats' ).hidden = false;
 } else if ( card.mail ) {
 	document.getElementById( 'mail' ).hidden = false;
 } else if ( card.ask ) {

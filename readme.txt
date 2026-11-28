@@ -32,11 +32,15 @@ In Send4 you decide what happens to a lead in a visual flow builder, with no cod
 
 = 📣 An AI SDR for inbound and outbound =
 
-Inbound: every lead that comes in through your forms gets an answer, is asked your qualifying questions and is offered a call. Outbound: on the Business plan you can text a list you already have with an SMS campaign, and the AI assistant handles the replies the same way, down to the booking. Anyone who texts STOP is opted out.
+Inbound: every lead that comes in through your forms gets an answer, is asked your qualifying questions and is offered a call. Outbound: text a list you already have with an SMS campaign, and the AI assistant handles the replies the same way, down to the booking. Anyone who texts STOP is opted out.
 
 = ✉️ Two-way SMS and two-way email =
 
-SMS is on every plan, through your own Twilio or Vonage number, and the lead can answer every text. On the Business plan the AI assistant answers email too: it replies from a Send4 address, the lead replies to that like any other email, and a person on your team can take over. AI replies to email are not part of the trial.
+SMS and email are on every plan. Texts go through your own Twilio or Vonage number, and the lead can answer every one. The AI assistant answers email too: it replies from a Send4 address, the lead replies to that like any other email, and a person on your team can take over.
+
+= 📊 Analytics and drop-off =
+
+Send4 counts what happens after the form: conversations started, replies, details collected and bookings, over time and for each flow. The drop-off report shows the card at which conversations stop, so you know which question to change.
 
 = 🔌 What the plugin does =
 
@@ -149,11 +153,11 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 2. Send4's no-code flow builder: a WordPress form starts the flow, and Send message, Collect fields and Schedule appointment are cards you connect. The Test drawer runs it as a pretend lead.
 3. Setting up a form in wp-admin: from the dashboard to the forms list, pick the field that holds the phone number, turn the form on, save.
 4. On your site: a visitor chooses a country in the picker, the number is written with its country code, the form is sent, and the delivery shows on the Send4 dashboard.
-5. Two-way email, on the Business plan: the AI assistant answers an email lead, asks your questions and offers a call. The conversation is an illustration.
-6. Outbound: an SMS campaign in Send4, with the AI assistant handling the replies and booking calls. Campaigns are on the Business plan.
+5. Two-way email: the AI assistant answers an email lead, asks your questions and offers a call. The conversation is an illustration.
+6. Outbound: an SMS campaign in Send4, with the AI assistant handling the replies and booking calls.
 7. Your own AI assistant, connected to Send4 over MCP: ask it for the flow behind a WordPress form, and it saves one as a draft for you to switch on. The window is an illustration.
 8. Send4 → Dashboard: where submissions ended up in the last 30 days, and what was sent for each form.
-9. Tools → Site Health → Info: the connection, the retry queue and the form plugins found, ready to copy into a support request.
+9. Analytics in Send4: conversations, replies, details collected and calls booked, and the card at which conversations stop. The figures are an illustration.
 
 == Changelog ==
 
@@ -162,7 +166,7 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 * Site Health's Info tab has a Send4 section with what a support request needs: the plugin version, the connection, the retry queue and which form plugins are active. Copying the site info leaves out your account name and client ID.
 * The Send4 screens are tidier: checkboxes line up with their labels, cards are evenly spaced, and the Flows listening card on the dashboard no longer runs to its border.
 * Fixed: when the phone field sits inside its label, the way Contact Form 7's default form writes its fields, choosing a country in the picker opened the list of countries again, and a click on the label opened the list instead of the field.
-* The plugin directory has a new description and banner, an animated icon, and nine new screenshots. Four are animated: the text conversation, setting up a form, a visitor sending one, and your own AI assistant building a flow. Three show Send4 itself: the flow builder, an email conversation and a campaign.
+* The plugin directory has a new description and banner, an animated icon, and nine new screenshots. Four are animated: the text conversation, setting up a form, a visitor sending one, and your own AI assistant building a flow. Four show Send4 itself: the flow builder, an email conversation, a campaign and its analytics.
 
 = 0.2.2 =
 * Listing assets for WordPress.org: the plugin directory now has Send4's icon, banner and screenshots.
