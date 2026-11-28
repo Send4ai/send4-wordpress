@@ -147,7 +147,7 @@ class Send4_Site_Health_Test extends Send4_Test_Case {
 		$result = Send4_Site_Health::test_connection();
 
 		$this->assertSame( 'critical', $result['status'] );
-		$this->assertStringContainsString( esc_html( Send4_Connection::outage_message( 'rejected' ) ), $result['description'] );
+		$this->assertStringContainsString( 'Form submissions are not being delivered until it is fixed', $result['description'] );
 	}
 
 	/**
@@ -161,7 +161,7 @@ class Send4_Site_Health_Test extends Send4_Test_Case {
 		$result = Send4_Site_Health::test_connection();
 
 		$this->assertSame( 'recommended', $result['status'] );
-		$this->assertStringContainsString( esc_html( Send4_Connection::outage_message( 'unreachable' ) ), $result['description'] );
+		$this->assertStringContainsString( 'Form submissions are being queued', $result['description'] );
 	}
 
 	/**

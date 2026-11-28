@@ -163,6 +163,7 @@ class Send4_Admin_Outage_Test extends Send4_Test_Case {
 		$this->assertSame( 1, $this->http->requestCount(), 'A cached failure must not be asked again.' );
 
 		$expires = (int) get_option( '_transient_timeout_' . Send4_Connection::HANDSHAKE_CACHE );
+		$this->assertGreaterThan( time(), $expires, 'A cached failure with no expiry would never be asked again.' );
 		$this->assertLessThanOrEqual( time() + Send4_Connection::HANDSHAKE_FAILURE_S, $expires );
 	}
 
