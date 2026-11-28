@@ -258,6 +258,7 @@
 		var state = {
 			input: input,
 			iti: iti,
+			wrapper: input.closest( '.iti' ),
 			target: target,
 			status: status,
 			compact: patternRefusesSpaces( input ),
@@ -304,7 +305,7 @@
 		if ( ! listening ) {
 			listening = true;
 			window.addEventListener( 'submit', onSubmit, true );
-			document.addEventListener( 'click', onLabelClick );
+			document.addEventListener( 'click', onLabelClick, true );
 			window.addEventListener( 'reset', function ( event ) {
 				if ( event.target instanceof HTMLFormElement ) {
 					reseedSoon( event.target );
@@ -711,11 +712,12 @@
 		}
 
 		states.some( function ( state ) {
-			var wrapper = state.input.closest( '.iti' );
+			var wrapper = state.wrapper;
 
 			// Only where the label would press this picker's own button. A label
-			// that names the field, or any other control, with `for` is left to it.
-			if ( state.released || ! wrapper || ! label.contains( state.input ) || ! label.control || label.control === state.input || ! wrapper.contains( label.control ) ) {
+			// that names the field, or any other control, with `for` is left to
+			// it, and so is a picker another script has put in this one's place.
+			if ( state.released || ! wrapper || ! wrapper.contains( state.input ) || ! label.contains( state.input ) || ! label.control || label.control === state.input || ! wrapper.contains( label.control ) ) {
 				return false;
 			}
 
