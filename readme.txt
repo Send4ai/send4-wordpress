@@ -37,7 +37,7 @@ In Send4 you decide what happens to a lead in a visual flow builder, with no cod
 
 = 📣 Inbound and outbound =
 
-Inbound: every lead that comes in through your forms gets an answer, is asked your qualifying questions and is offered a call. Outbound: text a list you already have with an SMS campaign, and the AI assistant handles the replies the same way, down to the booking. Anyone who texts STOP is opted out.
+Inbound: each lead from a form you turned on gets an answer, and your flow decides the rest: your qualifying questions, an offer of a call, a handover to your team. Outbound: text a list you already have with an SMS campaign, and the AI assistant handles the replies the same way, down to the booking. Anyone who texts STOP is opted out.
 
 = ✉️ Two-way SMS and two-way email =
 
@@ -60,7 +60,7 @@ Send4 counts what happens after the form: conversations started, replies, detail
 = ⚙️ How it works =
 
 1. A visitor submits one of your forms.
-2. The plugin sends the submission to Send4. Your visitor sees their usual confirmation and is not kept waiting.
+2. The plugin sends the submission to Send4. Your visitor sees their usual confirmation; if Send4 is slow to answer, the plugin stops waiting and sends it again later from its queue.
 3. In Send4, a flow, the workflow you build for that form, takes over: the AI assistant texts the lead, answers whatever they write back, asks your qualifying questions, books a call on your Send4 calendar and hands the lead to your team.
 
 = 🤖 Works with Claude and ChatGPT =
@@ -85,7 +85,7 @@ Contact Form 7, WPForms, Gravity Forms, Elementor, Twilio and Vonage are tradema
 This plugin sends data to Send4 (https://send4.ai), the service it integrates with. Nothing is transmitted until you start connecting the site to Send4, and no visitor's submission is sent until you also enable a form.
 
 * **Connecting.** Pressing **Connect with Send4** sends your site's address and the address of this plugin's Connection screen in wp-admin, so that Send4 can create an API key bound to this site and send you back here to finish; the one-time code it returns is then exchanged for that key. If you paste an API key instead, the key is sent to Send4 to obtain an access token and to confirm which account it belongs to.
-* **What is sent:** for each submission on an enabled form — the phone number, name and email address you mapped, the remaining form fields, the form's name and key, your site URL, and a random submission identifier used to avoid sending the same lead twice.
+* **What is sent:** for each submission on an enabled form — the phone number, name and email address you mapped, the remaining form fields except password and card-payment fields, the form's name and key, your site URL, and a random submission identifier used to avoid sending the same lead twice.
 * **When:** at the moment the form is submitted, and again on retry if the first attempt failed.
 * **Where:** to `https://app.send4.ai` by default, over HTTPS.
 * **A list of your forms.** So that Send4 can offer your forms by name when you build a flow, the plugin also sends a description of every form it detects: the form's name and key, whether you have enabled it here, and each field's label and type. **No submitted values are included** — this describes the shape of your forms, not anything a visitor typed. It is sent when you connect the site (before any form is enabled), when you change a form's settings, once a day, and when you press **Sync forms to Send4**.
@@ -103,6 +103,7 @@ Because the data you forward includes personal information about your visitors, 
 3. Prefer to paste a key? In your Send4 dashboard, create an API key with the **WordPress plugin** permission, copy the client ID and secret (the secret is shown only once), and paste both on the same screen instead.
 4. Go to **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number, and enable it.
 5. In Send4, create a flow whose trigger is **WordPress form**, and tick the forms it should listen for — they are listed by name, because the plugin reports them. Choose "All forms" to accept every form on this site.
+6. Turn the flow on. Until it is on, nobody is texted.
 
 Use one API key per website. Send4 binds a key to the site it was created for and refuses submissions that arrive from anywhere else.
 
