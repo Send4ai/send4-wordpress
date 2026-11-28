@@ -8,11 +8,13 @@ Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI SMS and email lead follow-up for Contact Form 7, WPForms, Gravity Forms and Elementor Pro. Each new lead gets a text in about a minute.
+AI SMS and email lead follow-up for Contact Form 7, WPForms, Gravity Forms and Elementor Pro: a real conversation, starting in about a minute.
 
 == Description ==
 
 Send4 is SMS lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms, Gravity Forms or Elementor Pro form, this plugin hands the submission to your Send4 account, and an AI assistant texts that person in about a minute: it answers their questions, asks your qualifying questions, and books a call.
+
+It is a conversation, not one automatic reply. The AI assistant keeps talking with the lead: every reply they send gets an answer. It writes those answers itself, for that lead and what they just said, and it reads each reply to decide what comes next in the flow you built: answer the question, ask the next one, offer a time for a call, or hand over to a person.
 
 Most leads that come through a contact form go cold before anybody answers them. The name for that gap is speed to lead, or lead response time: how long a new lead waits for the first reply. Send4 brings it down to about a minute, without anyone on your team watching the inbox.
 
@@ -20,7 +22,9 @@ Most leads that come through a contact form go cold before anybody answers them.
 
 = 💬 What Send4 does with a lead =
 
-* **SMS lead follow-up.** A flow in Send4 texts each new form lead, and it is a two-way SMS conversation, not a one-way notification.
+* **SMS lead follow-up.** A flow in Send4 texts each new form lead and keeps the conversation going: every reply the lead sends gets an answer. It is two-way SMS, not a one-way notification.
+* **Written for that lead.** The AI assistant writes its replies itself, from what the lead just said and what your form already told it. Where you want your exact words, you write them into the flow.
+* **It decides what comes next.** It reads each reply and follows the path of your flow that fits: answer a question, ask the next one, offer a time, or hand over to a person.
 * **Email follow-up.** It answers by email too, from a Send4 address, and the lead can reply to that like any other email.
 * **Lead qualification.** The AI assistant asks the questions you would ask yourself, before a salesperson spends time on the lead.
 * **Appointment booking.** It offers a time for a call, and the booking goes on your Send4 calendar.
@@ -57,7 +61,7 @@ Send4 counts what happens after the form: conversations started, replies, detail
 
 1. A visitor submits one of your forms.
 2. The plugin sends the submission to Send4. Your visitor sees their usual confirmation and is not kept waiting.
-3. In Send4, a flow, the workflow you build for that form, takes over: the AI assistant texts the lead, asks your qualifying questions, books a call on your Send4 calendar and hands the lead to your team.
+3. In Send4, a flow, the workflow you build for that form, takes over: the AI assistant texts the lead, answers whatever they write back, asks your qualifying questions, books a call on your Send4 calendar and hands the lead to your team.
 
 = 🤖 Works with Claude and ChatGPT =
 
@@ -115,9 +119,9 @@ Use one API key per website. Send4 binds a key to the site it was created for an
 
 Contact Form 7, WPForms (including Lite), Gravity Forms and Elementor Pro are supported today. Each one is a small adapter class; ask us and we will add yours.
 
-= Does it qualify leads and book appointments? =
+= Does the AI assistant reply once, or keep the conversation going? =
 
-Yes, in Send4. The flow you build there decides what the AI assistant does with each lead: lead qualification with your own questions, appointment booking on your Send4 calendar, and round-robin lead routing to the next salesperson. The plugin's part is getting every form submission there.
+It keeps going. Every reply the lead sends gets an answer, and the AI assistant writes it for that lead and what they just said. As it goes it decides what comes next from the flow you built: ask another of your questions (lead qualification), offer a time and book it on your Send4 calendar (appointment booking), give the lead to the next salesperson (round-robin lead routing), or hand the conversation to a person. Your flow sets what gets asked and when to book, and where you want your exact words you write them in; the AI assistant writes the rest. It stops when a person on your team takes over the conversation, or when the lead texts STOP.
 
 = Is Send4 an AI SDR? =
 
@@ -150,7 +154,7 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 
 == Screenshots ==
 
-1. SMS lead follow-up: an AI assistant texts a new form lead in about a minute, asks your qualifying questions and books a call.
+1. SMS lead follow-up: an AI assistant texts a new form lead in about a minute and keeps the conversation going, asking your qualifying questions and booking a call. It writes its replies for that lead.
 2. Send4's no-code flow builder: a WordPress form starts the flow, and Send message, Collect fields and Schedule appointment are cards you connect. The Test drawer runs it as a pretend lead.
 3. Setting up a form in wp-admin: from the dashboard to the forms list, pick the field that holds the phone number, turn the form on, save.
 4. On your site: a visitor chooses a country in the picker, the number is written with its country code, the form is sent, and the delivery shows on the Send4 dashboard.

@@ -368,6 +368,15 @@ takes. A person on your team can take over at any point, and anyone who texts ST
 
 </details>
 
+<details>
+<summary>Does it qualify leads and book appointments?</summary>
+
+Yes, in Send4. The flow you build there decides what the AI assistant does with each lead: lead
+qualification with your own questions, appointment booking on your Send4 calendar, and round-robin
+lead routing to the next salesperson. The plugin's part is getting every form submission there.
+
+</details>
+
 ## Contributing
 
 Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the local
