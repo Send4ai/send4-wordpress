@@ -416,4 +416,20 @@ class Send4_Site_Health_Test extends Send4_Test_Case {
 
 		$this->assertSame( 0, $this->http->requestCount() );
 	}
+
+	/**
+	 * The Info section is made to be copied into a support request, and an
+	 * address behind a proxy can carry a username and a password.
+	 *
+	 * @return void
+	 */
+	public function test_the_send4_address_is_shown_without_credentials() {
+		update_option( Send4_Settings::BASE_URL_OPTION, 'https://proxy-user:proxy-secret@staging.send4.ai:8443/base' );
+
+		$info  = Send4_Site_Health::debug_information( array() );
+		$value = $info['send4']['fields']['api_url']['value'];
+
+		$this->assertSame( 'https://staging.send4.ai:8443/base', $value );
+		$this->assertStringNotContainsString( 'proxy-secret', (string) wp_json_encode( $info ) );
+	}
 }
