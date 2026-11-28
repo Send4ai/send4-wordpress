@@ -11,8 +11,8 @@
  * listing drew the description as ragged lines that stopped mid-sentence: 34
  * breaks in that one section. Nothing failed, which is why this does.
  *
- * The header block, headings, list items, blank lines and the code sample in
- * the FAQ are where a new line is meant.
+ * The header block, headings, list items, blank lines and a code sample are
+ * where a new line is meant.
  */
 class Send4_Readme_Line_Breaks_Test extends Send4_Test_Case {
 
