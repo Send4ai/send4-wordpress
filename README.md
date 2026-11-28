@@ -13,7 +13,8 @@ Gravity Forms or Elementor Pro form, this plugin hands the submission to your
 [Send4](https://send4.ai) account, and an AI assistant texts that person in about a minute: it
 answers their questions, asks your qualifying questions, and books a call. In Send4 that is a
 two-way SMS conversation with lead qualification, appointment booking on the Send4 calendar and
-round-robin lead routing; the plugin's job is to get every form submission there.
+round-robin lead routing; the plugin's job is to get each submission from a form you turned on
+there.
 
 - **No code.** Connect with one button, pick the field that holds the phone number, turn the form on.
 - **No lost leads.** If Send4 cannot be reached, the submission waits in a queue on your site and is
@@ -373,7 +374,8 @@ takes. A person on your team can take over at any point, and anyone who texts ST
 
 Yes, in Send4. The flow you build there decides what the AI assistant does with each lead: lead
 qualification with your own questions, appointment booking on your Send4 calendar, and round-robin
-lead routing to the next salesperson. The plugin's part is getting every form submission there.
+lead routing to the next salesperson. The plugin's part is getting each submission from a form you
+turned on there.
 
 </details>
 
