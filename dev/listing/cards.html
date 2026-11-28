@@ -136,7 +136,7 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 .tiles small { display: block; font-size: 15px; font-weight: 500; color: #64748b; }
 .tiles b { display: block; margin-top: 8px; font-size: 56px; line-height: 1; font-weight: 600; letter-spacing: -.055em; }
 .stats h2 { margin-top: 30px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #047857; }
-.stops { margin-top: 18px; display: flex; flex-direction: column; gap: 26px; }
+.stops { margin-top: 22px; display: flex; flex-direction: column; gap: 34px; }
 .stops div { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; font-size: 21px; }
 .stops b { font-weight: 500; }
 .stops span { color: #64748b; }
@@ -265,7 +265,7 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 				<div class="toolrow">
 					<div class="tool"><span class="tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 6 L31 29 L8 29 Z" fill="#059669"/><path d="M24 29 a7 7 0 0 0 14 0 Z" fill="#0f172a"/></svg></span>Send4 <code>preview_flow_status</code><em>Running</em></div>
 				</div>
-				<p class="a">Here is what switching it on will do. Say yes and it goes live.</p>
+				<p class="a">Switched on, it answers every new Request a quote lead. Say yes and it goes live.</p>
 			</div>
 			<footer><p id="typing">Ask for a flow, or about your leads</p><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></b></footer>
 		</div>
@@ -284,12 +284,11 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 			</div>
 			<h2>Where conversations stop</h2>
 			<div class="stops">
-				<div style="--w: 100%"><b>Send message</b><span>31 started</span><i></i></div>
-				<div style="--w: 77%"><b>Collect fields</b><span>24 answered</span><i></i></div>
-				<div style="--w: 61%" class="most"><b>Schedule appointment</b><span>19 were offered a time</span><i></i></div>
-				<div style="--w: 35%"><b>Booked</b><span>11 took it</span><i></i></div>
+				<div style="--w: 35%"><b>Send message</b><span>7 did not reply</span><i></i></div>
+				<div style="--w: 25%"><b>Collect fields</b><span>5 stopped answering</span><i></i></div>
+				<div style="--w: 40%" class="most"><b>Schedule appointment</b><span>8 did not take the time offered</span><i></i></div>
 			</div>
-			<p>Biggest drop at Schedule appointment: 8 of 19 did not take the time offered</p>
+			<p>20 of 31 stopped before a booking, the largest group at Schedule appointment</p>
 		</div>
 	</div>
 
@@ -300,7 +299,7 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 			<div class="letter ai"><small>Re: Heat pump quote</small>Hi Rachel, thanks for your enquiry. Is the house heated by gas now, or by electricity?</div>
 			<div class="letter lead">Gas. The boiler is about fifteen years old.</div>
 			<div class="letter ai">Thanks. I can offer a call with our advisor on Thursday at 18:30. Does that suit you?</div>
-			<div class="pills on"><span>Qualified</span><span>Handed to your team when it needs a person</span></div>
+			<div class="pills on"><span>Qualified</span><span>Call offered</span></div>
 		</div>
 	</div>
 
@@ -317,8 +316,8 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 			</div>
 			<div class="panel">
 				<header>Alex Morgan <small>+44 7700 900123</small><span>SMS</span></header>
-				<div class="msg ai">Hi Alex, thanks for asking Northwind Roofing about a new slate roof. Roughly how big is the roof?</div>
-				<div class="msg lead">About 90 m², two storeys</div>
+				<div class="msg ai">Hi Alex, thanks for asking about a new roof. Is it slate or tile?</div>
+				<div class="msg lead">Slate, about 90 m²</div>
 				<div class="msg ai">Thanks. I can offer a call on Thursday at 10:00. Does that suit you?</div>
 				<div class="dots"><b></b><b></b><b></b></div>
 				<div class="pills"><span>Two-way SMS</span><span>A call offered</span></div>
@@ -326,9 +325,9 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 			<div class="panel">
 				<header>Alex Morgan <small>alex@example.org</small><span>Email</span></header>
 				<div class="paper">
-					<dl><dt>From</dt><dd>Northwind Roofing</dd><dt>Subject</dt><dd>Your quote for a new slate roof</dd></dl>
+					<dl><dt>From</dt><dd>Northwind Roofing</dd><dt>Subject</dt><dd>Your roofing enquiry</dd></dl>
 					<p>Hi Alex,</p>
-					<p>Thank you for asking us about a new slate roof. I have texted you two short questions about it.</p>
+					<p>Thank you for asking us about a new roof. I have texted you a quick question about it.</p>
 					<p>If email suits you better, reply to this message and we carry on here.</p>
 				</div>
 				<div class="pills"><span>From your Send4 address</span><span>The lead can reply</span></div>
@@ -351,8 +350,8 @@ const CARDS = {
 	2: { wide: true, shot: 'app/flow-builder.png', eyebrow: 'No-code flow builder', plain: 'Build the flow card by card.', accent: 'No code.' },
 	3: { wide: true, eyebrow: 'Set-up', plain: 'Pick the phone field.', accent: 'Turn the form on.', address: 'your-site.example/wp-admin' },
 	4: { wide: true, reply: true, eyebrow: 'On your site', plain: 'A visitor sends the form.', accent: 'Send4 writes back.', address: 'your-site.example/request-a-quote' },
-	5: { mail: true, eyebrow: 'Two-way email', plain: 'Email leads get an answer too.', accent: 'And they can reply.', sub: 'The AI assistant replies by email from a Send4 address, asks your questions and hands over to your team.' },
-	6: { wide: true, shot: 'app/campaign.png', eyebrow: 'Inbound and outbound', plain: 'Answer every new lead.', accent: 'Text your list too.' },
+	5: { mail: true, eyebrow: 'Two-way email', plain: 'Email leads get an answer too.', accent: 'And they can reply.', sub: 'The AI assistant replies by email from a Send4 address, asks your questions and offers a call.' },
+	6: { wide: true, shot: 'app/campaign.png', eyebrow: 'SMS campaigns', plain: 'Text your list.', accent: 'Every reply gets an answer.' },
 	7: { ask: true, eyebrow: 'MCP', plain: 'Ask Claude or ChatGPT.', accent: 'Send4 builds the flow.', sub: 'Connect your own AI assistant to Send4 over MCP and ask it, in your own words, for the flow behind your WordPress form.' },
 	8: { eyebrow: 'Dashboard', plain: 'See what was sent,', accent: 'form by form.', sub: 'Where each submission ended up in the last 30 days: delivered, already received, no flow listening or failed.', address: 'your-site.example/wp-admin' },
 	9: { stats: true, eyebrow: 'Analytics', plain: 'See where leads drop off.', accent: 'Change that step.', sub: 'Conversations started, replies, details collected and bookings over time, and the card where conversations stop.' },
