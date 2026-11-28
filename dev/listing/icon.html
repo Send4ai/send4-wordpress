@@ -87,7 +87,7 @@ const ease = ( x ) => 1 - Math.pow( 1 - x, 3.4 );
  * @param {number} p Where in the loop, from 0 to 1.
  */
 window.frame = function ( p ) {
-	// How far each face is through its own rise, 0 before it starts and 1 once it has landed.
+	// How far each face is through its own rise: from 0 to 1 while it rises, and 1 at any other time.
 	const progress = ARRIVES.map( ( at ) => {
 		const start = at - RISE;
 		let since   = p - start;

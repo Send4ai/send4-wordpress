@@ -61,15 +61,15 @@ h1 #accent { display: block; }
 .view iframe { position: absolute; left: 0; top: 0; width: 920px; height: 710px; border: 0; transform: scale(.9413); transform-origin: 0 0; }
 
 /* A recording: the screen fills the card, with one line above it. */
-body.wide .copy { top: 40px; bottom: auto; left: 236px; width: 1280px; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 18px; }
-body.wide .wordmark { top: 44px; }
-body.wide .eyebrow { font-size: 15px; white-space: nowrap; }
-body.wide h1 { margin: 0; font-size: 40px; line-height: 1.1; white-space: nowrap; }
+body.wide .copy { top: 34px; bottom: auto; left: 250px; width: 1266px; flex-direction: row; justify-content: flex-start; align-items: baseline; gap: 20px; }
+body.wide .wordmark { top: 50px; }
+body.wide .eyebrow { font-size: 16px; white-space: nowrap; }
+body.wide h1 { margin: 0; font-size: 54px; line-height: 1.1; white-space: nowrap; }
 body.wide h1 #accent { display: inline; }
 body.wide .sub { display: none; }
-body.wide .window { left: 84px; top: 108px; width: 1432px; height: 760px; }
-body.wide .view { height: 712px; }
-body.wide .view iframe { width: 1200px; height: 598px; transform: scale(1.19167); }
+body.wide .window { left: 84px; top: 126px; width: 1432px; height: 742px; }
+body.wide .view { height: 694px; }
+body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167); }
 
 /* Card 1: the conversation, and what Send4 has done by the end of it. */
 .talk { position: absolute; left: 648px; top: 92px; width: 452px; height: 716px; border-radius: 16px; background: #fff; border: 1px solid #cbd5e1; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
@@ -152,7 +152,7 @@ const CARDS = {
 	1: { eyebrow: 'SMS lead follow-up', plain: 'Every lead gets an answer.', accent: 'You get the booking.', sub: 'An AI assistant texts each new form lead in about a minute. The lead can answer: it is a two-way SMS conversation.' },
 	2: { wide: true, eyebrow: 'Set-up', plain: 'Pick the phone field.', accent: 'Turn the form on.', address: 'your-site.example/wp-admin' },
 	3: { wide: true, eyebrow: 'On your site', plain: 'A visitor sends the form.', accent: 'Send4 has the lead.', address: 'your-site.example/request-a-quote' },
-	4: { eyebrow: 'Dashboard', plain: 'See what was sent,', accent: 'form by form.', sub: 'Every submission is accounted for: delivered, no flow listening, or failed.', address: 'your-site.example/wp-admin' },
+	4: { eyebrow: 'Dashboard', plain: 'See what was sent,', accent: 'form by form.', sub: 'Where each submission ended up in the last 30 days: delivered, already received, no flow listening or failed.', address: 'your-site.example/wp-admin' },
 	5: { eyebrow: 'Connection', plain: 'Connect with one button.', accent: 'See which flows are listening.', sub: 'Contact Form 7, WPForms, Gravity Forms and Elementor Pro.', address: 'your-site.example/wp-admin' },
 	6: { eyebrow: 'Site Health', plain: 'The connection and the queue,', accent: 'in Site Health.', sub: 'With a section to copy into a support request.', address: 'your-site.example/wp-admin' },
 };
