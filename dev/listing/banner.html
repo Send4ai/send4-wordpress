@@ -12,15 +12,14 @@
 	the mark as its 4, white cards with a hairline border, and a conversation as
 	the site draws one, the assistant's messages in ink and the lead's in white.
 
-	The picture on the right is what the plugin is for, and nothing else: a
-	WordPress form, sent, and the text and the email that answer it. The mark,
-	drawn large, is the hinge between them: its triangle rises from the form to
-	the text from behind the form, and the email sits under its half-disc. The two answers run off the
-	edge of the banner, so the picture is cropped by it and not set inside it.
+	The picture on the right is one conversation by text, from the first
+	question to the booking, with the results under it. The switch at the top of
+	the card, SMS and Email, is how the banner says a conversation can run by
+	email too: a second card for the email was tried and made the right side
+	too busy.
 
 	WordPress.org prints the plugin's name under the banner, so the banner does
-	not repeat it, and draws the banner 1160 pixels wide or less: nothing here
-	is smaller than 16 pixels.
+	not repeat it, and draws the banner 1160 pixels wide or less.
 
 	It needs both typefaces beside this file: hanken.woff2 and newsreader.woff2,
 	the variable files from @fontsource-variable/hanken-grotesk and
@@ -52,36 +51,26 @@ h1 span { display: block; color: var(--accent); }
 .what span { white-space: nowrap; }
 .forms { margin-top: auto; font-size: 20px; font-weight: 500; color: var(--on-band); opacity: .8; }
 
-/* Right: a form, the mark, and the two answers. Measured from the scene's own corner. */
-.scene { position: absolute; left: 916px; top: 0; width: 628px; height: 500px; color: var(--ink); }
-.card { position: absolute; border-radius: 16px; background: #fff; border: 1px solid #cbd5e1; padding: 18px; display: flex; flex-direction: column; }
-.kind { align-self: flex-start; border-radius: 999px; background: #ecfdf5; color: #047857; padding: 3px 13px; font-size: 18px; font-weight: 600; white-space: nowrap; }
-.mark { position: absolute; left: 172px; top: 54px; width: 384px; height: 384px; }
-
-.form { left: 0; top: 170px; width: 252px; gap: 10px; }
-.form b { margin-top: 2px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
-.field { height: 40px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 18px; white-space: nowrap; }
-.sent { margin-top: 2px; display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 600; color: #047857; }
-.sent i { width: 26px; height: 26px; border-radius: 50%; background: #059669; display: grid; place-items: center; }
-.sent svg { width: 15px; height: 15px; stroke: #fff; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-
-.text { left: 352px; top: 26px; width: 300px; padding-right: 42px; gap: 10px; background: #f8fafc; }
-.msg { padding: 10px 14px; font-size: 20px; line-height: 1.36; }
-.msg.ai { align-self: flex-end; max-width: 226px; border-radius: 14px 14px 4px 14px; background: var(--ink); color: #f8fafc; }
+/* Right: the conversation, as the site draws one. */
+.talk { position: absolute; left: 992px; top: 46px; width: 456px; border-radius: 16px; background: #f8fafc; border: 1px solid rgba(236, 253, 245, .35); padding: 26px; color: var(--ink); display: flex; flex-direction: column; gap: 10px; z-index: 2; }
+.talk .meta { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
+.msg { max-width: 86%; padding: 10px 14px; font-size: 16px; line-height: 1.45; }
+.msg.ai { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--ink); color: #f8fafc; border: 1px solid var(--ink); }
 .msg.lead { align-self: flex-start; border-radius: 14px 14px 14px 4px; background: #fff; border: 1px solid #e2e8f0; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.pills span { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: #ecfdf5; color: #047857; padding: 4px 11px; font-size: 14px; font-weight: 600; }
 
-.mail { left: 272px; top: 358px; width: 400px; height: 200px; gap: 10px; }
-.mail div { display: flex; align-items: center; gap: 10px; }
-.mail b { font-size: 20px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
-.mail p { max-width: 322px; font-size: 20px; line-height: 1.38; color: #475569; }
+/* The two channels a conversation can run on, as a switch at the top of the card: this one is by text. */
+.tabs { margin-left: auto; display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: #e2e8f0; }
+.tabs b { padding: 2px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #64748b; }
+.tabs b.on { background: #fff; color: var(--ink); }
 
 /* The social preview: 1280 by 640, the same parts with more height. */
 body.social .stage { width: 1280px; height: 640px; }
 body.social .copy { left: 72px; top: 84px; bottom: 84px; width: 580px; }
 body.social h1 { margin-top: 60px; font-size: 52px; }
 body.social .what { max-width: 24em; }
-body.social .scene { left: 652px; top: 70px; }
-body.social .mail { height: 280px; }
+body.social .talk { left: 780px; top: 120px; }
 </style>
 </head>
 <body>
@@ -93,27 +82,13 @@ body.social .mail { height: 280px; }
 		<p class="forms">Contact Form 7 · WPForms · Gravity Forms · Elementor Pro</p>
 	</div>
 
-	<div class="scene" aria-hidden="true">
-		<svg class="mark" viewBox="0 0 48 48"><path d="M31 6 L31 29 L8 29 Z" fill="#6ee7b7"/><path d="M24 29 a7 7 0 0 0 14 0 Z" fill="#6ee7b7"/></svg>
-
-		<div class="card form">
-			<span class="kind">WordPress form</span>
-			<b>Request a quote</b>
-			<div class="field">Alex Morgan</div>
-			<div class="field">+44 7700 900123</div>
-			<div class="sent"><i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>Sent</div>
-		</div>
-
-		<div class="card text">
-			<span class="kind">Text</span>
-			<div class="msg ai">Hi Alex, thanks for asking about a new roof. How big is it?</div>
-			<div class="msg lead">About 90 m²</div>
-		</div>
-
-		<div class="card mail">
-			<div><span class="kind">Email</span><b>Your new roof</b></div>
-			<p>I can offer a call on Thursday at 10:00. Does that suit you?</p>
-		</div>
+	<div class="talk" aria-hidden="true">
+		<span class="meta">Alex Morgan<span class="tabs"><b class="on">SMS</b><b>Email</b></span></span>
+		<div class="msg ai">Hi Alex, thanks for asking about a new roof. Is it slate or tile?</div>
+		<div class="msg lead">Slate, about 90 m²</div>
+		<div class="msg ai">Thanks. I can offer a call on Thursday at 10:00. Does that suit you?</div>
+		<div class="msg lead">Yes, that works</div>
+		<div class="pills"><span>Qualified</span><span>Call booked · Thu 10:00</span></div>
 	</div>
 </div>
 <script>if (new URLSearchParams(location.search).get('v') === 'social') document.body.classList.add('social');</script>

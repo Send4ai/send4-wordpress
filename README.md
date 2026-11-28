@@ -1,4 +1,4 @@
-<a href="https://wordpress.org/plugins/send4/"><img src=".wordpress-org/banner-1544x500.png" alt="Send4 for WordPress forms. Every lead gets an answer. You get the booking. Beside the headline, a WordPress form that has been sent, and the text and the email that answer it." width="100%"></a>
+<a href="https://wordpress.org/plugins/send4/"><img src=".wordpress-org/banner-1544x500.png" alt="Send4 for WordPress forms. Every lead gets an answer. You get the booking. Beside the headline, the text conversation an AI assistant has with a new lead, ending in a booked call." width="100%"></a>
 
 # Send4 for WordPress
 
