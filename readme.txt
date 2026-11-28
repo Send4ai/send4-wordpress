@@ -89,7 +89,7 @@ Use one API key per website. Send4 binds a key to the site it was created for an
 
 = Installation instructions =
 
-1. In WordPress, open **Plugins → Add Plugin**, search for Send4, then select **Install Now** and **Activate**.
+1. In WordPress, open **Plugins → Add Plugin** (before WordPress 6.8 it is called **Add New Plugin** or **Add New**), search for Send4, then select **Install Now** and **Activate**.
 2. Open **Send4 → Connection** and select **Connect with Send4**. Sign in to Send4, check the site address and approve it; you are brought back to WordPress, connected.
 3. Open **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number, tick **Send submissions from this form to Send4** and save.
 4. In Send4, create a flow whose trigger is **WordPress form**, tick the forms it should listen for, and turn it on.
@@ -195,7 +195,7 @@ No. Until you start connecting the site, the plugin makes no outbound requests a
 
 = How can I reach the support team? =
 
-Email support@send4.ai, or look in the [help centre](https://send4.ai/support/). For a problem with the plugin itself you can also post in the [support forum on WordPress.org](https://wordpress.org/support/plugin/send4/) or [open an issue on GitHub](https://github.com/Send4ai/send4-wordpress/issues). It helps to include the **Send4** section from **Tools → Site Health → Info**: it has the plugin version, the connection and the retry queue, and copying it leaves out your account name and client ID.
+Email support@send4.ai, or look in the [help centre](https://send4.ai/support/). For a problem with the plugin itself you can also post in the [support forum on WordPress.org](https://wordpress.org/support/plugin/send4/) or [open an issue on GitHub](https://github.com/Send4ai/send4-wordpress/issues). A security problem is the exception: please report it privately, as the [security policy](https://github.com/Send4ai/send4-wordpress/security/policy) describes, and not in the forum or an issue. It helps to include your site info: on **Tools → Site Health → Info**, select **Copy site info to clipboard**. Its Send4 part has the plugin version, the connection and the retry queue, and the copy leaves out your account name and client ID. The section on the screen shows both, so do not post a picture of it.
 
 == Third-party libraries ==
 
