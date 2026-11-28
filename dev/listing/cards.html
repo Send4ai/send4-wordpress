@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-	The seven listing screenshots, as one page: cards.html?card=1 to 7.
+	The nine listing screenshots, as one page: cards.html?card=1 to 9.
 
 	WordPress.org shows five or more screenshots of one shape three to a row,
 	about 240 pixels wide (a last one left on its own takes a whole row), so
@@ -13,16 +13,25 @@
 	a hairline border, and a conversation as the site draws one, the assistant
 	in ink and the lead in white.
 
-	Card 1 is the conversation, drawn here with nothing said yet; window.play()
-	plays it. Cards 2 and 3 are recordings of the plugin being used and fill
-	the card; cards 4 to 6 are a headline beside one screen. The screens are in
-	a frame: ?src= gives the address, on the same origin as this page, of a
-	WordPress site running the plugin. Card 7 is two questions put to somebody's
-	own AI assistant, connected to Send4 over MCP, and the answers; it is drawn
-	here too and window.play() plays it, once for each time the page is loaded. The window is nobody's product: it is
-	not Claude's or ChatGPT's, and the figures in the answer are made up. Cards
-	1 to 3 and 7 are recorded as they play and saved as GIFs; the rest are
-	stills.
+	1  the text conversation, drawn here; window.play() plays it
+	2  Send4's flow builder: app/flow-builder.png
+	3  setting a form up, a recording that fills the card
+	4  a visitor sending the form, a recording
+	5  an email conversation on the Business plan, drawn here
+	6  an SMS campaign: app/campaign.png
+	7  somebody's own AI assistant, connected to Send4 over MCP, asked to build
+	   the flow for a WordPress form and then to switch it on; drawn here, and
+	   window.play() plays it, once for each time the page is loaded
+	8  the plugin's dashboard, beside a headline
+	9  Site Health, beside a headline
+
+	Cards 3, 4, 8 and 9 show a screen of the plugin in a frame: ?src= gives the
+	address, on the same origin as this page, of a WordPress site running the
+	plugin. The two pictures in app/ are the website's own drawings of the app,
+	taken from send4.ai. The window in card 7 is nobody's product: it is not
+	Claude's or ChatGPT's. The tools it names are the ones the help centre
+	lists, and switching a flow on waits for a yes, as it does. Cards 1, 3, 4
+	and 7 are recorded as they play and saved as GIFs; the rest are stills.
 
 	The colours are flat on purpose. A GIF holds 256 of them, and a gradient or
 	a soft shadow spends them all and still shows bands.
@@ -75,6 +84,21 @@ body.wide .window { left: 84px; top: 126px; width: 1432px; height: 742px; }
 body.wide .view { height: 694px; }
 body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167); }
 
+/* A picture of Send4 itself that fills the card, with one line above it. */
+.shot { position: absolute; left: 84px; right: 84px; top: 126px; bottom: 32px; display: flex; align-items: center; justify-content: center; }
+.shot img { display: block; max-width: 100%; max-height: 100%; border-radius: 16px; border: 1px solid #cbd5e1; background: #fff; }
+
+/* The email conversation: a letter in, and the assistant's reply. */
+.mail { position: absolute; left: 648px; top: 92px; width: 868px; height: 716px; border-radius: 16px; background: #fff; border: 1px solid #cbd5e1; padding: 28px 32px; display: flex; flex-direction: column; gap: 14px; }
+.mail header { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
+.mail header small { font-size: 16px; font-weight: 500; color: #64748b; }
+.mail header span { margin-left: auto; border-radius: 999px; background: #ecfdf5; color: #047857; padding: 4px 13px; font-size: 15px; font-weight: 600; }
+.letter { max-width: 86%; padding: 16px 20px; font-size: 20px; line-height: 1.45; border-radius: 16px; }
+.letter small { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; opacity: .7; }
+.letter.lead { align-self: flex-start; border: 1px solid #e2e8f0; border-radius: 16px 16px 16px 5px; }
+.letter.ai { align-self: flex-end; background: #0f172a; color: #f8fafc; border-radius: 16px 16px 5px 16px; }
+.mail .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
 /* Card 1: the conversation, and what Send4 has done by the end of it. */
 .talk { position: absolute; left: 648px; top: 92px; width: 452px; height: 716px; border-radius: 16px; background: #fff; border: 1px solid #cbd5e1; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
 .talk .meta { font-size: 17px; font-weight: 600; color: #64748b; margin-bottom: 8px; }
@@ -109,9 +133,9 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 .ask header i { width: 30px; height: 30px; border-radius: 50%; background: #0f172a; }
 .ask header span { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; background: #ecfdf5; color: #047857; padding: 4px 13px; font-size: 15px; font-weight: 600; }
 .ask header span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #059669; }
-.ask .body { flex: 1; padding: 16px 26px 0; display: flex; flex-direction: column; gap: 11px; }
+.ask .body { flex: 1; padding: 14px 26px 0; display: flex; flex-direction: column; gap: 10px; }
 .ask .q { align-self: flex-end; max-width: 82%; padding: 12px 18px; border-radius: 16px 16px 5px 16px; background: #f1f5f9; font-size: 22px; line-height: 1.42; }
-.ask .tool { align-self: flex-start; display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 9px; border-radius: 12px; border: 1px solid #e2e8f0; font-size: 18px; font-weight: 500; color: #475569; }
+.ask .tool { display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 9px; border-radius: 12px; border: 1px solid #e2e8f0; font-size: 18px; font-weight: 500; color: #475569; }
 .ask .tool .tile { width: 32px; height: 32px; border-radius: 8px; background: #ecfdf5; display: grid; place-items: center; }
 .ask .tool .tile svg { width: 20px; height: 20px; }
 .ask .tool code { font: 500 17px ui-monospace, SFMono-Regular, Menlo, monospace; color: #0f172a; }
@@ -119,11 +143,13 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 .ask .tool.done em { background: #ecfdf5; color: #047857; }
 .ask .a { font-size: 22px; line-height: 1.5; }
 .ask .rows { border: 1px solid #e2e8f0; border-radius: 12px; overflow: clip; }
-.ask .rows div { display: none; justify-content: space-between; gap: 16px; padding: 7px 18px; font-size: 20px; border-top: 1px solid #f1f5f9; }
+.ask .rows div { display: none; justify-content: space-between; gap: 16px; padding: 5px 18px; font-size: 20px; border-top: 1px solid #f1f5f9; }
 .ask .rows div:first-child { border-top: 0; }
 .ask .rows div.on { display: flex; }
-.ask .rows b { font-weight: 500; }
+.ask .rows b { font-weight: 600; }
 .ask .rows span { color: #64748b; }
+.ask .toolrow { display: none; gap: 10px; }
+.ask .toolrow.on { display: flex; }
 .ask .q, .ask .tool, .ask .a, .ask .rows { display: none; }
 .ask .q.on, .ask .a.on, .ask .rows.on { display: block; }
 .ask .tool.on { display: flex; }
@@ -177,19 +203,38 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 		<div class="ask">
 			<header><i></i>Your AI assistant<span>Send4 connected</span></header>
 			<div class="body">
-				<p class="q">Which flow lost the most people this week?</p>
-				<div class="tool"><span class="tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 6 L31 29 L8 29 Z" fill="#059669"/><path d="M24 29 a7 7 0 0 0 14 0 Z" fill="#0f172a"/></svg></span>Send4 <code>get_drop_off</code><em>Running</em></div>
-				<p class="a">Quote follow-up lost the most. 9 of its 31 conversations stopped at the question about the roof.</p>
-				<div class="rows">
-					<div><b>Quote follow-up</b><span>9 of 31 stopped</span></div>
-					<div><b>Consultation booking</b><span>2 of 8 stopped</span></div>
-					<div><b>General enquiries</b><span>1 of 6 stopped</span></div>
+				<p class="q">Build a flow for my Request a quote form: text the lead, ask if the roof is slate or tile, and book a call.</p>
+				<div class="toolrow">
+					<div class="tool"><span class="tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 6 L31 29 L8 29 Z" fill="#059669"/><path d="M24 29 a7 7 0 0 0 14 0 Z" fill="#0f172a"/></svg></span>Send4 <code>create_flow</code><em>Running</em></div>
+					<div class="tool"><span class="tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 6 L31 29 L8 29 Z" fill="#059669"/><path d="M24 29 a7 7 0 0 0 14 0 Z" fill="#0f172a"/></svg></span>Send4 <code>edit_flow</code><em>Running</em></div>
 				</div>
-				<p class="q">Why did yesterday's quote conversation stop?</p>
-				<div class="tool"><span class="tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 6 L31 29 L8 29 Z" fill="#059669"/><path d="M24 29 a7 7 0 0 0 14 0 Z" fill="#0f172a"/></svg></span>Send4 <code>explain_conversation</code><em>Running</em></div>
-				<p class="a">The lead did not answer the question about the roof. The flow sent one reminder and closed.</p>
+				<p class="a">Done. Quote follow-up is saved as a draft.</p>
+				<div class="rows">
+					<div><b>WordPress form</b><span>Starts it: Request a quote</span></div>
+					<div><b>Send message</b><span>The first text to the lead</span></div>
+					<div><b>Collect fields</b><span>Slate or tile</span></div>
+					<div><b>Schedule appointment</b><span>A call on your Send4 calendar</span></div>
+				</div>
+				<p class="q">Switch it on.</p>
+				<div class="toolrow">
+					<div class="tool"><span class="tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 6 L31 29 L8 29 Z" fill="#059669"/><path d="M24 29 a7 7 0 0 0 14 0 Z" fill="#0f172a"/></svg></span>Send4 <code>preview_flow_status</code><em>Running</em></div>
+				</div>
+				<p class="a">Here is what switching it on will do. Say yes and it goes live.</p>
 			</div>
-			<footer><p id="typing">Ask about your flows, campaigns and usage</p><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></b></footer>
+			<footer><p id="typing">Ask for a flow, or about your leads</p><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></b></footer>
+		</div>
+	</div>
+
+	<div class="shot" id="shot" hidden><img id="picture" alt=""></div>
+
+	<div id="mail" hidden>
+		<div class="mail">
+			<header>Rachel Hughes <small>rachel@example.org</small><span>Email</span></header>
+			<div class="letter lead"><small>Heat pump quote</small>Hello, could you quote a heat pump for a three-bedroom house in Leeds? Evenings suit me best.</div>
+			<div class="letter ai"><small>Re: Heat pump quote</small>Hi Rachel, thanks for your enquiry. Is the house heated by gas now, or by electricity?</div>
+			<div class="letter lead">Gas. The boiler is about fifteen years old.</div>
+			<div class="letter ai">Thanks. I can offer a call with our advisor on Thursday at 18:30. Does that suit you?</div>
+			<div class="pills on"><span>Qualified</span><span>Handed to your team when it needs a person</span></div>
 		</div>
 	</div>
 
@@ -205,12 +250,14 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 <script>
 const CARDS = {
 	1: { eyebrow: 'SMS lead follow-up', plain: 'Every lead gets an answer.', accent: 'You get the booking.', sub: 'An AI assistant texts each new form lead in about a minute. The lead can answer: it is a two-way SMS conversation.' },
-	2: { wide: true, eyebrow: 'Set-up', plain: 'Pick the phone field.', accent: 'Turn the form on.', address: 'your-site.example/wp-admin' },
-	3: { wide: true, eyebrow: 'On your site', plain: 'A visitor sends the form.', accent: 'Send4 has the lead.', address: 'your-site.example/request-a-quote' },
-	4: { eyebrow: 'Dashboard', plain: 'See what was sent,', accent: 'form by form.', sub: 'Where each submission ended up in the last 30 days: delivered, already received, no flow listening or failed.', address: 'your-site.example/wp-admin' },
-	5: { eyebrow: 'Connection', plain: 'Connect with one button.', accent: 'See which flows are listening.', sub: 'Contact Form 7, WPForms, Gravity Forms and Elementor Pro.', address: 'your-site.example/wp-admin' },
-	6: { eyebrow: 'Site Health', plain: 'The connection and the queue,', accent: 'in Site Health.', sub: 'With a section to copy into a support request.', address: 'your-site.example/wp-admin' },
-	7: { ask: true, eyebrow: 'MCP', plain: 'Ask Claude or ChatGPT.', accent: 'Send4 answers.', sub: 'Connect your own AI assistant to Send4 over MCP and ask about your flows, campaigns and usage in your own words.' },
+	2: { wide: true, shot: 'app/flow-builder.png', eyebrow: 'No-code flow builder', plain: 'Build the flow card by card.', accent: 'No code.' },
+	3: { wide: true, eyebrow: 'Set-up', plain: 'Pick the phone field.', accent: 'Turn the form on.', address: 'your-site.example/wp-admin' },
+	4: { wide: true, eyebrow: 'On your site', plain: 'A visitor sends the form.', accent: 'Send4 has the lead.', address: 'your-site.example/request-a-quote' },
+	5: { mail: true, eyebrow: 'Two-way email', plain: 'Email leads get an answer too.', accent: 'On the Business plan.', sub: 'The AI assistant replies by email from a Send4 address, asks your questions and hands over to your team.' },
+	6: { wide: true, shot: 'app/campaign.png', eyebrow: 'AI SDR, inbound and outbound', plain: 'Answer every new lead.', accent: 'Text your list too.' },
+	7: { ask: true, eyebrow: 'MCP', plain: 'Ask Claude or ChatGPT.', accent: 'Send4 builds the flow.', sub: 'Connect your own AI assistant to Send4 over MCP and ask it, in your own words, for the flow behind your WordPress form.' },
+	8: { eyebrow: 'Dashboard', plain: 'See what was sent,', accent: 'form by form.', sub: 'Where each submission ended up in the last 30 days: delivered, already received, no flow listening or failed.', address: 'your-site.example/wp-admin' },
+	9: { eyebrow: 'Site Health', plain: 'The connection and the queue,', accent: 'in Site Health.', sub: 'With a section to copy into a support request.', address: 'your-site.example/wp-admin' },
 };
 
 const query = new URLSearchParams( location.search );
@@ -230,6 +277,11 @@ if ( card.address ) {
 	if ( query.get( 'src' ) ) {
 		document.getElementById( 'screen' ).src = query.get( 'src' );
 	}
+} else if ( card.shot ) {
+	document.getElementById( 'shot' ).hidden = false;
+	document.getElementById( 'picture' ).src = card.shot;
+} else if ( card.mail ) {
+	document.getElementById( 'mail' ).hidden = false;
 } else if ( card.ask ) {
 	document.getElementById( 'ask' ).hidden = false;
 } else {
@@ -395,15 +447,15 @@ const playTalk = async function () {
  * @return {Promise<void>}
  */
 const playAsk = async function () {
-	const box    = document.querySelector( '.ask' );
-	const typing = document.getElementById( 'typing' );
-	const send   = box.querySelector( 'footer b' );
-	const hint   = typing.textContent;
-	const asked  = [ ...box.querySelectorAll( '.q' ) ];
-	const tools  = [ ...box.querySelectorAll( '.tool' ) ];
-	const told   = [ ...box.querySelectorAll( '.a' ) ];
+	const box      = document.querySelector( '.ask' );
+	const typing   = document.getElementById( 'typing' );
+	const send     = box.querySelector( 'footer b' );
+	const hint     = typing.textContent;
+	const asked    = [ ...box.querySelectorAll( '.q' ) ];
+	const toolrows = [ ...box.querySelectorAll( '.toolrow' ) ];
+	const told     = [ ...box.querySelectorAll( '.a' ) ];
 
-	// One question: typed, sent, the assistant asks Send4, and the answer arrives.
+	// One request: typed, sent, the assistant uses Send4's tools one after another, and says what it did.
 	const exchange = async ( i ) => {
 		const question = asked[ i ].textContent;
 
@@ -411,7 +463,7 @@ const playAsk = async function () {
 
 		for ( let n = 1; n <= question.length; n++ ) {
 			typing.textContent = question.slice( 0, n );
-			await sleep( 34 );
+			await sleep( 30 );
 		}
 
 		send.classList.add( 'ready' );
@@ -421,11 +473,16 @@ const playAsk = async function () {
 		typing.textContent = hint;
 		send.classList.remove( 'ready' );
 		await sleep( 550 );
-		tools[ i ].classList.add( 'on' );
-		await sleep( 1200 );
-		tools[ i ].classList.add( 'done' );
-		tools[ i ].querySelector( 'em' ).textContent = 'Done';
-		await sleep( 450 );
+		toolrows[ i ].classList.add( 'on' );
+
+		for ( const tool of toolrows[ i ].querySelectorAll( '.tool' ) ) {
+			tool.classList.add( 'on' );
+			await sleep( 1000 );
+			tool.classList.add( 'done' );
+			tool.querySelector( 'em' ).textContent = 'Done';
+			await sleep( 350 );
+		}
+
 		told[ i ].classList.add( 'on' );
 	};
 
@@ -445,7 +502,7 @@ const playAsk = async function () {
 
 window.play = () => ( card.ask ? playAsk() : playTalk() );
 
-window.ready = document.fonts.ready;
+window.ready = Promise.all( [ document.fonts.ready, ...[ ...document.images ].map( ( img ) => ( img.complete ? 1 : new Promise( ( done ) => { img.onload = img.onerror = done; } ) ) ) ] );
 </script>
 </body>
 </html>

@@ -26,6 +26,18 @@ Most leads that come through a contact form go cold before anybody answers them.
 * **Round-robin lead routing.** Each qualified lead goes to the next salesperson in turn.
 * **A person can take over.** Anyone on your team can step into a conversation whenever they want to.
 
+= 🧩 A no-code flow builder =
+
+In Send4 you decide what happens to a lead in a visual flow builder, with no code. A flow starts from a trigger, here your WordPress form, and each step is a card you connect to the next: Send message, Collect fields, Schedule appointment, Transfer to human, Assign member, Alert. Start from a ready-made flow or an empty one, run it in the Test drawer as a pretend lead before anyone is texted, and switch it on.
+
+= 📣 An AI SDR for inbound and outbound =
+
+Inbound: every lead that comes in through your forms gets an answer, is asked your qualifying questions and is offered a call. Outbound: on the Business plan you can text a list you already have with an SMS campaign, and the AI assistant handles the replies the same way, down to the booking. Anyone who texts STOP is opted out.
+
+= ✉️ Two-way SMS and two-way email =
+
+SMS is on every plan, through your own Twilio or Vonage number, and the lead can answer every text. On the Business plan the AI assistant answers email too: it replies from a Send4 address, the lead replies to that like any other email, and a person on your team can take over. AI replies to email are not part of the trial.
+
 = 🔌 What the plugin does =
 
 * **No code, no webhooks.** Connect with one button, pick the field that holds the phone number, and turn the form on.
@@ -44,7 +56,7 @@ Most leads that come through a contact form go cold before anybody answers them.
 
 = 🤖 Works with Claude and ChatGPT =
 
-Send4 has an MCP server. People in your Send4 workspace can connect their own AI assistant, such as Claude, ChatGPT, Grok, Mistral Vibe or Perplexity, and ask in their own words how your form leads are doing: which flow lost the most people this week, or why a conversation stopped. It is switched on in Send4, and it is separate from the AI assistant that texts your leads.
+Send4 has an MCP server. People in your Send4 workspace can connect their own AI assistant, such as Claude, ChatGPT, Grok, Mistral Vibe or Perplexity, and ask it in their own words to build the flow for one of your forms, or how your form leads are doing: which flow lost the most people this week, or why a conversation stopped. An admin switches it on in Send4 and decides what it may change, and it is separate from the AI assistant that texts your leads.
 
 = ✅ What you need =
 
@@ -116,7 +128,7 @@ No code, and nothing to set up on your server. In WordPress it is three steps: c
 
 = Can I use Send4 with ChatGPT or Claude? =
 
-Yes. Send4 has an MCP server, so people in your workspace can connect their own AI assistant, such as Claude, ChatGPT, Grok, Mistral Vibe or Perplexity, or a code editor, and ask about your flows, campaigns and usage in their own words: "Which flow lost the most people this week?" or "Why did yesterday's conversation from the quote form stop?". An admin switches it on in Send4 under **Settings → Integrations → AI assistants** and decides what a connected assistant may read and change. To begin with it can read and changes nothing. This is part of Send4, not of this plugin, and it is separate from the AI assistant that texts your leads. [How to allow AI assistants](https://send4.ai/support/allow-ai-assistants/).
+Yes. Send4 has an MCP server, so people in your workspace can connect their own AI assistant, such as Claude, ChatGPT, Grok, Mistral Vibe or Perplexity, or a code editor, and ask about your flows, campaigns and usage in their own words: "Which flow lost the most people this week?" or "Why did yesterday's conversation from the quote form stop?". An admin switches it on in Send4 under **Settings → Integrations → AI assistants** and decides what a connected assistant may read and change. To begin with it can read and changes nothing. Allowed to build flows, it can be asked for one: "Build a flow for my Request a quote form: text the lead, ask my two questions and book a call" gives you a draft, and switching it on still waits for your yes. This is part of Send4, not of this plugin, and it is separate from the AI assistant that texts your leads. [How to allow AI assistants](https://send4.ai/support/allow-ai-assistants/).
 
 = How can I reach the support team? =
 
@@ -134,12 +146,14 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 == Screenshots ==
 
 1. SMS lead follow-up: an AI assistant texts a new form lead in about a minute, asks your qualifying questions and books a call.
-2. Setting up a form in wp-admin: from the dashboard to the forms list, pick the field that holds the phone number, turn the form on, save.
-3. On your site: a visitor chooses a country in the picker, the number is written with its country code, the form is sent, and the delivery shows on the Send4 dashboard.
-4. Send4 → Dashboard: where submissions ended up in the last 30 days, and what was sent for each form.
-5. Send4 → Connection: the account this site is connected to, and the flows listening for its forms.
-6. Tools → Site Health → Info: the connection, the retry queue and the form plugins found, ready to copy into a support request.
-7. Your own AI assistant, connected to Send4 over MCP: ask which flow lost the most people this week or why a conversation stopped, and the answer comes from your workspace. The window and its figures are an illustration.
+2. Send4's no-code flow builder: a WordPress form starts the flow, and Send message, Collect fields and Schedule appointment are cards you connect. The Test drawer runs it as a pretend lead.
+3. Setting up a form in wp-admin: from the dashboard to the forms list, pick the field that holds the phone number, turn the form on, save.
+4. On your site: a visitor chooses a country in the picker, the number is written with its country code, the form is sent, and the delivery shows on the Send4 dashboard.
+5. Two-way email, on the Business plan: the AI assistant answers an email lead, asks your questions and offers a call. The conversation is an illustration.
+6. Outbound: an SMS campaign in Send4, with the AI assistant handling the replies and booking calls. Campaigns are on the Business plan.
+7. Your own AI assistant, connected to Send4 over MCP: ask it for the flow behind a WordPress form, and it saves one as a draft for you to switch on. The window is an illustration.
+8. Send4 → Dashboard: where submissions ended up in the last 30 days, and what was sent for each form.
+9. Tools → Site Health → Info: the connection, the retry queue and the form plugins found, ready to copy into a support request.
 
 == Changelog ==
 
@@ -148,7 +162,7 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 * Site Health's Info tab has a Send4 section with what a support request needs: the plugin version, the connection, the retry queue and which form plugins are active. Copying the site info leaves out your account name and client ID.
 * The Send4 screens are tidier: checkboxes line up with their labels, cards are evenly spaced, and the Flows listening card on the dashboard no longer runs to its border.
 * Fixed: when the phone field sits inside its label, the way Contact Form 7's default form writes its fields, choosing a country in the picker opened the list of countries again, and a click on the label opened the list instead of the field.
-* The plugin directory has a new description and banner, an animated icon, and new screenshots, four of them animated: the text conversation, setting up a form, a visitor sending one, and asking your own AI assistant about your leads.
+* The plugin directory has a new description and banner, an animated icon, and nine new screenshots. Four are animated: the text conversation, setting up a form, a visitor sending one, and your own AI assistant building a flow. Three show Send4 itself: the flow builder, an email conversation and a campaign.
 
 = 0.2.2 =
 * Listing assets for WordPress.org: the plugin directory now has Send4's icon, banner and screenshots.
