@@ -17,14 +17,14 @@ round-robin lead routing; the plugin's job is to get each submission from a form
 there.
 
 - **No code.** Connect with one button, pick the field that holds the phone number, turn the form on.
-- **No lost leads.** If Send4 cannot be reached, the submission waits in a queue on your site and is
+- **Outages covered.** If Send4 cannot be reached, the submission waits in a queue on your site and is
   retried for about a day and a half.
-- **Context included.** Every field you do not map is passed along, so the AI assistant knows what
-  the person asked for.
+- **Context included.** The other fields a visitor fills in are passed along, so the AI assistant
+  knows what the person asked for. Password and card-payment fields are left out.
 - **Nothing hidden.** The dashboard shows, per form, whether the last submission arrived and whether
   a Send4 flow is listening for it.
-- **Numbers that can be texted.** Optionally adds a country picker to the phone field, and refuses a
-  number with no country code while the visitor is still on the form.
+- **Numbers that can be texted.** Optionally adds a country picker to the phone field. A separate
+  setting refuses a number with no country code while the visitor is still on the form.
 
 <p>
   <img src=".wordpress-org/screenshot-1.gif" alt="The text conversation an AI assistant has with a new form lead, a message at a time. Beside it, four steps light up as it goes: speed to lead, lead qualification, appointment booking, round-robin routing." width="49%">
@@ -36,7 +36,8 @@ number to text from. [What it does for your site](https://send4.ai/integrations/
 
 ## Install
 
-In wp-admin, go to **Plugins → Add New Plugin**, search for **Send4**, then install and activate it.
+In wp-admin, go to **Plugins → Add Plugin** (**Add New Plugin** or **Add New** before WordPress 6.8),
+search for **Send4**, then install and activate it.
 Or, with WP-CLI:
 
 ```bash
@@ -55,8 +56,9 @@ It needs WordPress 6.2 or later, PHP 7.4 or later, and at least one of the form 
    you are brought back to WordPress and see "Connected to *your account*".
 2. Go to **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number,
    and enable it.
-3. In Send4, create a flow whose trigger is **WordPress form** and tick the forms it should listen
-   for. They are listed by name, because the plugin reports them.
+3. In Send4, create a flow whose trigger is **WordPress form**, tick the forms it should listen for
+   (they are listed by name, because the plugin reports them), and turn the flow on. Until it is on,
+   nobody is texted.
 
 Prefer to paste a key? Create an API key in Send4 with the **WordPress plugin** permission and paste
 the client ID and secret on the Connection screen instead. Use one key per website: Send4 binds a
@@ -79,21 +81,24 @@ Each one is a single adapter class; see [Adding a form plugin](#adding-a-form-pl
 Nothing is sent until you start connecting the site to Send4, and no visitor's submission is sent
 until you also enable a form. After that:
 
-- **Submissions** on the forms you enabled: the phone number, name and email you mapped, the
-  remaining fields, the form's name and key, your site URL, and a random submission identifier.
-- **A description of your forms**: each form's name and key, whether it is enabled, and each
-  field's label and type. Never a submitted value. This is what lets you pick your forms from a
+- **Submissions** on the forms you enabled: the phone number, name and email you mapped, the other
+  fields the visitor filled in (never a password or card-payment field, nor an empty one), the
+  form's name and key, your site URL, and a submission identifier made of the form's key, the form
+  plugin's entry number or the time, and a short code.
+- **A description of your forms**, up to 200 of them: each form's name, key and form plugin, whether
+  it is enabled, and each field's key, label and type, with the choices of a field that offers a
+  list. Never a submitted value. This is what lets you pick your forms from a
   list in Send4's flow builder.
 - **Which versions the site runs**: this plugin, WordPress, PHP and WooCommerce if present, the
   site's language, and whether it is a multisite network.
 
-Everything goes to `https://app.send4.ai` over HTTPS. The full list, with when each request is
+By default everything goes to `https://app.send4.ai`, over HTTPS. The full list, with when each request is
 made, is under **External services** in [`readme.txt`](readme.txt), which is also what the
 WordPress.org listing shows. Send4's [terms](https://send4.ai/terms) and
 [privacy policy](https://send4.ai/privacy) apply.
 
 The submissions you forward contain personal data about your visitors. Your form needs a clear
-consent line saying that submitting it means Send4 may text them, and your privacy policy should
+consent line saying that submitting it means Send4 may text or email them, and your privacy policy should
 name Send4 as a processor.
 
 ## How it works
@@ -109,11 +114,12 @@ form plugin hooks ──► Normalizer ──► Delivery (sync POST, 3s) ──
      adapters ──► Form descriptors ──► Forms sync (PUT, on change + daily) ──► Send4
 ```
 
-- **The visitor never waits more than three seconds.** If Send4 has not answered by then, the
-  submission is stored in a table in your database and the visitor sees their normal confirmation.
+- **The visitor is not kept waiting on Send4.** Each request the plugin makes while the visitor
+  waits gives up after three seconds; a submission that did not get through is stored in a table in
+  your database, and the visitor sees their normal confirmation.
 - **Retries back off**: after a minute, five minutes, fifteen, an hour, then every six hours, for
   about a day and a half in total.
-- **A lead is never delivered twice.** Retries reuse the same submission identifier, and an
+- **A retry does not make a second lead.** Retries reuse the same submission identifier, and an
   identical submission within 60 seconds counts as a repeat.
 - **Deactivating keeps the queue and the connection; uninstalling removes them**, along with every
   option the plugin created. The queue can hold lead data, so it does not outlive the plugin.
@@ -230,7 +236,7 @@ refuses to enable a form until you tell it which field holds the number.
 Open **Send4 → Dashboard**. When your Send4 account cannot text anyone yet, a card at the top,
 "Before Send4 can text your leads", lists each missing step: an active plan, a flow listening for
 your forms, the phone number Send4 texts from, and the account that number sends through. Each step
-links to the page in Send4 that fixes it. The submissions themselves are not lost: Send4 has them.
+links to the page in Send4 that fixes it. A submission the dashboard shows as delivered is not lost: Send4 has it.
 
 </details>
 
@@ -350,7 +356,7 @@ add_filter( 'send4_phone_targets', function ( $targets ) {
 <summary>I use WPForms Pro's Smart phone field. Will I get two pickers?</summary>
 
 No. If a field already has a picker, Send4 leaves it alone, and the check on submission still
-applies.
+applies if you turned it on for that form.
 
 </details>
 
