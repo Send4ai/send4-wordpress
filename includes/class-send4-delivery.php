@@ -91,6 +91,27 @@ class Send4_Delivery {
 	 * @return Send4_Api_Result
 	 */
 	public static function send( array $envelope, $form_key, $client = null ) {
+		// What JSON cannot write now, it cannot write on a retry either, and the
+		// queue would store an empty body. Nothing is sent and nothing is kept:
+		// the failure is this site's, and the log says so.
+		if ( false === wp_json_encode( $envelope ) ) {
+			$message = __( 'The request could not be written as JSON, so it was not sent.', 'send4' );
+
+			Send4_Settings::record_delivery( $form_key, 'failed', $message );
+			Send4_Logger::log(
+				'error',
+				'The submission could not be written as JSON: it was not sent and is not on the queue.',
+				array(
+					'form'          => $form_key,
+					'submission_id' => isset( $envelope['submission_id'] ) && is_scalar( $envelope['submission_id'] ) ? (string) $envelope['submission_id'] : '',
+					'status'        => 'failed',
+					'error'         => $message,
+				)
+			);
+
+			return new Send4_Api_Result( Send4_Api_Result::PERMANENT, 0, $message );
+		}
+
 		$client = $client instanceof Send4_Api_Client ? $client : new Send4_Api_Client();
 		$result = $client->submit( $envelope );
 

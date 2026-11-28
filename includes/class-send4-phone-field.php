@@ -22,7 +22,8 @@ defined( 'ABSPATH' ) || exit;
  * ⚠️ One case this cannot cover: an Elementor popup fetched over admin-ajax
  * after the page loaded. Elementor's asset manager owns that response and
  * drops anything enqueued inside it. A site in that position declares the
- * form through the send4_phone_targets filter (see readme.txt).
+ * form through the send4_phone_targets filter (see "More questions" in
+ * README.md).
  */
 class Send4_Phone_Field {
 
@@ -540,7 +541,9 @@ class Send4_Phone_Field {
 	 */
 	public static function countries(): array {
 		if ( null === self::$countries ) {
-			self::$countries = (array) preg_split( '/\s+/', trim( self::COUNTRIES ) );
+			$countries = preg_split( '/\s+/', trim( self::COUNTRIES ) );
+
+			self::$countries = is_array( $countries ) ? $countries : array();
 		}
 
 		return self::$countries;

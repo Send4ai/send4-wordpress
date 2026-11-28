@@ -58,9 +58,9 @@ class Send4_Site_Health_Test extends Send4_Test_Case {
 	 */
 	private function cacheFailure( $code, $status = 0 ) {
 		set_transient(
-			Send4_Admin::HANDSHAKE_CACHE,
+			Send4_Connection::HANDSHAKE_CACHE,
 			array(
-				Send4_Admin::HANDSHAKE_FAILURE_KEY => array(
+				Send4_Connection::HANDSHAKE_FAILURE_KEY => array(
 					'code'    => $code,
 					'message' => 'It failed.',
 					'data'    => $status ? array( 'status' => $status ) : '',
@@ -147,7 +147,7 @@ class Send4_Site_Health_Test extends Send4_Test_Case {
 		$result = Send4_Site_Health::test_connection();
 
 		$this->assertSame( 'critical', $result['status'] );
-		$this->assertStringContainsString( esc_html( Send4_Admin::outage_message( 'rejected' ) ), $result['description'] );
+		$this->assertStringContainsString( 'Form submissions are not being delivered until it is fixed', $result['description'] );
 	}
 
 	/**
@@ -161,7 +161,7 @@ class Send4_Site_Health_Test extends Send4_Test_Case {
 		$result = Send4_Site_Health::test_connection();
 
 		$this->assertSame( 'recommended', $result['status'] );
-		$this->assertStringContainsString( esc_html( Send4_Admin::outage_message( 'unreachable' ) ), $result['description'] );
+		$this->assertStringContainsString( 'Form submissions are being queued', $result['description'] );
 	}
 
 	/**
@@ -415,5 +415,21 @@ class Send4_Site_Health_Test extends Send4_Test_Case {
 		Send4_Site_Health::debug_information( array() );
 
 		$this->assertSame( 0, $this->http->requestCount() );
+	}
+
+	/**
+	 * The Info section is made to be copied into a support request, and an
+	 * address behind a proxy can carry a username and a password.
+	 *
+	 * @return void
+	 */
+	public function test_the_send4_address_is_shown_without_credentials() {
+		update_option( Send4_Settings::BASE_URL_OPTION, 'https://proxy-user:proxy-secret@staging.send4.ai:8443/base' );
+
+		$info  = Send4_Site_Health::debug_information( array() );
+		$value = $info['send4']['fields']['api_url']['value'];
+
+		$this->assertSame( 'https://staging.send4.ai:8443/base', $value );
+		$this->assertStringNotContainsString( 'proxy-secret', (string) wp_json_encode( $info ) );
 	}
 }

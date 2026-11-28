@@ -174,6 +174,39 @@ class Send4_Delivery_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * A filter can put something in the envelope that JSON cannot write: INF,
+	 * NAN. Sent anyway the body was empty, Send4 answered 422, and the log said
+	 * Send4 had refused the lead.
+	 *
+	 * @return void
+	 */
+	public function test_an_envelope_that_cannot_be_written_as_json_is_not_sent() {
+		add_filter(
+			'send4_envelope',
+			static function ( $envelope ) {
+				$envelope['ratio'] = INF;
+
+				return $envelope;
+			}
+		);
+
+		$result = Send4_Delivery::capture( $this->captureFixture() );
+
+		$this->assertSame( Send4_Api_Result::PERMANENT, $result->outcome );
+		$this->assertSame( 'The request could not be written as JSON, so it was not sent.', $result->message );
+		$this->assertSame( 0, $this->http->requestCount(), 'Not even a token is asked for.' );
+
+		// The failure is this site's, and the log does not blame Send4 for it.
+		$entry = $this->lastLogEntry();
+
+		$this->assertSame( 'error', $entry['level'] );
+		$this->assertSame( 'The submission could not be written as JSON: it was not sent and is not on the queue.', $entry['message'] );
+
+		// Nothing to retry and nothing to resend: a row would hold an empty body.
+		$this->assertSame( 0, array_sum( Send4_Queue::counts() ) );
+	}
+
+	/**
 	 * A malformed envelope will be malformed forever, so it is parked, not
 	 * retried, and the error is kept for the settings screen.
 	 *

@@ -30,8 +30,8 @@ class Send4_Admin_Dashboard {
 	 * @return array
 	 */
 	public static function build( Send4_Admin $admin, $range ): array {
-		$handshake = Send4_Settings::has_credentials() ? $admin->handshake( false ) : null;
-		$state     = Send4_Admin::connection_state( $handshake );
+		$handshake = Send4_Settings::has_credentials() ? Send4_Connection::handshake( false ) : null;
+		$state     = Send4_Connection::connection_state( $handshake );
 		$connected = 'connected' === $state;
 
 		$totals = Send4_Stats::totals( $range );
@@ -49,7 +49,7 @@ class Send4_Admin_Dashboard {
 			'state'      => $state,
 			'error'      => is_wp_error( $handshake ) ? $handshake->get_error_message() : '',
 			'handshake'  => $handshake,
-			'account'    => $connected && isset( $handshake['client']['name'] ) ? (string) $handshake['client']['name'] : '',
+			'account'    => $connected && is_array( $handshake ) && isset( $handshake['client']['name'] ) ? (string) $handshake['client']['name'] : '',
 			'readiness'  => $connected ? Send4_Readiness::failing( $handshake ) : array(),
 			'triggers'   => self::triggers(),
 			'flows'      => self::flows( $handshake ),

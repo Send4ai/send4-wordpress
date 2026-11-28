@@ -78,7 +78,7 @@ class Send4_Site_Health {
 	 * @return array<string,mixed>
 	 */
 	public static function test_connection(): array {
-		$state      = Send4_Admin::connection_state( Send4_Admin::cached_handshake() );
+		$state      = Send4_Connection::connection_state( Send4_Connection::cached_handshake() );
 		$connection = Send4_Settings::connection();
 		$screen     = self::screen_url( Send4_Admin::CONNECTION_SLUG );
 
@@ -98,7 +98,7 @@ class Send4_Site_Health {
 				'send4_connection',
 				'critical',
 				__( 'Send4 refused this site\'s connection', 'send4' ),
-				Send4_Admin::outage_message( $state ),
+				Send4_Connection::outage_message( $state ),
 				$screen,
 				__( 'Open the Connection screen', 'send4' )
 			);
@@ -109,7 +109,7 @@ class Send4_Site_Health {
 				'send4_connection',
 				'recommended',
 				__( 'Send4 could not be reached', 'send4' ),
-				Send4_Admin::outage_message( $state ),
+				Send4_Connection::outage_message( $state ),
 				$screen,
 				__( 'Open the Connection screen', 'send4' )
 			);
@@ -251,6 +251,29 @@ class Send4_Site_Health {
 	}
 
 	/**
+	 * The Send4 address with no username or password in it.
+	 *
+	 * The Info section is made to be copied into a support request, and an
+	 * address behind a proxy can carry both.
+	 *
+	 * @param string $url The configured address.
+	 * @return string
+	 */
+	private static function address_without_credentials( $url ): string {
+		$url   = (string) $url;
+		$parts = wp_parse_url( $url );
+
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) || ( ! isset( $parts['user'] ) && ! isset( $parts['pass'] ) ) ) {
+			return $url;
+		}
+
+		return ( isset( $parts['scheme'] ) ? $parts['scheme'] . '://' : '' )
+			. $parts['host']
+			. ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' )
+			. ( isset( $parts['path'] ) ? $parts['path'] : '' );
+	}
+
+	/**
 	 * Add the Send4 section to Site Health → Info.
 	 *
 	 * @param mixed $info Debug information, by section.
@@ -262,7 +285,7 @@ class Send4_Site_Health {
 		}
 
 		$connection = Send4_Settings::connection();
-		$state      = Send4_Admin::connection_state( Send4_Admin::cached_handshake() );
+		$state      = Send4_Connection::connection_state( Send4_Connection::cached_handshake() );
 		$has_table  = Send4_Queue::table_exists();
 		$counts     = $has_table ? Send4_Queue::counts() : array();
 		$next       = wp_next_scheduled( Send4_Cron::HOOK );
@@ -292,7 +315,7 @@ class Send4_Site_Health {
 			),
 			'api_url'         => array(
 				'label' => __( 'Send4 URL', 'send4' ),
-				'value' => Send4_Settings::base_url(),
+				'value' => self::address_without_credentials( Send4_Settings::base_url() ),
 			),
 			'minimum_version' => array(
 				'label' => __( 'Plugin version Send4 asks for', 'send4' ),
@@ -381,7 +404,7 @@ class Send4_Site_Health {
 	/**
 	 * A connection_state() value in words.
 	 *
-	 * @param string $state A Send4_Admin::connection_state() value.
+	 * @param string $state A Send4_Connection::connection_state() value.
 	 * @return string
 	 */
 	private static function state_label( string $state ): string {

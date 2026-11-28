@@ -20,11 +20,14 @@ defined( 'ABSPATH' ) || exit;
 class Send4_Adapter_Cf7 implements Send4_Form_Adapter, Send4_Validating_Adapter, Send4_Findable_Adapter {
 
 	/**
-	 * Tag types that carry no answer worth sending.
+	 * Tag types that carry no answer worth sending, or one that must not be.
+	 *
+	 * Contact Form 7 has no password tag of its own; add-ons that make
+	 * registration forms register one, and a password never leaves the site.
 	 *
 	 * @var string[]
 	 */
-	private static array $ignored_types = array( 'submit', 'file', 'captchac', 'captchar', 'recaptcha', 'quiz' );
+	private static array $ignored_types = array( 'submit', 'file', 'captchac', 'captchar', 'recaptcha', 'quiz', 'password' );
 
 	/**
 	 * Tag types whose quoted values are choices. Every other type puts something
@@ -256,7 +259,7 @@ class Send4_Adapter_Cf7 implements Send4_Form_Adapter, Send4_Validating_Adapter,
 	 * @return Send4_Submission|null
 	 */
 	public function capture( $contact_form, $submission = null ): ?Send4_Submission {
-		if ( ! is_object( $contact_form ) || ! method_exists( $contact_form, 'id' ) ) {
+		if ( ! is_object( $contact_form ) || ! method_exists( $contact_form, 'id' ) || ! method_exists( $contact_form, 'title' ) ) {
 			return null;
 		}
 

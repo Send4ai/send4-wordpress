@@ -84,4 +84,38 @@ class Send4_Cf7_Envelope_Test extends Send4_Test_Case {
 			$ids
 		);
 	}
+
+	/**
+	 * Contact Form 7 has no password tag; add-ons for registration forms add
+	 * one. What a visitor types into it is neither offered for mapping nor
+	 * sent, like a password field of the other form plugins.
+	 *
+	 * @return void
+	 */
+	public function test_a_password_tag_from_an_add_on_is_neither_declared_nor_captured() {
+		wpcf7_add_form_tag( array( 'password', 'password*' ), '__return_empty_string', array( 'name-attr' => true ) );
+
+		$form    = Send4_Cf7_Factory::create(
+			'Register',
+			"<label>Phone [tel* your-phone]</label>\n<label>Password [password* account-password]</label>\n[submit \"Send\"]"
+		);
+		$adapter = new Send4_Adapter_Cf7();
+		$found   = $adapter->find_form( (string) $form->id() );
+
+		$this->assertIsArray( $found );
+		$this->assertSame( array( 'your-phone' ), wp_list_pluck( $found['fields'], 'id' ) );
+
+		$captured = $adapter->capture(
+			$form,
+			new Send4_Cf7_Submission_Double(
+				array(
+					'your-phone'       => '+37060012345',
+					'account-password' => 'correct horse battery staple',
+				)
+			)
+		);
+
+		$this->assertSame( array( 'your-phone' ), wp_list_pluck( $captured->fields, 'id' ) );
+		$this->assertStringNotContainsString( 'correct horse', (string) wp_json_encode( $captured->fields ) );
+	}
 }

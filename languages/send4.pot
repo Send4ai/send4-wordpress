@@ -2,21 +2,21 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Send4 – AI SMS Lead Follow-up for Contact Forms 0.2.2\n"
+"Project-Id-Version: AI SMS & Email Lead Follow-up for Contact Forms by Send4 0.2.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/send4\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-09T19:30:56+00:00\n"
+"POT-Creation-Date: 2026-11-28T18:12:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: send4\n"
 
 #. Plugin Name of the plugin
 #: send4.php
-msgid "Send4 – AI SMS Lead Follow-up for Contact Forms"
+msgid "AI SMS & Email Lead Follow-up for Contact Forms by Send4"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -26,18 +26,20 @@ msgstr ""
 
 #. Description of the plugin
 #: send4.php
-msgid "Sends your form submissions to Send4 so an AI can follow up with the lead over SMS. Works with Contact Form 7, WPForms, Gravity Forms and Elementor Pro."
+msgid "SMS lead follow-up for your forms. Sends each submission to Send4, where an AI assistant texts the lead. Works with Contact Form 7, WPForms, Gravity Forms and Elementor Pro."
 msgstr ""
 
 #. Author of the plugin
 #: send4.php
 #: admin/views/dashboard.php:410
 #: admin/views/partials/app-bar.php:20
-#: includes/class-send4-admin.php:92
-#: includes/class-send4-admin.php:93
-#: includes/class-send4-admin.php:362
+#: includes/class-send4-admin.php:74
+#: includes/class-send4-admin.php:75
+#: includes/class-send4-admin.php:344
 #: includes/class-send4-minimum-version.php:256
 #: includes/class-send4-privacy.php:60
+#: includes/class-send4-site-health.php:382
+#: includes/class-send4-site-health.php:454
 msgid "Send4"
 msgstr ""
 
@@ -48,8 +50,9 @@ msgstr ""
 
 #: admin/views/connection.php:22
 #: admin/views/dashboard.php:132
-#: includes/class-send4-admin.php:121
-#: includes/class-send4-admin.php:122
+#: includes/class-send4-admin.php:103
+#: includes/class-send4-admin.php:104
+#: includes/class-send4-site-health.php:302
 msgid "Connection"
 msgstr ""
 
@@ -89,7 +92,7 @@ msgstr ""
 
 #. translators: %s: Send4 account name.
 #: admin/views/connection.php:99
-#: includes/class-send4-admin.php:729
+#: includes/class-send4-admin.php:443
 #, php-format
 msgid "Connected to %s."
 msgstr ""
@@ -129,6 +132,7 @@ msgid "The button above needs Send4 to be able to send your browser back here. I
 msgstr ""
 
 #: admin/views/connection.php:163
+#: includes/class-send4-site-health.php:312
 msgid "Client ID"
 msgstr ""
 
@@ -225,7 +229,7 @@ msgid "Read the setup guide →"
 msgstr ""
 
 #: admin/views/dashboard.php:23
-#: includes/class-send4-admin.php:104
+#: includes/class-send4-admin.php:86
 msgid "Dashboard"
 msgstr ""
 
@@ -274,6 +278,7 @@ msgstr ""
 
 #: admin/views/dashboard.php:137
 #: admin/views/partials/app-bar.php:31
+#: includes/class-send4-site-health.php:415
 msgid "Connected"
 msgstr ""
 
@@ -299,6 +304,7 @@ msgstr ""
 
 #: admin/views/dashboard.php:141
 #: admin/views/partials/app-bar.php:59
+#: includes/class-send4-site-health.php:413
 msgid "Not connected"
 msgstr ""
 
@@ -334,6 +340,7 @@ msgid "vs the window before"
 msgstr ""
 
 #: admin/views/dashboard.php:213
+#: includes/class-send4-site-health.php:347
 msgid "Retry queue"
 msgstr ""
 
@@ -417,7 +424,7 @@ msgstr ""
 
 #: admin/views/dashboard.php:340
 #: includes/class-send4-admin-dashboard.php:99
-#: includes/class-send4-admin.php:1225
+#: includes/class-send4-admin.php:940
 msgid "Failed"
 msgstr ""
 
@@ -477,33 +484,34 @@ msgstr ""
 msgid "Manage forms & triggers"
 msgstr ""
 
-#: admin/views/dashboard.php:474
+#: admin/views/dashboard.php:475
 msgid "Flows listening"
 msgstr ""
 
-#: admin/views/dashboard.php:478
+#: admin/views/dashboard.php:481
 msgid "Total"
 msgstr ""
 
-#: admin/views/dashboard.php:482
+#: admin/views/dashboard.php:485
 #: admin/views/forms.php:92
+#: includes/class-send4-site-health.php:376
 msgid "Active"
 msgstr ""
 
-#: admin/views/dashboard.php:486
+#: admin/views/dashboard.php:489
 msgid "Every form"
 msgstr ""
 
-#: admin/views/dashboard.php:490
+#: admin/views/dashboard.php:493
 msgid "If Send4 is unreachable when someone submits, the submission is queued and retried for about a day and a half. Nothing is lost."
 msgstr ""
 
-#: admin/views/dashboard.php:495
+#: admin/views/dashboard.php:500
 msgid "Retry queued now"
 msgstr ""
 
 #. translators: %s: number of failed submissions.
-#: admin/views/dashboard.php:507
+#: admin/views/dashboard.php:512
 #, php-format
 msgid "Resend %s failed submission"
 msgid_plural "Resend %s failed submissions"
@@ -512,8 +520,8 @@ msgstr[1] ""
 
 #: admin/views/forms.php:19
 #: admin/views/mapping.php:31
-#: includes/class-send4-admin.php:112
-#: includes/class-send4-admin.php:113
+#: includes/class-send4-admin.php:94
+#: includes/class-send4-admin.php:95
 msgid "Forms & Triggers"
 msgstr ""
 
@@ -554,6 +562,7 @@ msgstr ""
 
 #: admin/views/forms.php:94
 #: includes/class-send4-admin-dashboard.php:287
+#: includes/class-send4-site-health.php:376
 msgid "Not installed"
 msgstr ""
 
@@ -596,7 +605,7 @@ msgid "No flow is listening for this form."
 msgstr ""
 
 #: admin/views/forms.php:156
-#: includes/class-send4-admin.php:1227
+#: includes/class-send4-admin.php:942
 msgid "No submissions yet"
 msgstr ""
 
@@ -716,7 +725,7 @@ msgid "Everything else"
 msgstr ""
 
 #: admin/views/mapping.php:189
-msgid "Every other field is sent as context for the AI, so it can answer questions about what the person asked for. Nothing is dropped."
+msgid "Every other field the visitor fills in is sent as context for the AI assistant, so it can answer questions about what the person asked for. Password and card-payment fields are left out."
 msgstr ""
 
 #: admin/views/mapping.php:205
@@ -749,17 +758,17 @@ msgstr ""
 msgid "Open web app"
 msgstr ""
 
-#: includes/adapters/class-send4-adapter-elementor.php:161
+#: includes/adapters/class-send4-adapter-elementor.php:163
 msgid "Elementor form"
 msgstr ""
 
 #: includes/class-send4-admin-dashboard.php:84
-#: includes/class-send4-admin.php:1217
+#: includes/class-send4-admin.php:932
 msgid "Delivered"
 msgstr ""
 
 #: includes/class-send4-admin-dashboard.php:89
-#: includes/class-send4-admin.php:1219
+#: includes/class-send4-admin.php:934
 msgid "Already received"
 msgstr ""
 
@@ -805,269 +814,274 @@ msgstr ""
 msgid "%s ago"
 msgstr ""
 
-#: includes/class-send4-admin.php:103
+#: includes/class-send4-admin.php:85
 msgid "Send4 Dashboard"
 msgstr ""
 
-#: includes/class-send4-admin.php:228
+#: includes/class-send4-admin.php:210
 msgid "Settings"
 msgstr ""
 
-#: includes/class-send4-admin.php:363
-#: includes/class-send4-admin.php:887
-#: includes/class-send4-admin.php:978
+#: includes/class-send4-admin.php:345
+#: includes/class-send4-admin.php:601
+#: includes/class-send4-admin.php:692
 msgid "That form no longer exists."
 msgstr ""
 
-#: includes/class-send4-admin.php:364
+#: includes/class-send4-admin.php:346
 msgid "Back to forms"
 msgstr ""
 
-#: includes/class-send4-admin.php:387
-#: includes/class-send4-admin.php:1128
+#: includes/class-send4-admin.php:369
+#: includes/class-send4-admin.php:842
 msgid "You do not have permission to configure Send4."
 msgstr ""
 
-#: includes/class-send4-admin.php:548
-msgid "Send4 could not be reached just now. Form submissions are being queued and will be sent automatically once it answers again."
-msgstr ""
-
-#: includes/class-send4-admin.php:552
-msgid "Send4 refused this site's connection. Form submissions are not being delivered until it is fixed: test the connection again, or reconnect."
-msgstr ""
-
-#: includes/class-send4-admin.php:615
+#: includes/class-send4-admin.php:400
 msgid "That is not a Send4 client secret. Copy it again from your API key in Send4."
 msgstr ""
 
-#: includes/class-send4-admin.php:623
+#: includes/class-send4-admin.php:408
 msgid "Both the client ID and the client secret are required."
 msgstr ""
 
 #. translators: %s: why Send4 refused, e.g. "Send4 rejected these credentials."
-#: includes/class-send4-admin.php:718
+#: includes/class-send4-admin.php:432
 #, php-format
 msgid "%s The new credentials were not saved; this site is still using the ones it had."
 msgstr ""
 
 #. translators: %s: why Send4 refused, e.g. "Send4 rejected these credentials."
-#: includes/class-send4-admin.php:720
+#: includes/class-send4-admin.php:434
 #, php-format
 msgid "%s The credentials were not saved."
 msgstr ""
 
-#: includes/class-send4-admin.php:785
+#: includes/class-send4-admin.php:499
 msgid "That connection did not start here. Try connecting again."
 msgstr ""
 
 #. translators: 1: Send4 account name, 2: number of flows.
-#: includes/class-send4-admin.php:830
+#: includes/class-send4-admin.php:544
 #, php-format
 msgid "Connected to %1$s. %2$d flow is listening for WordPress forms."
 msgid_plural "Connected to %1$s. %2$d flows are listening for WordPress forms."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-send4-admin.php:868
+#: includes/class-send4-admin.php:582
 msgid "Disconnected from Send4. Your field mappings were kept."
 msgstr ""
 
-#: includes/class-send4-admin.php:932
+#: includes/class-send4-admin.php:646
 msgid "Pick which field holds the phone number before enabling this form — Send4 follows up by SMS, so a submission without a phone number has nobody to reach."
 msgstr ""
 
-#: includes/class-send4-admin.php:956
+#: includes/class-send4-admin.php:670
 msgid "Form saved and enabled."
 msgstr ""
 
-#: includes/class-send4-admin.php:956
+#: includes/class-send4-admin.php:670
 msgid "Form saved. It is not sending to Send4."
 msgstr ""
 
-#: includes/class-send4-admin.php:984
+#: includes/class-send4-admin.php:698
 msgid "Form disabled."
 msgstr ""
 
-#: includes/class-send4-admin.php:1029
+#: includes/class-send4-admin.php:743
 msgid "Connect this site to Send4 before syncing its forms."
 msgstr ""
 
-#: includes/class-send4-admin.php:1037
+#: includes/class-send4-admin.php:751
 msgid "Your forms were sent to Send4. They are now selectable on a WordPress trigger."
 msgstr ""
 
 #. translators: 1: attempted count, 2: delivered count.
-#: includes/class-send4-admin.php:1058
+#: includes/class-send4-admin.php:772
 #, php-format
 msgid "Retried %1$s queued submission; %2$s delivered."
 msgid_plural "Retried %1$s queued submissions; %2$s delivered."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-send4-admin.php:1081
+#: includes/class-send4-admin.php:795
 msgid "Activity log cleared."
 msgstr ""
 
-#: includes/class-send4-admin.php:1097
+#: includes/class-send4-admin.php:811
 msgid "Connect this site to Send4 before resending failed submissions."
 msgstr ""
 
-#: includes/class-send4-admin.php:1103
+#: includes/class-send4-admin.php:817
 msgid "There were no failed submissions for this Send4 account to resend."
 msgstr ""
 
 #. translators: %d: number of submissions.
-#: includes/class-send4-admin.php:1110
+#: includes/class-send4-admin.php:824
 #, php-format
 msgid "%d failed submission will be resent within a minute."
 msgid_plural "%d failed submissions will be resent within a minute."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-send4-admin.php:1221
+#: includes/class-send4-admin.php:936
 msgid "Not connected to a flow"
 msgstr ""
 
-#: includes/class-send4-admin.php:1223
+#: includes/class-send4-admin.php:938
 msgid "Queued for retry"
 msgstr ""
 
-#: includes/class-send4-admin.php:1265
+#: includes/class-send4-admin.php:980
 msgid "Unknown"
 msgstr ""
 
-#: includes/class-send4-admin.php:1267
+#: includes/class-send4-admin.php:982
 msgctxt "flow status"
 msgid "Active"
 msgstr ""
 
-#: includes/class-send4-admin.php:1269
+#: includes/class-send4-admin.php:984
 msgctxt "flow status"
 msgid "Inactive"
 msgstr ""
 
-#: includes/class-send4-admin.php:1271
+#: includes/class-send4-admin.php:986
 msgctxt "flow status"
 msgid "Draft"
 msgstr ""
 
-#: includes/class-send4-admin.php:1273
+#: includes/class-send4-admin.php:988
 msgctxt "flow status"
 msgid "Paused"
 msgstr ""
 
-#: includes/class-send4-admin.php:1275
+#: includes/class-send4-admin.php:990
 msgctxt "flow status"
 msgid "Archived"
 msgstr ""
 
-#: includes/class-send4-api-client.php:221
+#: includes/class-send4-api-client.php:226
 msgid "Send4 is not connected: connect your account under Send4 → Connection."
 msgstr ""
 
-#: includes/class-send4-api-client.php:349
+#: includes/class-send4-api-client.php:354
 msgid "Send4 asked this site to wait before signing in again."
 msgstr ""
 
-#: includes/class-send4-api-client.php:366
+#: includes/class-send4-api-client.php:371
 msgid "Send4 is rate limiting sign-in attempts (10 per minute). Wait a minute and try again."
 msgstr ""
 
-#: includes/class-send4-api-client.php:374
+#: includes/class-send4-api-client.php:379
 msgid "Send4 rejected these credentials. Check the client ID and secret, and that the API client is active."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-send4-api-client.php:378
+#: includes/class-send4-api-client.php:383
 #, php-format
 msgid "Send4 returned an unexpected status (%d) while signing in."
 msgstr ""
 
 #. translators: %s: the URL the API answered with.
-#: includes/class-send4-api-client.php:426
+#: includes/class-send4-api-client.php:431
 #, php-format
 msgid "Send4 answered with an approval link that is not on Send4 (%s), so the connection was not started."
 msgstr ""
 
-#: includes/class-send4-api-client.php:491
+#: includes/class-send4-api-client.php:496
 msgid "Send4 is rate limiting connection attempts. Wait a minute and try again."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-send4-api-client.php:495
+#: includes/class-send4-api-client.php:500
 #, php-format
 msgid "Send4 returned an unexpected status (%d) while connecting."
 msgstr ""
 
-#: includes/class-send4-api-client.php:544
-#: includes/class-send4-api-client.php:662
+#: includes/class-send4-api-client.php:549
+#: includes/class-send4-api-client.php:667
 msgid "This API client is missing the \"WordPress plugin\" permission. Edit the key in your Send4 dashboard and tick that ability."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-send4-api-client.php:552
+#: includes/class-send4-api-client.php:557
 #, php-format
 msgid "Send4 returned an unexpected status (%d) for the connection test."
 msgstr ""
 
-#: includes/class-send4-api-client.php:677
+#: includes/class-send4-api-client.php:682
 msgid "This API key was not created by connecting this site, so Send4 has nowhere to record its forms. Reconnect from the Connection screen."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-send4-api-client.php:684
+#: includes/class-send4-api-client.php:689
 #, php-format
 msgid "Send4 returned an unexpected status (%d) while reporting this site's forms."
 msgstr ""
 
-#: includes/class-send4-api-client.php:714
+#: includes/class-send4-api-client.php:722
 msgid "Send4 answered with something that was not a submission response."
 msgstr ""
 
-#: includes/class-send4-api-client.php:725
+#: includes/class-send4-api-client.php:733
 msgid "Send4 had already received this submission."
 msgstr ""
 
-#: includes/class-send4-api-client.php:733
+#: includes/class-send4-api-client.php:741
 msgid "Delivered, but no Send4 flow is listening for this form."
 msgstr ""
 
-#: includes/class-send4-api-client.php:762
+#: includes/class-send4-api-client.php:770
 msgid "This API client is missing the \"WordPress plugin\" permission."
 msgstr ""
 
-#: includes/class-send4-api-client.php:770
+#: includes/class-send4-api-client.php:778
 msgid "Send4 rejected the access token."
 msgstr ""
 
-#: includes/class-send4-api-client.php:778
+#: includes/class-send4-api-client.php:786
 msgid "Send4 answered with a redirect, which usually means the URL is wrong."
 msgstr ""
 
-#: includes/class-send4-api-client.php:786
+#: includes/class-send4-api-client.php:794
 msgid "Send4 is rate limiting submissions. The lead will be retried."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-send4-api-client.php:801
+#: includes/class-send4-api-client.php:809
 #, php-format
 msgid "Send4 refused the submission (status %d)."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-send4-api-client.php:811
+#: includes/class-send4-api-client.php:819
 #, php-format
 msgid "Send4 returned status %d."
 msgstr ""
 
-#: includes/class-send4-api-client.php:823
+#: includes/class-send4-api-client.php:831
 msgid "Send4 rejected the submission as malformed."
 msgstr ""
 
 #. translators: %s: configured URL.
-#: includes/class-send4-api-client.php:930
+#: includes/class-send4-api-client.php:943
 #, php-format
 msgid "Refusing to send: %s is not a Send4 address."
+msgstr ""
+
+#: includes/class-send4-api-client.php:977
+#: includes/class-send4-delivery.php:98
+msgid "The request could not be written as JSON, so it was not sent."
+msgstr ""
+
+#: includes/class-send4-connection.php:192
+msgid "Send4 could not be reached just now. Form submissions are being queued and will be sent automatically once it answers again."
+msgstr ""
+
+#: includes/class-send4-connection.php:196
+msgid "Send4 refused this site's connection. Form submissions are not being delivered until it is fixed: test the connection again, or reconnect."
 msgstr ""
 
 #: includes/class-send4-cron.php:47
@@ -1078,25 +1092,27 @@ msgstr ""
 msgid "The submission had no phone number, so there is nobody to follow up with."
 msgstr ""
 
-#: includes/class-send4-delivery.php:145
+#: includes/class-send4-delivery.php:166
 msgid "Send4 was unreachable and the submission could not be queued for a retry: the queue table is missing or not writable."
 msgstr ""
 
-#: includes/class-send4-delivery.php:230
+#: includes/class-send4-delivery.php:251
 msgid "Queued while this site was connected to a different Send4 account, so it was not sent to this one."
 msgstr ""
 
-#: includes/class-send4-delivery.php:304
+#: includes/class-send4-delivery.php:325
 msgid "The stored envelope could not be read."
 msgstr ""
 
 #. translators: %s: the minimum plugin version Send4 asks for, e.g. 0.3.0.
 #: includes/class-send4-minimum-version.php:245
+#: includes/class-send4-site-health.php:131
 #, php-format
 msgid "Send4 needs version %s or newer of this plugin. Update it from Dashboard → Updates. Your forms keep sending in the meantime."
 msgstr ""
 
 #: includes/class-send4-minimum-version.php:259
+#: includes/class-send4-site-health.php:135
 msgid "Go to Updates"
 msgstr ""
 
@@ -1109,41 +1125,41 @@ msgid "You do not have permission to update plugins."
 msgstr ""
 
 #. translators: Screen-reader name of the country button. Keep ${countryName} and ${dialCode} exactly as written; the picker fills them in.
-#: includes/class-send4-phone-field.php:496
+#: includes/class-send4-phone-field.php:497
 msgid "Change the country of the phone number, currently ${countryName} (${dialCode})"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:497
+#: includes/class-send4-phone-field.php:498
 msgid "Choose the country of the phone number"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:498
+#: includes/class-send4-phone-field.php:499
 msgid "List of countries"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:499
+#: includes/class-send4-phone-field.php:500
 msgid "Search countries"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:500
+#: includes/class-send4-phone-field.php:501
 msgid "Clear search"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:501
+#: includes/class-send4-phone-field.php:502
 msgid "No countries found"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:502
+#: includes/class-send4-phone-field.php:503
 msgid "1 country found"
 msgstr ""
 
 #. translators: %d: number of countries matching the search.
-#: includes/class-send4-phone-field.php:504
+#: includes/class-send4-phone-field.php:505
 #, php-format
 msgid "%d countries found"
 msgstr ""
 
-#: includes/class-send4-phone-guard.php:175
+#: includes/class-send4-phone-guard.php:174
 msgid "Please enter your phone number with its country code, starting with + — otherwise we cannot text you back."
 msgstr ""
 
@@ -1166,6 +1182,185 @@ msgstr ""
 
 #: includes/class-send4-privacy.php:146
 msgid "Send4 form submissions awaiting delivery"
+msgstr ""
+
+#: includes/class-send4-site-health.php:58
+msgid "Send4 connection"
+msgstr ""
+
+#: includes/class-send4-site-health.php:63
+msgid "Send4 retry queue"
+msgstr ""
+
+#: includes/class-send4-site-health.php:89
+msgid "Send4 is not connected"
+msgstr ""
+
+#: includes/class-send4-site-health.php:90
+msgid "The Send4 plugin is active but not connected to a Send4 account, so no form submission is sent to Send4 and nobody is texted."
+msgstr ""
+
+#: includes/class-send4-site-health.php:92
+msgid "Connect to Send4"
+msgstr ""
+
+#: includes/class-send4-site-health.php:100
+msgid "Send4 refused this site's connection"
+msgstr ""
+
+#: includes/class-send4-site-health.php:103
+#: includes/class-send4-site-health.php:114
+#: includes/class-send4-site-health.php:157
+msgid "Open the Connection screen"
+msgstr ""
+
+#: includes/class-send4-site-health.php:111
+#: includes/class-send4-site-health.php:417
+msgid "Send4 could not be reached"
+msgstr ""
+
+#: includes/class-send4-site-health.php:126
+msgid "Send4 asks for a newer version of its plugin"
+msgstr ""
+
+#. translators: %s: the name of the Send4 account.
+#: includes/class-send4-site-health.php:142
+#, php-format
+msgid "This site is connected to the Send4 account %s."
+msgstr ""
+
+#: includes/class-send4-site-health.php:145
+msgid "This site is connected to a Send4 account."
+msgstr ""
+
+#: includes/class-send4-site-health.php:149
+msgid "Site Health does not contact Send4. To check that Send4 answers, press Test connection on the Connection screen."
+msgstr ""
+
+#: includes/class-send4-site-health.php:154
+msgid "Send4 is connected"
+msgstr ""
+
+#: includes/class-send4-site-health.php:177
+msgid "The Send4 retry queue table is missing"
+msgstr ""
+
+#: includes/class-send4-site-health.php:178
+msgid "Send4 keeps a submission in this table when it cannot be delivered straight away. Without the table, a lead submitted while Send4 is unreachable is lost. Deactivate the Send4 plugin and activate it again to create the table; your connection and form settings are kept."
+msgstr ""
+
+#: includes/class-send4-site-health.php:180
+msgid "Go to Plugins"
+msgstr ""
+
+#: includes/class-send4-site-health.php:193
+msgid "Send4 submissions are waiting and nothing is sending them"
+msgstr ""
+
+#. translators: %s: a number of form submissions.
+#: includes/class-send4-site-health.php:196
+#, php-format
+msgid "%s form submission is waiting to be sent to Send4, and the scheduled task that sends it is not running. This usually means WP-Cron is disabled on this site, or nothing is triggering it."
+msgid_plural "%s form submissions are waiting to be sent to Send4, and the scheduled task that sends them is not running. This usually means WP-Cron is disabled on this site, or nothing is triggering it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-send4-site-health.php:205
+#: includes/class-send4-site-health.php:221
+#: includes/class-send4-site-health.php:241
+msgid "Open the Send4 dashboard"
+msgstr ""
+
+#: includes/class-send4-site-health.php:213
+msgid "Some form submissions were not delivered to Send4"
+msgstr ""
+
+#. translators: 1: a number of form submissions. 2: another number of form submissions.
+#: includes/class-send4-site-health.php:216
+#, php-format
+msgid "Ran out of retries while Send4 was unreachable: %1$s. Refused by Send4: %2$s. The Send4 dashboard lists them with the reason, and can put them back on the queue."
+msgstr ""
+
+#: includes/class-send4-site-health.php:229
+msgid "Send4 is retrying form submissions"
+msgstr ""
+
+#. translators: %s: a number of form submissions.
+#: includes/class-send4-site-health.php:232
+#, php-format
+msgid "%s form submission could not be delivered straight away and is being retried."
+msgid_plural "%s form submissions could not be delivered straight away and are being retried."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-send4-site-health.php:248
+msgid "No form submission is waiting to be sent to Send4"
+msgstr ""
+
+#: includes/class-send4-site-health.php:249
+msgid "A submission Send4 cannot take straight away is kept in a queue on this site and retried for about a day and a half. The queue is empty."
+msgstr ""
+
+#: includes/class-send4-site-health.php:298
+msgid "Plugin version"
+msgstr ""
+
+#: includes/class-send4-site-health.php:307
+msgid "Account"
+msgstr ""
+
+#: includes/class-send4-site-health.php:308
+#: includes/class-send4-site-health.php:313
+#: includes/class-send4-site-health.php:322
+msgid "None"
+msgstr ""
+
+#: includes/class-send4-site-health.php:317
+msgid "Send4 URL"
+msgstr ""
+
+#: includes/class-send4-site-health.php:321
+msgid "Plugin version Send4 asks for"
+msgstr ""
+
+#: includes/class-send4-site-health.php:326
+msgid "Forms sending to Send4"
+msgstr ""
+
+#. translators: 1: the number of forms that send to Send4. 2: the number of forms with Send4 settings.
+#: includes/class-send4-site-health.php:329
+#, php-format
+msgid "%1$s of %2$s set up"
+msgstr ""
+
+#: includes/class-send4-site-health.php:336
+msgid "Queue table"
+msgstr ""
+
+#: includes/class-send4-site-health.php:337
+msgid "Missing"
+msgstr ""
+
+#. translators: 1: submissions being retried. 2: submissions that ran out of retries. 3: submissions Send4 refused.
+#: includes/class-send4-site-health.php:350
+#, php-format
+msgid "Being retried: %1$s. Ran out of retries: %2$s. Refused by Send4: %3$s."
+msgstr ""
+
+#: includes/class-send4-site-health.php:368
+msgid "Next retry run"
+msgstr ""
+
+#: includes/class-send4-site-health.php:369
+msgid "Not scheduled"
+msgstr ""
+
+#: includes/class-send4-site-health.php:419
+msgid "Send4 refused the connection"
+msgstr ""
+
+#: includes/class-send4-site-health.php:421
+msgid "Connected, not checked in the last few minutes"
 msgstr ""
 
 #: includes/class-send4-stats.php:263

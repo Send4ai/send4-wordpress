@@ -258,6 +258,7 @@
 		var state = {
 			input: input,
 			iti: iti,
+			wrapper: input.closest( '.iti' ),
 			target: target,
 			status: status,
 			compact: patternRefusesSpaces( input ),
@@ -304,6 +305,7 @@
 		if ( ! listening ) {
 			listening = true;
 			window.addEventListener( 'submit', onSubmit, true );
+			document.addEventListener( 'click', onLabelClick, true );
 			window.addEventListener( 'reset', function ( event ) {
 				if ( event.target instanceof HTMLFormElement ) {
 					reseedSoon( event.target );
@@ -677,6 +679,56 @@
 		} else if ( state.target.validate && state.failedSubmit ) {
 			show( state );
 		}
+	}
+
+	/**
+	 * A click on the <label> a picker's field sits in.
+	 *
+	 * A label with no `for` passes every click on it to the first control inside
+	 * it. Contact Form 7's own template writes its fields inside their labels,
+	 * and once the picker is on such a field the first control is the picker's
+	 * button, not the field: choosing a country opened the list again, and a
+	 * click on the label's words opened the list instead of the field.
+	 *
+	 * One listener on the document, which looks at where each field is at the
+	 * time of the click: a form plugin may move a field to another label after
+	 * the picker is on it, and draw it again any number of times.
+	 *
+	 * @param {Event} event The click.
+	 * @return void
+	 */
+	function onLabelClick( event ) {
+		var target = event.target;
+
+		// A click on a control does that control's own job.
+		if ( ! ( target instanceof Element ) || target.closest( 'input, button, select, textarea, a' ) ) {
+			return;
+		}
+
+		var label = target.closest( 'label' );
+
+		if ( ! label ) {
+			return;
+		}
+
+		states.some( function ( state ) {
+			var wrapper = state.wrapper;
+
+			// Only where the label would press this picker's own button. A label
+			// that names the field, or any other control, with `for` is left to
+			// it, and so is a picker another script has put in this one's place.
+			if ( state.released || ! wrapper || ! wrapper.contains( state.input ) || ! label.contains( state.input ) || ! label.control || label.control === state.input || ! wrapper.contains( label.control ) ) {
+				return false;
+			}
+
+			event.preventDefault();
+
+			if ( ! target.closest( '.iti__country-container' ) ) {
+				state.input.focus();
+			}
+
+			return true;
+		} );
 	}
 
 	/**

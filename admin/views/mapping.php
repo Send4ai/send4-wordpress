@@ -29,8 +29,8 @@ foreach ( $send4_fields as $send4_field ) {
 }
 
 $send4_bar_title   = __( 'Forms & Triggers', 'send4' );
-$send4_bar_state   = Send4_Admin::connection_state( $handshake );
-$send4_bar_account = 'connected' === $send4_bar_state && isset( $handshake['client']['name'] ) ? (string) $handshake['client']['name'] : '';
+$send4_bar_state   = Send4_Connection::connection_state( $handshake );
+$send4_bar_account = 'connected' === $send4_bar_state && is_array( $handshake ) && isset( $handshake['client']['name'] ) ? (string) $handshake['client']['name'] : '';
 ?>
 <div class="send4-app">
 	<?php require SEND4_PLUGIN_DIR . 'admin/views/partials/app-bar.php'; ?>
@@ -186,7 +186,7 @@ $send4_bar_account = 'connected' === $send4_bar_state && isset( $handshake['clie
 					<div class="send4-card send4-card--pad">
 						<h2 class="send4-eyebrow"><?php esc_html_e( 'Everything else', 'send4' ); ?></h2>
 						<p class="send4-xs send4-muted">
-							<?php esc_html_e( 'Every other field is sent as context for the AI, so it can answer questions about what the person asked for. Nothing is dropped.', 'send4' ); ?>
+							<?php esc_html_e( 'Every other field the visitor fills in is sent as context for the AI assistant, so it can answer questions about what the person asked for. Password and card-payment fields are left out.', 'send4' ); ?>
 						</p>
 						<ul class="send4-passthrough">
 							<?php foreach ( $send4_fields as $send4_field ) : ?>
