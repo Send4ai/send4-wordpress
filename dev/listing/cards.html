@@ -16,7 +16,9 @@
 	1  the text conversation, drawn here; window.play() plays it
 	2  Send4's flow builder: app/flow-builder.png
 	3  setting a form up, a recording that fills the card
-	4  a visitor sending the form, a recording
+	4  a visitor sending the form, a recording; then the screen gives way to
+	   what Send4 does with the lead, the first text and an email, drawn here:
+	   window.reply() plays that part, and ?card=4 without ?src= shows it alone
 	5  an email conversation, drawn here
 	6  an SMS campaign: app/campaign.png
 	7  somebody's own AI assistant, connected to Send4 over MCP, asked to build
@@ -32,6 +34,7 @@
 	Claude's or ChatGPT's. The tools it names are the ones the help centre
 	lists, and switching a flow on waits for a yes, as it does. Cards 1, 3, 4
 	and 7 are recorded as they play and saved as GIFs; the rest are stills.
+	The conversations and the email are illustrations, and the captions say so.
 
 	The colours are flat on purpose. A GIF holds 256 of them, and a gradient or
 	a soft shadow spends them all and still shows bands.
@@ -99,6 +102,30 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 .letter.lead { align-self: flex-start; border: 1px solid #e2e8f0; border-radius: 16px 16px 16px 5px; }
 .letter.ai { align-self: flex-end; background: #0f172a; color: #f8fafc; border-radius: 16px 16px 5px 16px; }
 .mail .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+/* Card 4, once the form is sent: what happened to the lead, the text and the email. They rise from under the card's edge. */
+.reply { position: absolute; left: 84px; top: 126px; width: 1432px; height: 742px; display: grid; grid-template-columns: 404px 1fr 1fr; gap: 26px; }
+.reply > * { transform: translateY(800px); transition: transform 700ms cubic-bezier(.2, .7, .2, 1); }
+.reply > .in { transform: none; }
+.trail { display: flex; flex-direction: column; justify-content: center; }
+.trail .step { padding: 16px 20px 16px 16px; }
+.trail .step .tile { width: 50px; height: 50px; }
+.trail .step svg { width: 26px; height: 26px; }
+.trail .step small { font-size: 16px; }
+.trail .step b { font-size: 23px; }
+.trail .joint { height: 26px; margin-left: 41px; }
+.panel { border-radius: 16px; background: #fff; border: 1px solid #cbd5e1; padding: 26px 28px; display: flex; flex-direction: column; gap: 16px; }
+.panel header { display: flex; align-items: baseline; gap: 12px; font-size: 22px; font-weight: 600; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
+.panel header small { font-size: 18px; font-weight: 500; color: #64748b; }
+.panel header span { margin-left: auto; border-radius: 999px; background: #ecfdf5; color: #047857; padding: 4px 14px; font-size: 17px; font-weight: 600; }
+.panel .msg { max-width: 92%; font-size: 24px; }
+.panel .pills.on { margin-top: auto; }
+/* The email, as a letter: who it is to, what it is about, and what it says. */
+.paper { display: none; flex-direction: column; gap: 14px; font-size: 23px; line-height: 1.45; }
+.paper.on { display: flex; }
+.paper dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; font-size: 19px; }
+.paper dt { color: #64748b; }
+.paper dd { font-weight: 600; }
 
 /* Analytics: four figures, and the step at which conversations stop. */
 .stats { position: absolute; left: 648px; top: 92px; width: 868px; height: 716px; border-radius: 16px; background: #fff; border: 1px solid #cbd5e1; padding: 28px 32px; display: flex; flex-direction: column; }
@@ -277,6 +304,38 @@ body.wide .view iframe { width: 1200px; height: 583px; transform: scale(1.19167)
 		</div>
 	</div>
 
+	<div id="reply" hidden>
+		<div class="reply">
+			<div class="trail">
+				<div class="step on"><div class="tile"><svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></div><div><small>On your site</small><b>The form is sent</b></div></div>
+				<span class="joint"></span>
+				<div class="step"><div class="tile"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div><div><small>In Send4</small><b>Your flow takes the lead</b></div></div>
+				<span class="joint"></span>
+				<div class="step"><div class="tile"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><small>About a minute later</small><b>The first text</b></div></div>
+				<span class="joint"></span>
+				<div class="step"><div class="tile"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div><div><small>By email too</small><b>From your Send4 address</b></div></div>
+			</div>
+			<div class="panel">
+				<header>Alex Morgan <small>+44 7700 900123</small><span>SMS</span></header>
+				<div class="msg ai">Hi Alex, thanks for asking Northwind Roofing about a new slate roof. Roughly how big is the roof?</div>
+				<div class="msg lead">About 90 m², two storeys</div>
+				<div class="msg ai">Thanks. I can offer a call on Thursday at 10:00. Does that suit you?</div>
+				<div class="dots"><b></b><b></b><b></b></div>
+				<div class="pills"><span>Two-way SMS</span><span>A call offered</span></div>
+			</div>
+			<div class="panel">
+				<header>Alex Morgan <small>alex@example.org</small><span>Email</span></header>
+				<div class="paper">
+					<dl><dt>From</dt><dd>Northwind Roofing</dd><dt>Subject</dt><dd>Your quote for a new slate roof</dd></dl>
+					<p>Hi Alex,</p>
+					<p>Thank you for asking us about a new slate roof. I have texted you two short questions about it.</p>
+					<p>If email suits you better, reply to this message and we carry on here.</p>
+				</div>
+				<div class="pills"><span>From your Send4 address</span><span>The lead can reply</span></div>
+			</div>
+		</div>
+	</div>
+
 	<div class="window" id="window" hidden>
 		<div class="bar"><i></i><i></i><i></i><span id="address"></span></div>
 		<div class="view"><iframe id="screen" title="The plugin's screen"></iframe></div>
@@ -291,7 +350,7 @@ const CARDS = {
 	1: { eyebrow: 'SMS lead follow-up', plain: 'Every lead gets an answer.', accent: 'You get the booking.', sub: 'An AI assistant texts each new form lead in about a minute and keeps the conversation going. It writes its replies for that lead.' },
 	2: { wide: true, shot: 'app/flow-builder.png', eyebrow: 'No-code flow builder', plain: 'Build the flow card by card.', accent: 'No code.' },
 	3: { wide: true, eyebrow: 'Set-up', plain: 'Pick the phone field.', accent: 'Turn the form on.', address: 'your-site.example/wp-admin' },
-	4: { wide: true, eyebrow: 'On your site', plain: 'A visitor sends the form.', accent: 'Send4 has the lead.', address: 'your-site.example/request-a-quote' },
+	4: { wide: true, reply: true, eyebrow: 'On your site', plain: 'A visitor sends the form.', accent: 'Send4 writes back.', address: 'your-site.example/request-a-quote' },
 	5: { mail: true, eyebrow: 'Two-way email', plain: 'Email leads get an answer too.', accent: 'And they can reply.', sub: 'The AI assistant replies by email from a Send4 address, asks your questions and hands over to your team.' },
 	6: { wide: true, shot: 'app/campaign.png', eyebrow: 'Inbound and outbound', plain: 'Answer every new lead.', accent: 'Text your list too.' },
 	7: { ask: true, eyebrow: 'MCP', plain: 'Ask Claude or ChatGPT.', accent: 'Send4 builds the flow.', sub: 'Connect your own AI assistant to Send4 over MCP and ask it, in your own words, for the flow behind your WordPress form.' },
@@ -434,29 +493,38 @@ window.go = function ( src, address ) {
 };
 
 /**
+ * The assistant writing: the three dots, where its next message will be.
+ *
+ * @param {Element} dots   The three dots.
+ * @param {Element} before The message that is about to appear.
+ * @return {Promise<void>}
+ */
+const writing = async function ( dots, before ) {
+	const lamps = [ ...dots.querySelectorAll( 'b' ) ];
+
+	before.parentNode.insertBefore( dots, before );
+	dots.classList.add( 'on' );
+
+	for ( let i = 0; i < 6; i++ ) {
+		lamps.forEach( ( lamp, n ) => lamp.classList.toggle( 'lit', n === i % 3 ) );
+		await sleep( 150 );
+	}
+
+	dots.classList.remove( 'on' );
+};
+
+/**
  * Card 1: the conversation, a message at a time, and the four things Send4 has
  * done by the end of it.
  *
  * @return {Promise<void>}
  */
 const playTalk = async function () {
-	const messages = [ ...document.querySelectorAll( '.msg' ) ];
-	const steps    = [ ...document.querySelectorAll( '.step' ) ];
-	const dots     = document.querySelector( '.dots' );
-	const lamps    = [ ...dots.querySelectorAll( 'b' ) ];
-
-	// The assistant writing: the three dots, where its next message will be.
-	const typing = async ( before ) => {
-		before.parentNode.insertBefore( dots, before );
-		dots.classList.add( 'on' );
-
-		for ( let i = 0; i < 6; i++ ) {
-			lamps.forEach( ( lamp, n ) => lamp.classList.toggle( 'lit', n === i % 3 ) );
-			await sleep( 150 );
-		}
-
-		dots.classList.remove( 'on' );
-	};
+	const scene    = document.getElementById( 'talk' );
+	const messages = [ ...scene.querySelectorAll( '.msg' ) ];
+	const steps    = [ ...scene.querySelectorAll( '.step' ) ];
+	const dots     = scene.querySelector( '.dots' );
+	const typing   = ( before ) => writing( dots, before );
 
 	await sleep( 700 );
 	await typing( messages[ 0 ] );
@@ -478,7 +546,50 @@ const playTalk = async function () {
 	await sleep( 900 );
 	steps[ 3 ].classList.add( 'on' );
 	await sleep( 500 );
-	document.querySelector( '.pills' ).classList.add( 'on' );
+	scene.querySelector( '.pills' ).classList.add( 'on' );
+};
+
+/**
+ * Card 4, once the form is sent: the screen gives way to what Send4 does with
+ * the lead. The flow takes it, the first text arrives and is answered, and an
+ * email goes out as well.
+ *
+ * @return {Promise<void>}
+ */
+window.reply = async function () {
+	const scene = document.querySelector( '.reply' );
+	const steps = [ ...scene.querySelectorAll( '.step' ) ];
+	const texts = [ ...scene.querySelectorAll( '.msg' ) ];
+	const dots  = scene.querySelector( '.dots' );
+
+	document.getElementById( 'cursor' ).style.display = 'none';
+	document.getElementById( 'window' ).hidden        = true;
+	document.getElementById( 'reply' ).hidden         = false;
+	void scene.offsetWidth;
+
+	for ( const column of scene.children ) {
+		column.classList.add( 'in' );
+		await sleep( 140 );
+	}
+
+	await sleep( 1000 );
+	steps[ 1 ].classList.add( 'on' );
+	await sleep( 800 );
+	await writing( dots, texts[ 0 ] );
+	texts[ 0 ].classList.add( 'on' );
+	steps[ 2 ].classList.add( 'on' );
+	await sleep( 1600 );
+	texts[ 1 ].classList.add( 'on' );
+	await sleep( 900 );
+	await writing( dots, texts[ 2 ] );
+	texts[ 2 ].classList.add( 'on' );
+	await sleep( 600 );
+	scene.querySelectorAll( '.pills' )[ 0 ].classList.add( 'on' );
+	await sleep( 900 );
+	scene.querySelector( '.paper' ).classList.add( 'on' );
+	steps[ 3 ].classList.add( 'on' );
+	await sleep( 800 );
+	scene.querySelectorAll( '.pills' )[ 1 ].classList.add( 'on' );
 };
 
 /**
@@ -541,7 +652,7 @@ const playAsk = async function () {
 	await exchange( 1 );
 };
 
-window.play = () => ( card.ask ? playAsk() : playTalk() );
+window.play = () => ( card.ask ? playAsk() : card.reply ? window.reply() : playTalk() );
 
 window.ready = Promise.all( [ document.fonts.ready, ...[ ...document.images ].map( ( img ) => ( img.complete ? 1 : new Promise( ( done ) => { img.onload = img.onerror = done; } ) ) ) ] );
 </script>

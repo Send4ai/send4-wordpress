@@ -158,7 +158,7 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 1. SMS lead follow-up: an AI assistant texts a new form lead in about a minute and keeps the conversation going, asking your qualifying questions and booking a call. It writes its replies for that lead.
 2. Send4's no-code flow builder: a WordPress form starts the flow, and Send message, Collect fields and Schedule appointment are cards you connect. The Test drawer runs it as a pretend lead.
 3. Setting up a form in wp-admin: from the dashboard to the forms list, pick the field that holds the phone number, turn the form on, save.
-4. On your site: a visitor chooses a country in the picker, the number is written with its country code, the form is sent, and the delivery shows on the Send4 dashboard.
+4. On your site: a visitor chooses a country in the picker, the number is written with its country code and the form is sent. Then what Send4 does with the lead: the first text, the lead's answer, and an email. The replies are an illustration.
 5. Two-way email: the AI assistant answers an email lead, asks your questions and offers a call. The conversation is an illustration.
 6. Outbound: an SMS campaign in Send4, with the AI assistant handling the replies and booking calls.
 7. Your own AI assistant, connected to Send4 over MCP: ask it for the flow behind a WordPress form, and it saves one as a draft for you to switch on. The window is an illustration.

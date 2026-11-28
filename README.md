@@ -28,7 +28,7 @@ there.
 
 <p>
   <img src=".wordpress-org/screenshot-1.gif" alt="The text conversation an AI assistant has with a new form lead, a message at a time. Beside it, four steps light up as it goes: speed to lead, lead qualification, appointment booking, round-robin routing." width="49%">
-  <img src=".wordpress-org/screenshot-4.gif" alt="A contact form on a site's front end. A visitor opens the country picker on the phone field, chooses United Kingdom, and sends the form; then the Send4 dashboard in wp-admin shows it as delivered." width="49%">
+  <img src=".wordpress-org/screenshot-4.gif" alt="A contact form on a site's front end. A visitor opens the country picker on the phone field, chooses United Kingdom, and sends the form; then Send4 writes back: a text conversation and an email." width="49%">
 </p>
 
 Send4 is a paid service, and this plugin is the WordPress half of it: you need a Send4 account and a
