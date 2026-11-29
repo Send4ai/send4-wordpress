@@ -286,6 +286,98 @@ class Send4_FluentForms_Phone_Validation_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * The fixture's phone as a Mask Input: a Simple Text input with a preset
+	 * mask, or a custom one in data-mask, as the builder stores it.
+	 *
+	 * @param string $preset `temp_mask`: a preset pattern, `custom` or ''.
+	 * @param string $custom The custom pattern, in the data-mask attribute.
+	 * @return array
+	 */
+	private function formWithMask( $preset, $custom = '' ) {
+		return $this->formWith(
+			'phone',
+			array(
+				'element'    => 'input_text',
+				'attributes' => array(
+					'type'      => 'text',
+					'name'      => 'phone',
+					'data-mask' => $custom,
+				),
+				'settings'   => array(
+					'label'     => 'Phone',
+					'temp_mask' => $preset,
+				),
+			)
+		);
+	}
+
+	/**
+	 * A Mask Input with the US phone preset drops the + as it is typed, so
+	 * the number can only arrive national: with Send4's check on as well, no
+	 * visitor could send the form. The mask wins and the log says so, once. A
+	 * custom mask that opens with + can hold a country code, and is checked;
+	 * a field whose mask is set to None is an ordinary text field.
+	 *
+	 * @return void
+	 */
+	public function test_a_masked_phone_field_is_left_to_fluent_forms() {
+		$this->enableChecking();
+		Send4_Logger::clear();
+
+		$us = $this->formWithMask( '(000) 000-0000' );
+
+		$this->assertSame( array(), $this->validate( array( 'phone' => '(202) 555-0123' ), array(), null, $us ) );
+		$this->assertSame( array(), $this->validate( array( 'phone' => '(202) 555-0199' ), array(), null, $us ) );
+
+		$custom = $this->formWithMask( 'custom', '000-000-0000' );
+
+		$this->assertSame( array(), $this->validate( array( 'phone' => '202-555-0123' ), array(), null, $custom ) );
+
+		$notices = $this->loggedNotices();
+
+		$this->assertCount( 1, $notices, 'The warning is logged once per field, not per submission.' );
+		$this->assertSame( 'warning', $notices[0]['level'] );
+		$this->assertStringContainsString( 'Mask Input', $notices[0]['message'] );
+		$this->assertArrayNotHasKey( self::FORM_KEY, Send4_Stats::by_form( '30d' ), 'Nobody was refused.' );
+
+		$international = $this->formWithMask( 'custom', '+000 000 00000' );
+
+		$this->assertSame( array(), $this->validate( array( 'phone' => '+370 600 12345' ), array(), null, $international ) );
+		$this->assertArrayHasKey( 'phone', $this->validate( array( 'phone' => '+999 600 12345' ), array(), null, $international ), 'A mask that opens with + leaves the check on.' );
+
+		$none = $this->formWithMask( '' );
+
+		$this->assertArrayHasKey( 'phone', $this->validate( array( 'phone' => '860012345' ), array(), null, $none ), 'No mask at all.' );
+
+		// A stale pattern left in the attribute after the preset was set back to None.
+		$stale = $this->formWithMask( '', '000-000-0000' );
+
+		$this->assertArrayHasKey( 'phone', $this->validate( array( 'phone' => '860012345' ), array(), null, $stale ) );
+	}
+
+	/**
+	 * The picker is held back from every Mask Input, one that opens with +
+	 * included: the mask rewrites the input to its own pattern, and a literal
+	 * country code in it holds the visitor to that country whatever they pick.
+	 *
+	 * @return void
+	 */
+	public function test_the_picker_stays_off_a_masked_field() {
+		Send4_Logger::clear();
+
+		$adapter = new Send4_Adapter_Fluentforms();
+
+		foreach ( array( array( '(000) 000-0000', '' ), array( 'custom', '000-000-0000' ), array( 'custom', '+370 000 00000' ) ) as $mask ) {
+			$this->assertFalse( $adapter->picker_fits( Send4_Fluent_Forms_Double::model( $this->formWithMask( $mask[0], $mask[1] ) ), 'phone' ), $mask[0] . ' ' . $mask[1] );
+		}
+
+		$this->assertTrue( $adapter->picker_fits( Send4_Fluent_Forms_Double::model( $this->formWithMask( '' ) ), 'phone' ), 'Mask Input set to None.' );
+		$this->assertTrue( $adapter->picker_fits( Send4_Fluent_Forms_Double::model( $this->formWithMask( 'custom', '' ) ), 'phone' ), 'Custom, with no pattern typed.' );
+
+		$this->assertCount( 1, $this->loggedNotices(), 'One line for the field, not one per render.' );
+	}
+
+	/**
 	 * The picker is held back from a Numeric field, and from a Pro Phone field
 	 * that draws its own; a plain phone or text field takes it.
 	 *

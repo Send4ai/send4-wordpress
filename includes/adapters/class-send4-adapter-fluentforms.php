@@ -428,6 +428,16 @@ class Send4_Adapter_Fluentforms implements Send4_Form_Adapter, Send4_Validating_
 			return $errors;
 		}
 
+		// A mask that cannot begin with + strips the country code as it is
+		// typed, so with Send4's check on as well no number could ever pass.
+		// The owner chose the mask on the field, so it wins, as it does for
+		// Ninja Forms, and the log says why Send4 is not checking.
+		if ( $this->mask_refuses_plus( $field ) ) {
+			$this->report_field( $form_key, $field_id, 'mask' );
+
+			return $errors;
+		}
+
 		// Already refused by Fluent Forms itself: one message per field.
 		if ( ! empty( $errors[ $field_id ] ) ) {
 			return $errors;
@@ -448,8 +458,13 @@ class Send4_Adapter_Fluentforms implements Send4_Form_Adapter, Send4_Validating_
 	/**
 	 * Can Send4's country picker go on this form's mapped phone field?
 	 *
-	 * Two fields it must not go on, each logged once a day:
+	 * Three fields it must not go on, each logged once a day:
 	 *
+	 * - A Mask Input, whatever its mask. jQuery Mask rewrites the input on
+	 *   every keystroke to fit its pattern, and the picker writes numbers of
+	 *   its own shape into the same input: a mask without a + refuses them,
+	 *   and one with a literal country code ("+370 000 00000") holds every
+	 *   visitor to that country, whichever one they pick. See mask_of().
 	 * - A Numeric field (`input_number`). It renders as <input type="number">,
 	 *   which cannot hold a "+", so a number with its country code can never be
 	 *   typed into it. is_numeric_field() says why.
@@ -486,7 +501,54 @@ class Send4_Adapter_Fluentforms implements Send4_Form_Adapter, Send4_Validating_
 			return false;
 		}
 
+		if ( '' !== $this->mask_of( $field ) ) {
+			$this->report_field( $form_key, (string) $field_id, 'mask_picker' );
+
+			return false;
+		}
+
 		return true;
+	}
+
+	/**
+	 * The mask Fluent Forms holds this input to, or '' when it has none.
+	 *
+	 * A Mask Input is a Simple Text input (`input_text`) with a `temp_mask`
+	 * setting: one of the presets, "(000) 000-0000" for a US phone, or
+	 * `custom`, with the pattern the owner typed kept in the `data-mask`
+	 * attribute. Resolved the way Components\Text::compile() does before it
+	 * prints data-mask and loads jQuery Mask: the preset unless it is
+	 * `custom`, and the attribute otherwise.
+	 *
+	 * @param array $field Field definition, as stored in form_fields.
+	 * @return string
+	 */
+	private function mask_of( array $field ): string {
+		$settings   = isset( $field['settings'] ) && is_array( $field['settings'] ) ? $field['settings'] : array();
+		$attributes = isset( $field['attributes'] ) && is_array( $field['attributes'] ) ? $field['attributes'] : array();
+
+		if ( isset( $settings['temp_mask'] ) && is_scalar( $settings['temp_mask'] ) && 'custom' !== $settings['temp_mask'] ) {
+			return trim( (string) $settings['temp_mask'] );
+		}
+
+		return isset( $attributes['data-mask'] ) && is_scalar( $attributes['data-mask'] ) ? trim( (string) $attributes['data-mask'] ) : '';
+	}
+
+	/**
+	 * Does this field's mask keep a country code out of it?
+	 *
+	 * In a jQuery Mask pattern 0, 9, #, A and S stand for what may be typed,
+	 * and every other character is a literal the plugin puts in itself. So a
+	 * pattern that opens with + always yields a number that opens with one,
+	 * and any other pattern never does: the + a visitor types is dropped.
+	 *
+	 * @param array $field Field definition, as stored in form_fields.
+	 * @return bool
+	 */
+	private function mask_refuses_plus( array $field ): bool {
+		$mask = $this->mask_of( $field );
+
+		return '' !== $mask && '+' !== $mask[0];
 	}
 
 	/**
@@ -538,7 +600,8 @@ class Send4_Adapter_Fluentforms implements Send4_Form_Adapter, Send4_Validating_
 	 * @param string $form_key Form key.
 	 * @param string $field_id Field id.
 	 * @param string $check    `validation` or `picker` for a Numeric field,
-	 *                         `own_picker` for a Pro phone field with its own.
+	 *                         `own_picker` for a Pro phone field with its own,
+	 *                         `mask` or `mask_picker` for a Mask Input.
 	 * @return void
 	 */
 	private function report_field( $form_key, $field_id, $check ): void {
@@ -559,6 +622,16 @@ class Send4_Adapter_Fluentforms implements Send4_Form_Adapter, Send4_Validating_
 			case 'picker':
 				$level   = 'warning';
 				$message = 'The country picker is off for this field: it is a Fluent Forms Numeric field, which cannot hold the + of a country code. Use a Phone or Simple Text field for the phone number.';
+				break;
+
+			case 'mask':
+				$level   = 'warning';
+				$message = 'Phone validation is off for this field: it is a Fluent Forms Mask Input whose mask does not begin with +, so it cannot hold a country code and every number would be refused. Set the field\'s Mask Input to None to let Send4 check numbers.';
+				break;
+
+			case 'mask_picker':
+				$level   = 'warning';
+				$message = 'The country picker is off for this field: it is a Fluent Forms Mask Input, whose mask would rewrite or refuse the number the picker sends. Set the field\'s Mask Input to None to use the picker.';
 				break;
 
 			default:
