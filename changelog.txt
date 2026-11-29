@@ -3,6 +3,11 @@
 Older releases, newest first. The two latest are in readme.txt, as the WordPress.org plugin
 directory asks.
 
+= 0.2.2 =
+* Listing assets for WordPress.org: the plugin directory now has Send4's icon, banner and screenshots.
+* The plugin is now called "Send4 – AI SMS Lead Follow-up for Contact Forms" in the directory and on the
+  Plugins screen. Nothing else changes.
+
 = 0.2.1 =
 * Needs WordPress 6.2 or later. The retry queue now names its database table through WordPress's own
   placeholder for table names, which arrived in 6.2.

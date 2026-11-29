@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: AI SMS & Email Lead Follow-up for Contact Forms by Send4 0.2.3\n"
+"Project-Id-Version: AI SMS & Email Lead Follow-up for Contact Forms by Send4 0.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/send4\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T18:12:09+00:00\n"
+"POT-Creation-Date: 2026-11-29T15:22:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: send4\n"
@@ -26,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: send4.php
-msgid "SMS lead follow-up for your forms. Sends each submission to Send4, where an AI assistant texts the lead. Works with Contact Form 7, WPForms, Gravity Forms and Elementor Pro."
+msgid "SMS lead follow-up for your forms. Sends each submission to Send4, where an AI assistant texts the lead. Works with Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms."
 msgstr ""
 
 #. Author of the plugin
@@ -209,7 +209,7 @@ msgid "Every form submission handed straight to a flow"
 msgstr ""
 
 #: admin/views/connection.php:261
-msgid "Contact Form 7, WPForms, Gravity Forms and Elementor Pro"
+msgid "Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms"
 msgstr ""
 
 #: admin/views/connection.php:262
@@ -1125,41 +1125,41 @@ msgid "You do not have permission to update plugins."
 msgstr ""
 
 #. translators: Screen-reader name of the country button. Keep ${countryName} and ${dialCode} exactly as written; the picker fills them in.
-#: includes/class-send4-phone-field.php:497
+#: includes/class-send4-phone-field.php:693
 msgid "Change the country of the phone number, currently ${countryName} (${dialCode})"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:498
+#: includes/class-send4-phone-field.php:694
 msgid "Choose the country of the phone number"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:499
+#: includes/class-send4-phone-field.php:695
 msgid "List of countries"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:500
+#: includes/class-send4-phone-field.php:696
 msgid "Search countries"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:501
+#: includes/class-send4-phone-field.php:697
 msgid "Clear search"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:502
+#: includes/class-send4-phone-field.php:698
 msgid "No countries found"
 msgstr ""
 
-#: includes/class-send4-phone-field.php:503
+#: includes/class-send4-phone-field.php:699
 msgid "1 country found"
 msgstr ""
 
 #. translators: %d: number of countries matching the search.
-#: includes/class-send4-phone-field.php:505
+#: includes/class-send4-phone-field.php:701
 #, php-format
 msgid "%d countries found"
 msgstr ""
 
-#: includes/class-send4-phone-guard.php:174
+#: includes/class-send4-phone-guard.php:176
 msgid "Please enter your phone number with its country code, starting with + — otherwise we cannot text you back."
 msgstr ""
 
