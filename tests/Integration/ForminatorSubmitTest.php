@@ -339,6 +339,49 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * An unmigrated lead form among the posts the ceiling lets through is read
+	 * and dropped, so the list comes back shorter than the ceiling. It stopped
+	 * there all the same, and a form set up beyond it is still found.
+	 *
+	 * @return void
+	 */
+	public function test_a_dropped_post_does_not_hide_that_the_listing_stopped() {
+		$adapter = new Send4_Adapter_Forminator();
+
+		$adapter->detect_forms();
+
+		$this->assertFalse( $adapter->detection_truncated(), 'One form, far below the ceiling.' );
+
+		add_filter(
+			'send4_detection_limit',
+			static function () {
+				return 2;
+			}
+		);
+
+		// By title: "Quiz leads", "Roof quote", then "Zz callback", which the
+		// ceiling of two leaves out.
+		$this->seedForm(
+			'Quiz leads',
+			'publish',
+			array(
+				'fields'   => array(),
+				'settings' => array( 'form-type' => 'leads' ),
+			)
+		);
+
+		$late = $this->seedForm( 'Zz callback' );
+
+		$this->assertSame( array( (string) $this->form_id ), wp_list_pluck( $adapter->detect_forms(), 'id' ), 'One form listed, under a ceiling of two.' );
+		$this->assertTrue( $adapter->detection_truncated() );
+
+		$this->enableForm( 'forminator:' . $late, array( 'phone' => 'phone-1' ), 'Zz callback' );
+		Send4_Adapters::forget_forms();
+
+		$this->assertContains( 'forminator:' . $late, wp_list_pluck( Send4_Adapters::detect_forms(), 'key' ) );
+	}
+
+	/**
 	 * Pick-lists report their choices as Forminator delivers them: the label.
 	 *
 	 * @return void

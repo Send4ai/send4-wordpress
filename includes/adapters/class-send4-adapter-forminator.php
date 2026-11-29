@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  * submits to the page and is handled on `wp`. Both paths run the same
  * handle_form(), so both reach the hooks below.
  */
-class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_Adapter, Send4_Findable_Adapter {
+class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_Adapter, Send4_Findable_Adapter, Send4_Truncating_Adapter {
 
 	/** The post type a Forminator form is stored as. Polls and quizzes have their own. */
 	const POST_TYPE = 'forminator_forms';
@@ -116,6 +116,14 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 	private array $not_submitting = array();
 
 	/**
+	 * Whether the last detect_forms() read as many posts as the ceiling
+	 * allows, and so may have left forms out.
+	 *
+	 * @var bool
+	 */
+	private bool $truncated = false;
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function slug(): string {
@@ -143,8 +151,18 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * ⚠️ The ceiling counts the posts read, not the forms listed. An
+	 * unmigrated lead or PDF form is read and then dropped (is_custom_form()),
+	 * so a listing that stopped at the ceiling can come back shorter than it,
+	 * and the registry, which takes a list as long as the ceiling to have
+	 * stopped there, would conclude nothing was left out. A form set up beyond
+	 * the ceiling then vanished from the forms screen and from what Send4 is
+	 * told. detection_truncated() says what the count cannot.
 	 */
 	public function detect_forms(): array {
+		$this->truncated = false;
+
 		if ( ! $this->is_available() ) {
 			return array();
 		}
@@ -154,6 +172,7 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 		// gives: forms that share a title must not change places between pages.
 		$forms = array();
 		$limit = Send4_Adapters::detection_limit();
+		$read  = 0;
 
 		for ( $offset = 0; $offset < $limit; $offset += Send4_Adapters::DETECTION_PAGE ) {
 			$posts = get_posts(
@@ -170,6 +189,8 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 				)
 			);
 
+			$read += count( $posts );
+
 			foreach ( $posts as $post ) {
 				if ( $this->is_custom_form( $post ) ) {
 					$forms[] = $this->describe( $post );
@@ -181,7 +202,16 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 			}
 		}
 
+		$this->truncated = $read >= $limit;
+
 		return $forms;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function detection_truncated(): bool {
+		return $this->truncated;
 	}
 
 	/**
