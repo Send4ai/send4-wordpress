@@ -8,11 +8,11 @@ Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI SMS and email lead follow-up for Contact Form 7, WPForms, Gravity Forms and Elementor Pro: a real conversation, starting in about a minute.
+AI SMS and email lead follow-up for Contact Form 7, WPForms, Gravity Forms, Elementor, Fluent Forms and more: a real conversation in about a minute.
 
 == Description ==
 
-Send4 is SMS lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms, Gravity Forms or Elementor Pro form, this plugin hands the submission to your Send4 account, and an AI assistant texts that person in about a minute. Following the flow you build in Send4, it answers their questions, asks your qualifying questions, and books a call.
+Send4 is SMS lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms or Formidable Forms form, this plugin hands the submission to your Send4 account, and an AI assistant texts that person in about a minute. Following the flow you build in Send4, it answers their questions, asks your qualifying questions, and books a call.
 
 It is a conversation, not one automatic reply. The AI assistant keeps talking with the lead: it answers what they write back, message after message. It writes each reply from what the lead just said, and where you want your exact words you write them into the flow. It reads each reply to decide what comes next in the flow you built: answer the question, ask the next one, offer a time for a call, or hand over to a person. Anyone on your team can take over at any point, and a lead who texts STOP is opted out.
 
@@ -50,7 +50,7 @@ Send4 counts what happens after the form: conversations started, replies, detail
 = 🔌 What the plugin does =
 
 * **No code, no webhooks.** Connect with one button, pick the field that holds the phone number, and turn the form on.
-* **Works with the forms you have.** Contact Form 7, WPForms (including Lite), Gravity Forms and Elementor Pro.
+* **Works with the forms you have.** Contact Form 7, WPForms (including Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms.
 * **Context included.** The other fields a visitor fills in are passed along, so the AI assistant knows what the person asked for. Password and card-payment fields are left out.
 * **Outages covered.** If Send4 cannot be reached, the submission waits in a queue on your site and is retried for about a day and a half.
 * **Numbers that can be texted.** Optionally adds a country picker to your phone field, and asks the visitor for a country code while they are still on the form.
@@ -78,7 +78,7 @@ Send4 has an MCP server. People in your Send4 workspace can connect their own AI
 
 = 📝 Trademarks =
 
-Contact Form 7, WPForms, Gravity Forms, Elementor, Twilio, Vonage, Claude, ChatGPT, Grok, Mistral Vibe and Perplexity are trademarks or product names of their respective owners. Send4 is not affiliated with or endorsed by them.
+Contact Form 7, WPForms, Gravity Forms, Elementor, Fluent Forms, Forminator, Ninja Forms, Formidable Forms, Twilio, Vonage, Claude, ChatGPT, Grok, Mistral Vibe and Perplexity are trademarks or product names of their respective owners. Send4 is not affiliated with or endorsed by them.
 
 == External services ==
 
@@ -118,7 +118,7 @@ Use one API key per website. Send4 binds a key to the site it was created for an
 
 = Which form plugins does it work with? =
 
-Contact Form 7, WPForms (including Lite), Gravity Forms and Elementor Pro are supported today. Each one is a small adapter class. Is yours missing? [Ask for it on GitHub](https://github.com/Send4ai/send4-wordpress/issues).
+Contact Form 7, WPForms (including Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms are supported today. Each one is a small adapter class. Is yours missing? [Ask for it on GitHub](https://github.com/Send4ai/send4-wordpress/issues).
 
 = Does the AI assistant reply once, or keep the conversation going? =
 

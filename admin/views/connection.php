@@ -258,7 +258,7 @@ $send4_bar_account = $send4_account;
 					<h2 class="send4-eyebrow"><?php esc_html_e( "What you'll unlock", 'send4' ); ?></h2>
 					<ul class="send4-ticks">
 						<li><?php esc_html_e( 'Every form submission handed straight to a flow', 'send4' ); ?></li>
-						<li><?php esc_html_e( 'Contact Form 7, WPForms, Gravity Forms and Elementor Pro', 'send4' ); ?></li>
+						<li><?php esc_html_e( 'Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms', 'send4' ); ?></li>
 						<li><?php esc_html_e( 'AI replies that qualify the lead over SMS', 'send4' ); ?></li>
 						<li><?php esc_html_e( 'Nothing lost when Send4 is briefly unreachable', 'send4' ); ?></li>
 					</ul>
