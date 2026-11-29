@@ -459,6 +459,13 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 			$data[ $item['name'] ] = $item['value'];
 		}
 
+		// ⚠️ What a paid entry's data lacks. recreate_prepared_data() spreads an
+		// array answer over `<id>-<part>` keys beside it, and set_field_data()
+		// then unsets an upload that already has its file_path.
+		$data['upload-1-file'] = $data['upload-1']['file'];
+
+		unset( $data['upload-1'] );
+
 		$data['form_id'] = (string) $this->form_id;
 
 		do_action( 'forminator_custom_form_mail_before_send_mail', new stdClass(), new stdClass(), $data, $entry );
@@ -488,6 +495,22 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 				'id'    => 1,
 				'value' => 'cs_test_a1b2c3',
 			),
+			// The upload as save_entry_fields() stored it with the entry.
+			'upload-1'                    => array(
+				'id'    => 2,
+				'value' => array(
+					'file' => array(
+						'success'   => true,
+						'file_url'  => 'https://example.org/wp-content/uploads/forminator/12_3f1a/roof.jpg',
+						'file_path' => '/var/www/html/wp-content/uploads/forminator/12_3f1a/roof.jpg',
+					),
+				),
+			),
+			// Not an upload field of this form: never read.
+			'text-1'                      => array(
+				'id'    => 3,
+				'value' => array( 'file' => array( 'file_url' => 'https://example.org/not-this.jpg' ) ),
+			),
 		);
 
 		$this->fireMailHook( $paid );
@@ -499,6 +522,13 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 		$this->assertSame( '+37060012345', $submissions[0]['body']['lead']['phone'] );
 		$this->assertSame( 'Jonas Jonaitis', $submissions[0]['body']['lead']['name'] );
 		$this->assertSame( 'Repair', $submissions[0]['body']['data']['service'], 'Choices still arrive as labels.' );
+		$this->assertSame(
+			'https://example.org/wp-content/uploads/forminator/12_3f1a/roof.jpg',
+			$submissions[0]['body']['data']['photo_of_the_roof'],
+			'Forminator drops an upload from a paid entry\'s data; the entry still has it.'
+		);
+		$this->assertSame( '120x80', $submissions[0]['body']['data']['window_size'] );
+		$this->assertStringNotContainsString( '/var/www', (string) wp_json_encode( $submissions[0]['body'] ), 'Never the path on the server.' );
 	}
 
 	/**

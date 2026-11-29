@@ -307,7 +307,8 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 		// and runs the rest of the submission, emails included, without firing
 		// that hook again: every lead who paid was lost. Nothing there has a
 		// hook of its own except the mail step, which always runs and carries
-		// the entry and the rebuilt answers. The entry still has its
+		// the entry and the rebuilt answers (all but its uploads: see
+		// stored_uploads()). The entry still has its
 		// `_stripe_checkout_session_id` then (removed only after the emails),
 		// which is what tells this apart from an ordinary submission — already
 		// sent above — and from a notification an admin resends later.
@@ -352,7 +353,63 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 			);
 		}
 
+		// After $data, so that these win: values_by_name() keeps the last.
+		foreach ( $this->stored_uploads( $entry ) as $name => $value ) {
+			$fields[] = array(
+				'name'  => $name,
+				'value' => $value,
+			);
+		}
+
 		return $this->capture( $entry, (string) $entry->form_id, $fields );
+	}
+
+	/**
+	 * The uploads of a stored entry, by element id.
+	 *
+	 * ⚠️ They are not in the data a paid Checkout entry's mail step is handed.
+	 * To rebuild that data Forminator runs every field of the entry through
+	 * set_field_data() again, and an upload that already has its `file_path`
+	 * is taken there for a forged request value and unset ("clearing request
+	 * values here is intentional"). So a form with a photo upload delivered
+	 * the link on an ordinary submission and nothing at all on a paid one,
+	 * while the entry held the file all along. The entry is where it is read
+	 * from: under the field's element id, and under `<id>-2`, `-3`, … for the
+	 * extra rows of a repeater.
+	 *
+	 * @param Forminator_Form_Entry_Model $entry The stored entry.
+	 * @return array<string,array>
+	 */
+	private function stored_uploads( $entry ): array {
+		$meta = get_object_vars( $entry );
+		$meta = isset( $meta['meta_data'] ) && is_array( $meta['meta_data'] ) ? $meta['meta_data'] : array();
+
+		// Upload fields, and whether each sits in a repeater.
+		$grouped = array();
+
+		foreach ( $this->definitions( (string) $entry->form_id ) as $definition ) {
+			if ( 'upload' === $definition['type'] ) {
+				$grouped[ $definition['id'] ] = '' !== $definition['parent_group'];
+			}
+		}
+
+		$uploads = array();
+
+		foreach ( $meta as $name => $item ) {
+			$name = (string) $name;
+
+			if ( ! is_array( $item ) || ! isset( $item['value'] ) || ! is_array( $item['value'] ) ) {
+				continue;
+			}
+
+			$is_row = ! isset( $grouped[ $name ] ) && preg_match( '/^(.+)-\d+$/', $name, $match ) && ! empty( $grouped[ $match[1] ] );
+
+			if ( isset( $grouped[ $name ] ) || $is_row ) {
+				$uploads[ $name ] = $item['value'];
+			}
+		}
+
+		return $uploads;
 	}
 
 	/**
