@@ -635,7 +635,12 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 		$message = $guard->reject( $form_key, isset( $values[ $field_id ] ) ? $values[ $field_id ] : '' );
 
 		if ( '' !== $message ) {
-			$errors[] = array( $field_id => $message );
+			// Escaped here, as for Fluent Forms and Ninja Forms: Forminator's
+			// script writes each field error into the page with .html()
+			// (show_messages()), and its own messages come already escaped.
+			// The message is plain text by contract, and a site's own wording
+			// with a < or an & in it must show as it was written.
+			$errors[] = array( $field_id => esc_html( $message ) );
 		}
 
 		return $errors;

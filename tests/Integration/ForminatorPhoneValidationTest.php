@@ -178,6 +178,30 @@ class Send4_Forminator_Phone_Validation_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * Forminator's script puts a field error into the page as HTML, so the
+	 * message, which is plain text, is escaped on the way in.
+	 *
+	 * @return void
+	 */
+	public function test_the_message_is_escaped_for_forminator() {
+		$this->enableChecking();
+
+		add_filter(
+			'send4_phone_error_message',
+			static function () {
+				return 'Enter <country code> first & try again';
+			}
+		);
+
+		$this->assertSame(
+			array(
+				array( 'phone-1' => 'Enter &lt;country code&gt; first &amp; try again' ),
+			),
+			$this->submitErrors( $this->fields( array( 'phone-1' => self::BAD_PHONE ) ) )
+		);
+	}
+
+	/**
 	 * A good number passes untouched, however it is typed.
 	 *
 	 * @return void

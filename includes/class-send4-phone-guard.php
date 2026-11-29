@@ -152,8 +152,10 @@ class Send4_Phone_Guard {
 	 * either — a +370 example is no help on a US site, and deriving one from
 	 * the visitor would be country inference through the back door.
 	 *
-	 * Plain text, not escaped: every form plugin escapes on output, and
-	 * escaping here would print &amp; on the page.
+	 * Plain text, not escaped: most form plugins escape on output, and
+	 * escaping here would print &amp; on their pages. The adapters of the
+	 * ones that write an error into the page as HTML (Fluent Forms,
+	 * Forminator, Ninja Forms) escape it themselves.
 	 *
 	 * @param string $reason   A Send4_Phone_Validator reason code, or `client`
 	 *                         for the copy the browser shows.
