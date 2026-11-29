@@ -14,6 +14,8 @@ AI SMS and email lead follow-up for Contact Form 7, WPForms, Gravity Forms, Elem
 
 Send4 is SMS lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms or Formidable Forms form, this plugin hands the submission to your Send4 account, and an AI assistant texts that person in about a minute. Following the flow you build in Send4, it answers their questions, asks your qualifying questions, and books a call.
 
+https://www.youtube.com/watch?v=BjpL2q-ohSk
+
 It is a conversation, not one automatic reply. The AI assistant keeps talking with the lead: it answers what they write back, message after message. It writes each reply from what the lead just said, and where you want your exact words you write them into the flow. It reads each reply to decide what comes next in the flow you built: answer the question, ask the next one, offer a time for a call, or hand over to a person. Anyone on your team can take over at any point, and a lead who texts STOP is opted out.
 
 A lead that comes through a contact form goes cold while it waits for an answer. The name for that gap is speed to lead, or lead response time: how long a new lead waits for the first reply. Send4 brings it down to about a minute, without anyone on your team watching the inbox.
