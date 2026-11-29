@@ -105,6 +105,11 @@ together; do not let them drift.
 Requires Docker and a Send4 account. The plugin points at `http://host.docker.internal:8080` by
 default; set `SEND4_API_BASE_URL` in `.env` to use another server.
 
+A development address (`http://localhost`, `host.docker.internal`, `*.local`) is a destination
+only on a site that says it is a development site: `WP_ENVIRONMENT_TYPE` is `local` or
+`development`, or `SEND4_API_BASE_URL` pins one in `wp-config.php`. The compose file does both.
+On a production site such an address is refused, whatever the `send4_api_base_url` option says.
+
 ```bash
 cp .env.example .env          # add SEND4_CLIENT_ID / SEND4_CLIENT_SECRET
 make install                  # WordPress + the six free form plugins + the seeded test forms
