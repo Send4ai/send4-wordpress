@@ -137,6 +137,36 @@ class Send4_FluentForms_Submit_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * An older Fluent Forms is not listed, and Site Health shows it as not
+	 * installed. The log says why, once a day and not on every request.
+	 *
+	 * @return void
+	 */
+	public function test_an_outdated_fluent_forms_is_reported_once_a_day() {
+		Send4_Logger::clear();
+
+		$adapter = new Send4_Adapter_Fluentforms();
+
+		$adapter->report_outdated( '4.3.25' );
+		$adapter->report_outdated( '4.3.25' );
+		( new Send4_Adapter_Fluentforms() )->report_outdated( '4.3.25' );
+
+		$entries = Send4_Logger::entries();
+
+		$this->assertCount( 1, $entries );
+		$this->assertSame( 'warning', $entries[0]['level'] );
+		$this->assertStringContainsString( 'Fluent Forms 4.3.25 is installed', $entries[0]['message'] );
+		$this->assertStringContainsString( 'Fluent Forms 5.0 or later', $entries[0]['message'] );
+
+		// The installed double is new enough, and says nothing.
+		Send4_Logger::clear();
+		delete_transient( Send4_Adapter_Fluentforms::OUTDATED_NOTICE );
+
+		$this->assertTrue( ( new Send4_Adapter_Fluentforms() )->is_available() );
+		$this->assertSame( array(), Send4_Logger::entries() );
+	}
+
+	/**
 	 * A form stored in Fluent Forms' table is listed with its answer-carrying
 	 * inputs, by input name, in form order — container children included.
 	 *

@@ -91,6 +91,19 @@ class Send4_Adapter_Fluentforms implements Send4_Form_Adapter, Send4_Validating_
 	const MINIMUM_VERSION = '5.0';
 
 	/**
+	 * Transient that keeps "this Fluent Forms is too old" to one log line a
+	 * day. See report_outdated().
+	 */
+	const OUTDATED_NOTICE = 'send4_ff_outdated';
+
+	/**
+	 * Whether report_outdated() has already been asked on this request.
+	 *
+	 * @var bool
+	 */
+	private bool $outdated_asked = false;
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function slug(): string {
@@ -113,28 +126,84 @@ class Send4_Adapter_Fluentforms implements Send4_Form_Adapter, Send4_Validating_
 	 * runs only on top of the free plugin, which is where the forms live.
 	 *
 	 * An older Fluent Forms than runs_on() accepts is not available at all,
-	 * the way Ninja Forms 2.9 is not.
+	 * the way Ninja Forms 2.9 is not, and the log says so once a day.
 	 */
 	public function is_available(): bool {
-		return defined( 'FLUENTFORM_VERSION' ) && self::runs_on( (string) FLUENTFORM_VERSION );
+		if ( ! defined( 'FLUENTFORM_VERSION' ) ) {
+			return false;
+		}
+
+		$version = (string) FLUENTFORM_VERSION;
+
+		if ( self::runs_on( $version ) ) {
+			return true;
+		}
+
+		$this->report_outdated( $version );
+
+		return false;
 	}
 
 	/**
 	 * Does this class work on a Fluent Forms of this version?
 	 *
 	 * ⚠️ Every hook bound here has a slashed name (fluentform/submission_inserted,
-	 * fluentform/validation_errors), and those arrived in Fluent Forms 5.0. On
-	 * 4.x the forms would still be read from the table and offered, the owner
-	 * could map a phone and switch one on, and then no submission would ever
-	 * be sent and no number checked, with nothing in the log to say why. A
-	 * form plugin that is not listed is the honest answer: the README names
-	 * 5.0. No 4.x was run to see it.
+	 * fluentform/validation_errors), and those arrived in Fluent Forms 5.0.0.
+	 * The last 4.x, 4.3.25, defines FLUENTFORM_VERSION like any other and
+	 * fires fluentform_submission_inserted and fluentform_validation_errors,
+	 * with neither slashed name anywhere in it. On 4.x the forms would still
+	 * be read from the table and offered, the owner could map a phone and
+	 * switch one on, and then no submission would ever be sent and no number
+	 * checked. A form plugin that is not listed is the honest answer: the
+	 * README names 5.0.
 	 *
 	 * @param string $version A Fluent Forms version, as FLUENTFORM_VERSION holds it.
 	 * @return bool
 	 */
 	public static function runs_on( $version ): bool {
 		return version_compare( (string) $version, self::MINIMUM_VERSION, '>=' );
+	}
+
+	/**
+	 * Say, once a day, that the Fluent Forms on this site is older than
+	 * runs_on() accepts.
+	 *
+	 * Its forms are not listed, and Site Health shows the plugin as not
+	 * installed, which reads as Send4 failing to see a plugin that is plainly
+	 * there. The log is where the owner, or whoever supports the site, finds
+	 * out why and what to do about it.
+	 *
+	 * is_available() is asked many times in one request, hence the flag kept
+	 * for the request beside the transient kept for the day.
+	 *
+	 * @param string $version The version found.
+	 * @return void
+	 */
+	public function report_outdated( $version ): void {
+		if ( $this->outdated_asked ) {
+			return;
+		}
+
+		$this->outdated_asked = true;
+
+		if ( get_transient( self::OUTDATED_NOTICE ) ) {
+			return;
+		}
+
+		set_transient( self::OUTDATED_NOTICE, 1, DAY_IN_SECONDS );
+
+		Send4_Logger::log(
+			'warning',
+			sprintf(
+				'Fluent Forms %1$s is installed, and Send4 works with Fluent Forms %2$s or later, so its forms are not listed. Update Fluent Forms to use them with Send4.',
+				(string) $version,
+				self::MINIMUM_VERSION
+			),
+			array(
+				'plugin'  => $this->name(),
+				'version' => (string) $version,
+			)
+		);
 	}
 
 	/**
