@@ -1,0 +1,125 @@
+<!--
+	What is in the page once Ninja Forms 3.16 has drawn
+	tests/fixtures/ninjaforms/form.php twice and another form (30) once,
+	abridged to the attributes selectors depend on. The server prints only
+	the empty <div id="nf-form-3-cont">; everything inside it comes from the
+	Backbone templates in includes/Templates/*.html, after DOMContentLoaded.
+
+	Details the phone picker's selectors must survive:
+
+	- The second copy is numbered: its container is nf-form-3_1-cont and
+	  every field id inside it carries _1 (nf-field-13_1).
+	- The wrap and container divs reuse the field id: nf-field-13_1-wrap.
+	- The name is the field's "Custom Name Attribute", `phone` on every phone
+	  field by default, so it names no form and no field.
+	- Field ids are unique across the site: form 30's phone is field 130.
+-->
+<div id="nf-form-3-cont" class="nf-form-cont" aria-live="polite" aria-labelledby="nf-form-title-3" aria-describedby="nf-form-errors-3" role="form">
+	<nf-section>
+		<span id="nf-form-title-3" class="nf-form-title"><h3>Roof quote</h3></span>
+		<div class="nf-form-wrap ninja-forms-form-wrap">
+			<div class="nf-response-msg"></div>
+			<div class="nf-form-layout">
+				<form>
+					<div>
+						<div class="nf-form-content">
+							<nf-field>
+								<div id="nf-field-13-container" class="nf-field-container phone-container label-above" data-testid="nf-field-phone" data-nf-field-type="phone">
+									<div class="nf-field">
+										<div id="nf-field-13-wrap" class="field-wrap phone-wrap" data-field-id="13">
+											<div class="nf-field-label"><label for="nf-field-13" id="nf-label-field-13" class="">Phone</label></div>
+											<div class="nf-field-element"><input type="tel" value="" class="ninja-forms-field nf-element" id="nf-field-13" name="phone" autocomplete="tel" aria-invalid="false" aria-describedby="nf-error-13" aria-labelledby="nf-label-field-13"></div>
+										</div>
+									</div>
+								</div>
+							</nf-field>
+							<nf-field>
+								<div id="nf-field-16-container" class="nf-field-container listcheckbox-container label-above list-container" data-testid="nf-field-roof_type" data-nf-field-type="listcheckbox">
+									<div class="nf-field">
+										<div id="nf-field-16-wrap" class="field-wrap listcheckbox-wrap list-wrap list-checkbox-wrap" data-field-id="16">
+											<div class="nf-field-label"><span id="nf-label-field-16" class="nf-label-span">Roof type</span></div>
+											<div class="nf-field-element">
+												<ul aria-describedby="nf-error-16">
+													<li><input type="checkbox" id="nf-field-16-0" name="nf-field-16" class="ninja-forms-field nf-element" value="flat"><label for="nf-field-16-0" id="nf-label-field-16-0">Flat</label></li>
+													<li><input type="checkbox" id="nf-field-16-1" name="nf-field-16" class="ninja-forms-field nf-element" value="pitched"><label for="nf-field-16-1" id="nf-label-field-16-1">Pitched</label></li>
+												</ul>
+											</div>
+										</div>
+									</div>
+								</div>
+							</nf-field>
+							<nf-field>
+								<div id="nf-field-24-container" class="nf-field-container submit-container label-above textbox-container" data-testid="nf-field-submit" data-nf-field-type="submit">
+									<div class="nf-field">
+										<div id="nf-field-24-wrap" class="field-wrap submit-wrap textbox-wrap" data-field-id="24">
+											<div class="nf-field-element"><input id="nf-field-24" class="ninja-forms-field nf-element " type="submit" value="Send"></div>
+										</div>
+									</div>
+								</div>
+							</nf-field>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</nf-section>
+</div>
+
+<div id="nf-form-3_1-cont" class="nf-form-cont" aria-live="polite" aria-labelledby="nf-form-title-3_1" aria-describedby="nf-form-errors-3_1" role="form">
+	<nf-section>
+		<div class="nf-form-wrap ninja-forms-form-wrap">
+			<div class="nf-form-layout">
+				<form>
+					<div>
+						<div class="nf-form-content">
+							<nf-field>
+								<div id="nf-field-13_1-container" class="nf-field-container phone-container label-above" data-testid="nf-field-phone" data-nf-field-type="phone">
+									<div class="nf-field">
+										<div id="nf-field-13_1-wrap" class="field-wrap phone-wrap" data-field-id="13_1">
+											<div class="nf-field-label"><label for="nf-field-13_1" id="nf-label-field-13_1" class="">Phone</label></div>
+											<div class="nf-field-element"><input type="tel" value="" class="ninja-forms-field nf-element" id="nf-field-13_1" name="phone" autocomplete="tel" aria-invalid="false" aria-describedby="nf-error-13_1" aria-labelledby="nf-label-field-13_1"></div>
+										</div>
+									</div>
+								</div>
+							</nf-field>
+							<nf-field>
+								<div id="nf-field-24_1-container" class="nf-field-container submit-container label-above textbox-container" data-testid="nf-field-submit" data-nf-field-type="submit">
+									<div class="nf-field">
+										<div id="nf-field-24_1-wrap" class="field-wrap submit-wrap textbox-wrap" data-field-id="24_1">
+											<div class="nf-field-element"><input id="nf-field-24_1" class="ninja-forms-field nf-element " type="submit" value="Send"></div>
+										</div>
+									</div>
+								</div>
+							</nf-field>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</nf-section>
+</div>
+
+<div id="nf-form-30-cont" class="nf-form-cont" aria-live="polite" aria-labelledby="nf-form-title-30" aria-describedby="nf-form-errors-30" role="form">
+	<nf-section>
+		<div class="nf-form-wrap ninja-forms-form-wrap">
+			<div class="nf-form-layout">
+				<form>
+					<div>
+						<div class="nf-form-content">
+							<nf-field>
+								<div id="nf-field-130-container" class="nf-field-container phone-container label-above" data-testid="nf-field-phone" data-nf-field-type="phone">
+									<div class="nf-field">
+										<div id="nf-field-130-wrap" class="field-wrap phone-wrap" data-field-id="130">
+											<div class="nf-field-label"><label for="nf-field-130" id="nf-label-field-130" class="">Phone</label></div>
+											<div class="nf-field-element"><input type="tel" value="" class="ninja-forms-field nf-element" id="nf-field-130" name="phone" autocomplete="tel" aria-invalid="false" aria-describedby="nf-error-130" aria-labelledby="nf-label-field-130"></div>
+										</div>
+									</div>
+								</div>
+							</nf-field>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+	</nf-section>
+</div>
