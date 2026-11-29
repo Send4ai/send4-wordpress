@@ -298,7 +298,8 @@ class Send4_NinjaForms_Phone_Validation_Test extends Send4_Test_Case {
 	 * An input mask can never hold a country code: with both on, no number
 	 * would pass and the form would refuse every visitor. The mask wins, and
 	 * the log says once why Send4 is not checking. A custom mask that starts
-	 * with + is still checked.
+	 * with + is still checked, but takes no picker: its country code is part
+	 * of the mask, and the picker would offer the visitor every other one.
 	 *
 	 * @return void
 	 */
@@ -349,8 +350,21 @@ class Send4_NinjaForms_Phone_Validation_Test extends Send4_Test_Case {
 
 		$wpdb->update( $wpdb->prefix . 'nf3_upgrades', array( 'cache' => serialize( $form ) ), array( 'id' => 3 ) ); // phpcs:ignore
 
-		$this->assertFalse( $adapter->field_is_masked( '3', '13' ) );
+		$this->assertTrue( $adapter->field_is_masked( '3', '13' ), 'The picker stays off any masked field.' );
+		$this->assertArrayNotHasKey( 'masked', $adapter->find_form( '3' )['fields'][2], 'The check is on for this one.' );
 		$this->assertArrayHasKey( 'errors', $this->submit( 13, self::BAD_PHONE ) );
+		$this->assertArrayNotHasKey( 'errors', $this->submit( 13, '+370 600 12345' ) );
+
+		// "custom" with no pattern typed is no mask at all.
+		foreach ( $form['fields'] as $index => $field ) {
+			if ( 13 === $field['id'] ) {
+				$form['fields'][ $index ]['settings']['custom_mask'] = '';
+			}
+		}
+
+		$wpdb->update( $wpdb->prefix . 'nf3_upgrades', array( 'cache' => serialize( $form ) ), array( 'id' => 3 ) ); // phpcs:ignore
+
+		$this->assertFalse( $adapter->field_is_masked( '3', '13' ) );
 	}
 
 	/**

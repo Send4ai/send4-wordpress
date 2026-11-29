@@ -388,7 +388,8 @@ class Send4_Phone_Field {
 
 		// An input mask holds the field to a pattern the picker's +12025550123
 		// does not fit, and its script rewrites what the picker writes. The
-		// owner chose the mask, so it wins here as it does for validation.
+		// owner chose the mask, so it wins here as it does for validation —
+		// and here for any mask, one that opens with a country code included.
 		if ( Send4_Settings::form_uses_phone_picker( $form_key ) ) {
 			$adapter  = Send4_Adapters::get( 'ninja-forms' );
 			$field_id = Send4_Settings::form( $form_key )['mapping']['phone'];

@@ -364,11 +364,15 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 	}
 
 	/**
-	 * Does an input mask keep this form's field from holding a country code?
+	 * Has this form's field an input mask at all?
 	 *
-	 * The same question validate() asks, for the country picker, which must
-	 * stand aside for the same reason: the picker writes +12025550123 and the
-	 * mask's script rewrites or refuses it.
+	 * For the country picker, and a wider question than the one validate()
+	 * asks. The picker writes +12025550123 into the input and the mask's
+	 * script rewrites or refuses it, whatever the mask. ⚠️ One that opens
+	 * with + is no exception: `+370 999 99999` can hold a number validate()
+	 * accepts, so the check stays on, but its country code is a literal, and
+	 * a picker beside it would let the visitor choose a country the mask then
+	 * writes over.
 	 *
 	 * @param string $form_id  Form id.
 	 * @param string $field_id Field id.
@@ -383,7 +387,7 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 
 		$field = $this->stored_field( (int) $form_id, (string) $field_id );
 
-		return null !== $field && $this->is_masked( $field );
+		return null !== $field && '' !== $this->mask_of( $field );
 	}
 
 	/**
@@ -679,30 +683,40 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 	}
 
 	/**
+	 * The input mask a field is held to, or '' when it has none.
+	 *
+	 * The "US Phone" and "Date" masks are fixed patterns of digits and
+	 * "Currency" formats an amount; `custom` is the pattern the owner typed,
+	 * kept in `custom_mask`, and no mask at all while that is empty.
+	 *
+	 * @param array $settings Field settings.
+	 * @return string
+	 */
+	private function mask_of( array $settings ): string {
+		$mask = isset( $settings['mask'] ) && is_scalar( $settings['mask'] ) ? trim( (string) $settings['mask'] ) : '';
+
+		if ( 'custom' !== $mask ) {
+			return $mask;
+		}
+
+		return isset( $settings['custom_mask'] ) && is_scalar( $settings['custom_mask'] ) ? trim( (string) $settings['custom_mask'] ) : '';
+	}
+
+	/**
 	 * Does an input mask hold this field to a pattern without a country code?
 	 *
-	 * The "US Phone" and "Date" masks are fixed patterns of digits; "Currency"
-	 * formats an amount. A custom mask is letters, digits and literal
-	 * characters, so one that starts with a literal + can carry a country code
-	 * and is left alone.
+	 * The question validate() asks. None of the fixed masks lets a + in. A
+	 * custom mask is letters, digits and literal characters, so one that
+	 * starts with a literal + can carry a country code, and the check stays
+	 * on for it. The picker asks the wider question: see field_is_masked().
 	 *
 	 * @param array $settings Field settings.
 	 * @return bool
 	 */
 	private function is_masked( array $settings ): bool {
-		$mask = isset( $settings['mask'] ) && is_scalar( $settings['mask'] ) ? trim( (string) $settings['mask'] ) : '';
+		$mask = $this->mask_of( $settings );
 
-		if ( '' === $mask ) {
-			return false;
-		}
-
-		if ( 'custom' === $mask ) {
-			$custom = isset( $settings['custom_mask'] ) && is_scalar( $settings['custom_mask'] ) ? trim( (string) $settings['custom_mask'] ) : '';
-
-			return '' !== $custom && '+' !== $custom[0];
-		}
-
-		return true;
+		return '' !== $mask && '+' !== $mask[0];
 	}
 
 	/**
