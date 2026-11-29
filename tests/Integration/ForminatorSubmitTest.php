@@ -150,8 +150,10 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 	 * @param array|null $fields   The processed fields, defaults to the fixture's.
 	 * @param string     $ends     How the request ends: `ajax` (save_entry()),
 	 *                             `page` (handle_submit()), either one followed
-	 *                             by ` error` when Forminator reports a failure,
-	 *                             or `unreported` for neither hook.
+	 *                             by ` error` when Forminator reports a failure
+	 *                             or ` challenge` when a login form asks for a
+	 *                             two-factor passcode, or `unreported` for
+	 *                             neither hook.
 	 * @return void
 	 */
 	private function fireHook( $status = 'active', $entry_id = 913, $fields = null, $ends = 'ajax' ) {
@@ -181,6 +183,14 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 				'notice'  => 'error',
 				'form_id' => (string) $this->form_id,
 			);
+
+		// maybe_login() puts what Forminator_CForm_Front_User_Login answered
+		// into the response: `show` asks for the passcode, `valid` passed it.
+		if ( false !== strpos( $ends, 'challenge' ) ) {
+			$response['authentication'] = 'show';
+		} elseif ( false !== strpos( $ends, 'passed' ) ) {
+			$response['authentication'] = 'valid';
+		}
 
 		if ( 0 === strpos( $ends, 'page' ) ) {
 			do_action( 'forminator_form_after_handle_submit', (string) $this->form_id, $response );
@@ -609,6 +619,35 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 		$this->assertSame( array(), $this->queueRows() );
 
 		$this->fireHook( 'active', 915 );
+
+		$submissions = $this->http->requestsTo( '/api/integrations/wordpress/submissions' );
+
+		$this->assertCount( 1, $submissions );
+		$this->assertStringStartsWith( $this->formKey() . ':915:', $submissions[0]['body']['submission_id'] );
+	}
+
+	/**
+	 * A login form with two-factor sign-in stores an active entry and answers
+	 * `success`, with the passcode still to come. That request is not the
+	 * submission: nothing is sent for a visitor who never enters the code,
+	 * and the request that carries it is sent, once.
+	 *
+	 * @return void
+	 */
+	public function test_a_login_waiting_for_its_passcode_is_not_sent() {
+		$this->enableFixtureForm();
+		$this->registerHooks();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		$this->fireHook( 'active', 913, null, 'ajax challenge' );
+		$this->fireHook( 'active', 914, null, 'page challenge' );
+		$this->endRequest();
+
+		$this->assertSame( 0, $this->http->requestCount(), 'The visitor has not signed in yet.' );
+
+		$this->fireHook( 'active', 915, null, 'ajax passed' );
 
 		$submissions = $this->http->requestsTo( '/api/integrations/wordpress/submissions' );
 

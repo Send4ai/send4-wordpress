@@ -475,11 +475,15 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 	 * The submission held for a form, now that Forminator has answered, or
 	 * null when it is not to be sent.
 	 *
-	 * Not sent only when Forminator says the submission failed: its response
-	 * is the array return_error() builds, `success` false. Anything else,
-	 * including a response some filter has turned into something this cannot
-	 * read, sends it: withholding a lead takes Forminator's word that there
-	 * is none.
+	 * Not sent when Forminator says the submission failed: its response is
+	 * the array return_error() builds, `success` false. Nor when it says the
+	 * visitor still has a two-factor passcode to enter: a login form answers
+	 * `success` true with `authentication` set to `show`, having stored an
+	 * active entry, and shows the challenge. Whoever never passes it has not
+	 * submitted anything; whoever does sends the form again, and that request
+	 * is the one that counts. Anything else, including a response some filter
+	 * has turned into something this cannot read, sends it: withholding a
+	 * lead takes Forminator's word that there is none.
 	 *
 	 * Either way the submission is forgotten, so a second hook for the same
 	 * request, or the end of it, sends nothing twice.
@@ -499,9 +503,14 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 
 		unset( $this->held[ $form_id ] );
 
-		$failed = is_array( $response ) && array_key_exists( 'success', $response ) && ! $response['success'];
+		if ( ! is_array( $response ) ) {
+			return $captured;
+		}
 
-		return $failed ? null : $captured;
+		$failed     = array_key_exists( 'success', $response ) && ! $response['success'];
+		$challenged = isset( $response['authentication'] ) && 'show' === $response['authentication'];
+
+		return $failed || $challenged ? null : $captured;
 	}
 
 	/**
