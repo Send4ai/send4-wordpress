@@ -60,11 +60,11 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 *   number that means something on this site only. The text it stands for
 	 *   is an answer in that other form's entry.
 	 *
-	 * ⚠️ Pro is paid and its source was not read. That a File Upload field
-	 * stores attachment ids (see file_urls()) follows from Formidable's own
-	 * documentation of it: files go to the media library, a default value is
-	 * a media id, and `show=id` prints it. That a Dynamic field stores entry
-	 * ids is as remembered, and was not checked against anything.
+	 *   Formidable says so itself ("Dynamic fields store an entry ID") and
+	 *   Pro's FrmProFieldData reads it that way. It is left out rather than
+	 *   resolved: the linked answer can be a post, a taxonomy term or another
+	 *   Dynamic field (FrmProFieldsHelper::get_data_value()), and Pro cannot
+	 *   be run in this suite to see that what would be sent is right.
 	 *
 	 * @var string[]
 	 */
@@ -354,9 +354,12 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 * (FrmEntriesHelper::get_entry_status()), so the rule is its own rather
 	 * than a list of the add-ons known today.
 	 *
-	 * ⚠️ The add-on is paid and its source was not read: the two statuses are
-	 * Formidable Lite's account of it. Should it finish an entry without
-	 * FrmEntry::update(), neither hook fires and this changes nothing.
+	 * ⚠️ The add-on is paid and no copy of its source could be read. The two
+	 * statuses are Lite's and Pro's account of it (Pro 6.34 names them in
+	 * FrmProDynamicFieldsController::get_status_to_include()), and its
+	 * documentation has the visitor finish the same entry through an edit
+	 * link, which is FrmEntry::update(). Should it finish an entry some other
+	 * way, neither hook fires and this changes nothing.
 	 *
 	 * Spam is not unfinished: an entry edited out of spam with FrmEntry::update()
 	 * is an admin's doing, long after the visitor left, and texts nobody.
@@ -404,12 +407,22 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 * first means whatever Pro does to the error list afterwards applies to
 	 * ours as well.
 	 *
-	 * ⚠️ One thing Pro does is throw the whole list away, for a "Save draft"
-	 * click and for a step back on a multi-page form. The visitor is not
-	 * refused then, but Send4_Phone_Guard::reject() has already logged and
-	 * counted a refusal by the time Pro runs, so validate() leaves both kinds
-	 * of request alone before it asks. See is_saving_draft() and
-	 * is_going_back().
+	 * ⚠️ Two kinds of request reach this filter that are not a submission,
+	 * and validate() leaves both alone before it asks the guard, which logs
+	 * and counts a refusal as it answers (read in Pro 6.34):
+	 *
+	 * - A step back on a multi-page form. Pro's own callback on this filter,
+	 *   FrmProFormsHelper::can_submit_form_now() at priority 15, empties the
+	 *   error list for it. The visitor was never refused, but the refusal had
+	 *   been counted by then.
+	 * - A "Save draft" click. Pro drops each field's own errors as it
+	 *   validates the field (FrmProEntryMeta::validate()) and leaves this
+	 *   filter's alone, and any error left stops FrmEntriesController::
+	 *   process_entry() before the entry is created. So an error added here
+	 *   kept the draft from being saved at all: nobody could save their
+	 *   progress until the phone number was complete.
+	 *
+	 * See is_saving_draft() and is_going_back().
 	 */
 	public function register_validation( Send4_Phone_Guard $guard ): void {
 		add_filter(
@@ -501,11 +514,9 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 *
 	 * Pages are Pro's, and so is the answer: Formidable Lite has no pages and
 	 * no such request. Asked the way Lite itself reaches for a Pro helper,
-	 * only when it is there to call.
-	 *
-	 * ⚠️ Pro is paid and its source was not read: the helper's name and its
-	 * one argument are as remembered. Without it this answers false, and a
-	 * step back with a number that would be refused is counted, as before.
+	 * only when it is there to call. FrmProFormsHelper::going_to_prev() is
+	 * public, static and takes the form id in every Pro read, 3.05 to 6.34,
+	 * and it is what Pro's own callback asks before it empties the errors.
 	 *
 	 * @param int $form_id Form id.
 	 * @return bool
@@ -814,8 +825,9 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 *
 	 * Only an id becomes anything. One whose attachment is gone has no URL
 	 * and is left out, and so is whatever else the meta might hold. On a site
-	 * that protects its uploads the link asks for a login, as it does for
-	 * anyone the owner hands it to.
+	 * that protects its uploads Pro filters wp_get_attachment_url() itself
+	 * (FrmProFileField::filter_attachment_url()), so the link is the one Pro
+	 * hands out for the file, with whatever it asks of whoever opens it.
 	 *
 	 * @param mixed $value The decoded answer: an attachment id, or a list of them.
 	 * @return string

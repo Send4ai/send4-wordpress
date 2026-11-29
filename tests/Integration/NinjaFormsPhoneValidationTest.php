@@ -190,6 +190,11 @@ class Send4_NinjaForms_Phone_Validation_Test extends Send4_Test_Case {
 	 * that will not send and an error on a field that is not drawn, so it is
 	 * neither refused nor counted. Shown again, it is checked like any other.
 	 *
+	 * First as the Conditional Logic add-on hands a hidden field over
+	 * (NF_ConditionalLogic_Triggers_HideField, 3.0.17 to 3.1.5): marked not
+	 * visible, its value moved aside. Then marked the same with the value
+	 * still on it, which the flag alone has to cover.
+	 *
 	 * @return void
 	 */
 	public function test_a_field_hidden_by_conditional_logic_is_not_refused() {
@@ -197,8 +202,15 @@ class Send4_NinjaForms_Phone_Validation_Test extends Send4_Test_Case {
 
 		$fields = $this->fixture( 'ninjaforms/submit-data.php' )['fields'];
 
-		$fields[13]['value']   = self::BAD_PHONE;
-		$fields[13]['visible'] = false;
+		$fields[13]['value']           = false;
+		$fields[13]['submitted_value'] = self::BAD_PHONE;
+		$fields[13]['visible']         = false;
+
+		$this->assertArrayNotHasKey( 'errors', apply_filters( 'ninja_forms_submit_data', array( 'fields' => $fields ) + $this->fixture( 'ninjaforms/submit-data.php' ) ) );
+
+		unset( $fields[13]['submitted_value'] );
+
+		$fields[13]['value'] = self::BAD_PHONE;
 
 		$this->assertArrayNotHasKey( 'errors', $this->submit( 13, self::BAD_PHONE, array( 'fields' => $fields ) ) );
 		$this->assertArrayNotHasKey( self::FORM_KEY, Send4_Stats::by_form( '30d' ), 'Nobody was refused, so nothing is counted.' );

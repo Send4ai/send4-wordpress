@@ -622,11 +622,12 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 	 *   `file_path` beside it, which is where the file sits on the server.
 	 * - slider: a range slider posts min and max, sent as "min - max".
 	 * - calculation: the result, as a number. Forminator 1.58 hands it over
-	 *   bare. Its meta_value_to_string() still reads an array as well, with
-	 *   the number under `result` and, as the older key, a `formatting_result`
-	 *   that holds it already formatted for display.
-	 *   ⚠️ `result` first, as Forminator reads the pair. The field is declared
-	 *   a number, and a flow's "greater than 1000" cannot match formatted text.
+	 *   bare. Forminator 1.45.1 hands over array( 'result', 'formatting_result' ),
+	 *   the second being the first through forminator_number_formatting():
+	 *   separators, then a prefix and suffix or the currency, "1,234.50 USD".
+	 *   ⚠️ `result` first, as Forminator 1.58 reads the pair. The field is
+	 *   declared a number, and a flow's "greater than 1000" cannot match
+	 *   formatted text.
 	 * - select, radio, checkbox: see labels_for().
 	 *
 	 * @param array               $definition The field's definition.

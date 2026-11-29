@@ -299,9 +299,8 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 		// A field conditional logic has hidden is not on the page. An error on
 		// it shows nowhere, and Ninja Forms keeps the submit button disabled
 		// while any field holds one: the visitor could neither send the form
-		// nor see why. Its value says nothing either, since Ninja Forms posts
-		// every field's value, shown or not, and a hidden one keeps whatever
-		// was typed before it went.
+		// nor see why. The browser posts every field's value, shown or not,
+		// and a hidden one keeps whatever was typed before it went.
 		if ( $this->is_hidden( $form_data['fields'][ $field_id ] ) ) {
 			return $form_data;
 		}
@@ -338,19 +337,24 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 	/**
 	 * Has conditional logic hidden this submitted field?
 	 *
-	 * `visible` is the field model's own attribute in the browser, true unless
-	 * something hides it, and exactly `false` is how Ninja Forms itself reads a
-	 * conditionally hidden field on the server: its all-fields merge tag skips
-	 * one with `isset( $field['visible'] ) && false === $field['visible']`
+	 * The Conditional Logic add-on runs the form's conditions again on the
+	 * server, on this same filter and ahead of validate() (priority 10). For
+	 * a field it hides, NF_ConditionalLogic_Triggers_HideField sets `visible`
+	 * to false, moves the value to `submitted_value` and leaves `value` false
+	 * (read in 3.0.17, 3.0.19, 3.1 and 3.1.5). Exactly `false` is also how
+	 * Ninja Forms reads the flag: its all-fields merge tag skips a field with
+	 * `isset( $field['visible'] ) && false === $field['visible']`
 	 * (NF_MergeTags_Fields). A field without the flag is on the page.
 	 *
-	 * ⚠️ The Conditional Logic add-on, which is what sets the flag, is paid
-	 * and its source was not read; the check is Ninja Forms' own.
+	 * With those versions the value is already empty by the time it gets
+	 * here, and an empty value passes. The flag is asked all the same, so
+	 * that a field marked hidden is never refused, whatever became of its
+	 * value.
 	 *
-	 * The flag arrives with the request, so a forged one skips this check. It
-	 * skips nothing else: the check is there to help a visitor fix a number
-	 * they mistyped, and whoever forges a request can as easily post a number
-	 * that passes.
+	 * On a form without the add-on's conditions the flag is whatever the
+	 * request says, so a forged one skips this check. It skips nothing else:
+	 * the check is there to help a visitor fix a number they mistyped, and
+	 * whoever forges a request can as easily post a number that passes.
 	 *
 	 * @param array $submitted One field of the submitted form.
 	 * @return bool
