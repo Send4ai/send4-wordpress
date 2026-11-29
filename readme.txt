@@ -4,7 +4,7 @@ Tags: sms, lead follow-up, lead generation, contact form 7, wpforms
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.3
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -169,6 +169,13 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 
 == Changelog ==
 
+= 0.3.0 =
+* Works with four more form plugins: Fluent Forms (5.0 or later), Forminator (1.45 or later), Ninja Forms (3.4 or later) and Formidable Forms. Their forms are listed under Send4 → Forms & Triggers and are set up like any other: pick the field that holds the phone number and enable the form.
+* The phone number check and the country picker work on their forms too. Where a field has a format or a mask of its own that cannot hold a country code, such as a Forminator phone field set to National, a Fluent Forms Mask Input, a Ninja Forms input mask or a Formidable custom format, the form plugin's setting wins and the Send4 log says which check is off and why.
+* Only a finished submission is sent. Spam, saved drafts, abandoned and unpaid entries, builder previews and imports are left out. A Forminator form paid through Stripe Checkout is sent once the payment is confirmed, and a Formidable Save and Continue draft when the visitor finishes it.
+* Choices picked in a Forminator form arrive as their labels, and files uploaded through Forminator or Formidable arrive as links to the file.
+* The plugin directory listing has a video.
+
 = 0.2.3 =
 * The plugin is now called "AI SMS & Email Lead Follow-up for Contact Forms by Send4" in the directory and on the Plugins screen.
 * Tools → Site Health now reports on Send4. Two tests say whether this site is connected, and whether form submissions are stuck on their way to Send4: waiting with nothing sending them, which usually means WP-Cron is not running, or never delivered. Nothing is sent to Send4 to produce them.
@@ -181,13 +188,9 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 * Fixed: connection details saved in an unexpected shape no longer break the Connection screen, and a response that repeats the Retry-After header no longer raises a PHP warning.
 * Site Health's copy of the Send4 address leaves out a username and password, if the address has them.
 
-= 0.2.2 =
-* Listing assets for WordPress.org: the plugin directory now has Send4's icon, banner and screenshots.
-* The plugin is now called "Send4 – AI SMS Lead Follow-up for Contact Forms" in the directory and on the Plugins screen. Nothing else changes.
-
 Older releases are listed in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
 
-= 0.2.3 =
-New name: "AI SMS & Email Lead Follow-up for Contact Forms by Send4". Adds Send4 to Tools → Site Health: the connection and any submission stuck on its way to Send4. Fixes the country picker opening again after a country is chosen.
+= 0.3.0 =
+Adds Fluent Forms, Forminator, Ninja Forms and Formidable Forms: their forms can now be set up under Send4 → Forms & Triggers. Nothing changes for the forms you already use.
