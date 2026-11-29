@@ -1,0 +1,47 @@
+<!--
+	What Fluent Forms 6.2 prints for tests/fixtures/fluentforms/form.php, twice
+	on one page, plus a different form 15, abridged to the attributes the
+	picker's selectors depend on. The shape is FormBuilder::build() and
+	BaseComponent::makeElementId().
+
+	Two details the selectors must survive: the second copy carries the same
+	id="fluentform_5" on its <form> (only data-form_instance and the input ids,
+	ff_5_2_phone, change), and a composite's parts are named with brackets,
+	names[first_name], so a name field mapped as the phone matches nothing.
+-->
+<div class="fluentform ff-default fluentform_wrapper_5 ffs_default_wrap">
+	<form data-form_id="5" id="fluentform_5" class="frm-fluent-form fluent_form_5 ff-el-form-top ffs_default" data-form_instance="ff_form_instance_5_1" method="POST">
+		<fieldset>
+			<input type="hidden" name="__fluent_form_embded_post_id" value="12" />
+			<div data-type="name-element" data-name="names" class="ff-field_container ff-name-field-wrapper">
+				<div class="ff-t-container">
+					<div class="ff-t-cell"><div class="ff-el-group"><div class="ff-el-input--content"><input type="text" name="names[first_name]" id="ff_5_names_first_name_" class="ff-el-form-control" data-name="first_name"></div></div></div>
+					<div class="ff-t-cell"><div class="ff-el-group"><div class="ff-el-input--content"><input type="text" name="names[last_name]" id="ff_5_names_last_name_" class="ff-el-form-control" data-name="last_name"></div></div></div>
+				</div>
+			</div>
+			<div class="ff-el-group"><div class="ff-el-input--content"><input type="email" name="email" id="ff_5_email" class="ff-el-form-control" data-name="email"></div></div>
+			<div class="ff-el-group"><div class="ff-el-input--content"><input type="tel" name="phone" id="ff_5_phone" class="ff-el-form-control ff-el-phone" data-name="phone"></div></div>
+			<div class="ff-t-container ff-column-container ff_columns_total_2">
+				<div class="ff-t-cell ff-t-column-1"><div class="ff-el-group"><div class="ff-el-input--content"><input type="text" name="city" id="ff_5_city" class="ff-el-form-control" data-name="city"></div></div></div>
+				<div class="ff-t-cell ff-t-column-2"><div class="ff-el-group"><div class="ff-el-input--content"><select name="service" id="ff_5_service" class="ff-el-form-control" data-name="service"><option value="">- Select -</option><option value="install">Installation</option><option value="repair">Repair</option><option value="0">Not sure</option></select></div></div></div>
+			</div>
+			<div class="ff-el-group ff-text-left ff_submit_btn_wrapper"><button type="submit" class="ff-btn ff-btn-submit ff-btn-md ff_btn_style">Get my quote</button></div>
+		</fieldset>
+	</form>
+	<div id="fluentform_5_errors" class="ff-errors-in-stack _errors ff_form_instance_5_1_errors"></div>
+</div>
+<div class="fluentform ff-default fluentform_wrapper_5 ffs_default_wrap">
+	<form data-form_id="5" id="fluentform_5" class="frm-fluent-form fluent_form_5 ff-el-form-top ffs_default" data-form_instance="ff_form_instance_5_2" method="POST">
+		<fieldset>
+			<div class="ff-el-group"><div class="ff-el-input--content"><input type="tel" name="phone" id="ff_5_2_phone" class="ff-el-form-control ff-el-phone" data-name="phone"></div></div>
+		</fieldset>
+	</form>
+	<div id="fluentform_5_errors" class="ff-errors-in-stack _errors ff_form_instance_5_2_errors"></div>
+</div>
+<div class="fluentform ff-default fluentform_wrapper_15 ffs_default_wrap">
+	<form data-form_id="15" id="fluentform_15" class="frm-fluent-form fluent_form_15 ff-el-form-top ffs_default" data-form_instance="ff_form_instance_15_1" method="POST">
+		<fieldset>
+			<div class="ff-el-group"><div class="ff-el-input--content"><input type="tel" name="phone" id="ff_15_phone" class="ff-el-form-control ff-el-phone" data-name="phone"></div></div>
+		</fieldset>
+	</form>
+</div>
