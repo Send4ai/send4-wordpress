@@ -616,6 +616,48 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * An older Forminator hands a calculation over as an array, the number
+	 * beside the same number formatted for display. The field is declared a
+	 * number, so the number is what is sent; the formatted text only when it
+	 * is all there is.
+	 *
+	 * @return void
+	 */
+	public function test_a_calculation_is_sent_as_its_number() {
+		$estimate = function ( $value ) {
+			$fields = $this->fixture( 'forminator/submission.php' );
+
+			foreach ( $fields as $index => $field ) {
+				if ( 'calculation-1' === $field['name'] ) {
+					$fields[ $index ]['value'] = $value;
+				}
+			}
+
+			$submission = ( new Send4_Adapter_Forminator() )->capture(
+				new Forminator_Form_Entry_Model( 913, $this->form_id ),
+				(string) $this->form_id,
+				$fields
+			);
+
+			$this->assertInstanceOf( Send4_Submission::class, $submission );
+
+			return wp_list_pluck( $submission->fields, 'value', 'id' )['calculation-1'];
+		};
+
+		$this->assertSame(
+			'1234.5',
+			$estimate(
+				array(
+					'result'            => 1234.5,
+					'formatting_result' => '1,234.50 USD',
+				)
+			)
+		);
+		$this->assertSame( '1,234.50 USD', $estimate( array( 'formatting_result' => '1,234.50 USD' ) ) );
+		$this->assertSame( '', $estimate( array( 'error' => 'Division by zero' ) ) );
+	}
+
+	/**
 	 * The keys the form's descriptor declares are the keys the payload carries.
 	 *
 	 * @return void
