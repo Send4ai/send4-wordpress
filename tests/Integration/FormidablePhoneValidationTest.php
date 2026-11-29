@@ -55,12 +55,15 @@ class Send4_Formidable_Phone_Validation_Test extends Send4_Test_Case {
 	}
 
 	/**
-	 * No request is a step back unless a test says so.
+	 * No request is a step back unless a test says so, and none carries
+	 * answers of its own.
 	 *
 	 * @return void
 	 */
 	public function tear_down() {
 		FrmProFormsHelper::$going_back = array();
+
+		unset( $_POST['item_meta'] );
 
 		parent::tear_down();
 	}
@@ -194,6 +197,35 @@ class Send4_Formidable_Phone_Validation_Test extends Send4_Test_Case {
 		$this->assertArrayNotHasKey( self::FORM_KEY, Send4_Stats::by_form( '30d' ), 'Nobody was refused, so nothing is counted.' );
 
 		FrmProFormsHelper::$going_back = array();
+
+		$this->assertArrayHasKey( 'field22', $this->validate( array( '22' => self::BAD_PHONE ) ) );
+	}
+
+	/**
+	 * Formidable Pro empties the answer of a field conditional logic has
+	 * hidden while it validates it, and writes that back to the request. The
+	 * filter's own copy of the request was taken before, and still holds what
+	 * was typed into the field before it went. What Formidable left is what
+	 * counts: a hidden phone field is neither refused nor counted.
+	 *
+	 * @return void
+	 */
+	public function test_a_field_formidable_emptied_while_validating_is_not_refused() {
+		$this->enableChecking();
+
+		// As FrmEntriesHelper::set_posted_value() leaves a hidden field.
+		$_POST['item_meta'] = array( '22' => '' );
+
+		$this->assertSame( array(), $this->validate( array( '22' => self::BAD_PHONE ) ) );
+		$this->assertArrayNotHasKey( self::FORM_KEY, Send4_Stats::by_form( '30d' ), 'Nobody was refused, so nothing is counted.' );
+
+		// A field that is on the page keeps its answer there, and is checked.
+		$_POST['item_meta'] = array( '22' => self::BAD_PHONE );
+
+		$this->assertArrayHasKey( 'field22', $this->validate( array( '22' => self::BAD_PHONE ) ) );
+
+		// A request that says nothing of the field leaves the copy to go by.
+		$_POST['item_meta'] = array( '25' => 'Vilnius' );
 
 		$this->assertArrayHasKey( 'field22', $this->validate( array( '22' => self::BAD_PHONE ) ) );
 	}

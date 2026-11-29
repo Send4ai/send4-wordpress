@@ -409,8 +409,9 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 * and any error at all stops FrmEntriesController::process_entry() before
 	 * FrmEntry::create(), so frm_after_create_entry never fires.
 	 *
-	 * The values are a hook argument — Formidable's own wp_unslash( $_POST ) —
-	 * which keeps this class away from the request and out of the nonce sniff.
+	 * The values are a hook argument, Formidable's own wp_unslash( $_POST ) as
+	 * it stood before any field was validated. The one answer this judges is
+	 * read as Formidable left it afterwards: see validated_value().
 	 *
 	 * Priority 5, ahead of the default: Formidable's own field checks have all
 	 * run before the filter, and Pro attaches more of its own to it. Running
@@ -494,14 +495,47 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 			return $errors;
 		}
 
-		$posted  = isset( $values['item_meta'] ) && is_array( $values['item_meta'] ) ? $values['item_meta'] : array();
-		$message = $guard->reject( $form_key, isset( $posted[ $field_id ] ) ? $posted[ $field_id ] : '' );
+		$message = $guard->reject( $form_key, $this->validated_value( $values, $field_id ) );
 
 		if ( '' !== $message ) {
 			$errors[ 'field' . $field_id ] = $message;
 		}
 
 		return $errors;
+	}
+
+	/**
+	 * The mapped field's answer as Formidable left it after validating it.
+	 *
+	 * ⚠️ Not the value in $values. That array is a copy of the request taken
+	 * before any field was validated, and Formidable Pro changes an answer
+	 * while it validates: a field hidden by conditional logic, in a hidden
+	 * section, on a skipped page or left out by the shortcode has its value
+	 * emptied and its own error removed (FrmProEntryMeta::validate()), and
+	 * the result is written back to the request, where Formidable reads it
+	 * to store the entry (FrmEntriesHelper::set_posted_value()). A phone
+	 * field that was filled in and then hidden still had its number in the
+	 * copy: judged from there it was refused, and the visitor was left with
+	 * a form that would not send and an error on a field they could not see.
+	 *
+	 * The request is read for that one value, which Formidable has checked and
+	 * is about to store, and it is only judged here. Where the request has no
+	 * such answer the copy is used.
+	 *
+	 * @param array  $values   The filter's copy of the posted values.
+	 * @param string $field_id Mapped field id.
+	 * @return mixed
+	 */
+	private function validated_value( array $values, $field_id ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Formidable's own request, after its own checks; the value is judged, never stored or printed.
+		if ( isset( $_POST['item_meta'] ) && is_array( $_POST['item_meta'] ) && array_key_exists( $field_id, $_POST['item_meta'] ) ) {
+			return wp_unslash( $_POST['item_meta'][ $field_id ] );
+		}
+		// phpcs:enable
+
+		$posted = isset( $values['item_meta'] ) && is_array( $values['item_meta'] ) ? $values['item_meta'] : array();
+
+		return isset( $posted[ $field_id ] ) ? $posted[ $field_id ] : '';
 	}
 
 	/**
