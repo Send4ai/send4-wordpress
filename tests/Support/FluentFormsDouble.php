@@ -27,10 +27,10 @@
  * creates the queue table before the first test. Rows are inserted inside
  * tests and rolled back with them.
  *
- * Required from the Fluent Forms test files themselves, deliberately not from
- * tests/bootstrap.php: by then the plugin's own plugins_loaded registration
- * has long run, so a test's call to Send4_Adapters::register_hooks() is the
- * only thing that hooks the adapter up.
+ * Required from tests/bootstrap.php once WordPress has booted, and again from
+ * the Fluent Forms test files: by then the plugin's own plugins_loaded
+ * registration has long run, so a test's call to
+ * Send4_Adapters::register_hooks() is the only thing that hooks the adapter up.
  *
  * @package Send4
  */

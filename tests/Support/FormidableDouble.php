@@ -11,10 +11,11 @@
  * adapter makes runs against the real column types — a LIMIT on a
  * varchar, or a NULL parent_form_id, behaves as it would on a site.
  *
- * Loaded with require_once from the Formidable tests themselves, never from
- * tests/bootstrap.php: with the classes defined before the plugin's own
- * plugins_loaded registration, the adapter would be hooked by the plugin and
- * a test could not tell its own registration from that one.
+ * Loaded from tests/bootstrap.php, which creates the tables as well, and
+ * again with require_once from the Formidable tests. The bootstrap loads it
+ * once WordPress has booted, not before: with the classes defined ahead of
+ * the plugin's own plugins_loaded registration, the adapter would be hooked
+ * by the plugin and a test could not tell its own registration from that one.
  *
  * @package Send4
  */
@@ -74,12 +75,15 @@ class Send4_Formidable_Double {
 	/**
 	 * Create the four tables, unless they are there already.
 	 *
-	 * Call it from setUpBeforeClass(), never from a test. Every test runs in a
-	 * transaction that is rolled back, and MySQL commits that transaction the
-	 * moment DDL runs; WP_UnitTestCase also rewrites CREATE TABLE inside a
-	 * test into CREATE TEMPORARY TABLE, which would be gone by the next test.
-	 * Before the class's first test neither is in force. The rows a test
-	 * inserts are rolled back with it; the empty tables stay.
+	 * tests/bootstrap.php calls it before any test runs, because every test
+	 * that lists forms queries these tables; the Formidable test classes call
+	 * it again from setUpBeforeClass(), and find the tables there. Never call
+	 * it from a test. Every test runs in a transaction that is rolled back,
+	 * and MySQL commits that transaction the moment DDL runs; WP_UnitTestCase
+	 * also rewrites CREATE TABLE inside a test into CREATE TEMPORARY TABLE,
+	 * which would be gone by the next test. Before a class's first test
+	 * neither is in force. The rows a test inserts are rolled back with it;
+	 * the empty tables stay.
 	 *
 	 * @return void
 	 */

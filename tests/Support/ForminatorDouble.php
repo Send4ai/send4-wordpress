@@ -8,10 +8,11 @@
  * definition in the `forminator_form_meta` post meta, and the tests seed
  * exactly that, so detection runs against the storage a real site has.
  *
- * Required by the Forminator tests themselves rather than by tests/bootstrap.php.
- * Once loaded the classes stay for the rest of the run, which is harmless: the
- * adapter is not in Send4_Adapters' built-in list, so it is only ever wired up
- * by a test that adds it through the send4_form_adapters filter.
+ * Loaded from tests/bootstrap.php, and again by the Forminator tests. The
+ * classes then stay for the whole run, which is harmless: the bootstrap loads
+ * this once WordPress has booted, after the plugin's own plugins_loaded
+ * registration, so the adapter's hooks are only ever wired up by a test that
+ * asks for them.
  *
  * Only the surface the adapter touches is declared.
  *

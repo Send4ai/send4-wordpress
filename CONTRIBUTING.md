@@ -107,7 +107,7 @@ default; set `SEND4_API_BASE_URL` in `.env` to use another server.
 
 ```bash
 cp .env.example .env          # add SEND4_CLIENT_ID / SEND4_CLIENT_SECRET
-make install                  # WordPress + CF7 + WPForms Lite + the seeded test forms
+make install                  # WordPress + the six free form plugins + the seeded test forms
 make connect                  # verify the credentials against Send4
 make e2e                      # submit the seeded form through CF7's real pipeline
 make queue                    # what is waiting to be retried
@@ -119,6 +119,10 @@ WordPress runs on <http://localhost:8088> (`admin` / `admin`). Two Contact Form 
 seeded: a plain one at `/contact/`, and at `/contact-choices/` one the way a real site builds it,
 with theme markup around the tags, a checkbox with five choices and three `[acceptance]` tags,
 which is what the form descriptors have to survive.
+
+`make install` downloads and activates the six form plugins that are free: Contact Form 7,
+WPForms Lite, Fluent Forms, Forminator, Ninja Forms and Formidable Forms. Only the first two get
+seeded forms; build one in any of the others to try its adapter.
 
 Gravity Forms and Elementor Pro are paid, so they are not installed locally. Their adapters are
 covered by fixtures instead, and `make simulate ADAPTER=gravityforms` fires their hooks with
@@ -151,10 +155,13 @@ installer and the admin screens against WordPress.
    check, `Send4_Findable_Adapter` to look one form up by id, `Send4_Truncating_Adapter` if its
    listing can stop early.
 3. Add fixtures under `tests/fixtures/<name>/`, an envelope test under `tests/Unit/Normalizer/`,
-   and submission and phone-validation tests under `tests/Integration/`. The four existing
-   adapters each have all three.
-4. For a paid form plugin that cannot be installed in CI, add a stub under `tests/stubs/` and name
-   it in `scanFiles` in `phpstan.neon.dist`, as Gravity Forms and Elementor Pro do.
+   and submission and phone-validation tests under `tests/Integration/`. Contact Form 7,
+   WPForms, Gravity Forms and Elementor each have all three; Fluent Forms, Forminator, Ninja Forms
+   and Formidable Forms keep their envelope test inside the submission test.
+4. For a form plugin the suite does not install, paid or free, add a stub under `tests/stubs/` and
+   name it in `scanFiles` in `phpstan.neon.dist`, and a double under `tests/Support/` that
+   `tests/bootstrap.php` loads. Gravity Forms and Elementor Pro do, and so do the four free
+   plugins above, which are not dev dependencies.
 
 ⚠️ Do not add a method to `Send4_Form_Adapter`. It is public through the `send4_form_adapters`
 filter, so growing it would fatal every third-party adapter on upgrade. A new capability is a new

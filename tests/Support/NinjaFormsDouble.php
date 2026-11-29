@@ -8,8 +8,8 @@
  * plugin — the adapter reads Ninja Forms' tables directly, so what the suite
  * needs is those tables, in the shape Ninja Forms creates them.
  *
- * Required by the Ninja Forms test files themselves rather than from
- * tests/bootstrap.php. Loaded after the plugin's own plugins_loaded
+ * Loaded from tests/bootstrap.php, which creates the tables as well, and
+ * again by the Ninja Forms test files. After the plugin's own plugins_loaded
  * registration either way, so a test that wants the adapter hooked asks for it.
  *
  * @package Send4
@@ -54,11 +54,15 @@ class Send4_Ninja_Forms_Double {
 	/**
 	 * Create the four tables the adapter reads, if they are not there yet.
 	 *
-	 * ⚠️ Call this from wpSetUpBeforeClass(), never from a test. Inside a test
-	 * WP_UnitTestCase rewrites CREATE TABLE into CREATE TEMPORARY TABLE, and
-	 * MySQL commits the test's transaction on any DDL. Before the first test of
-	 * a class neither is running, so these become ordinary tables that outlive
-	 * the class, and each test's rows are still rolled back with it.
+	 * tests/bootstrap.php calls this before any test runs, because every test
+	 * that lists forms queries these tables; the Ninja Forms test classes call
+	 * it again from wpSetUpBeforeClass(), and find the tables there.
+	 *
+	 * ⚠️ Never call it from a test. Inside a test WP_UnitTestCase rewrites
+	 * CREATE TABLE into CREATE TEMPORARY TABLE, and MySQL commits the test's
+	 * transaction on any DDL. Before the first test of a class neither is
+	 * running, so these become ordinary tables that outlive the class, and
+	 * each test's rows are still rolled back with it.
 	 *
 	 * The definitions are the plugin's own, from
 	 * includes/Database/Migrations/{Forms,Fields,FieldMeta,Upgrades}.php in
