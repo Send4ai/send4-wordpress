@@ -212,6 +212,39 @@ class Send4_Ninja_Forms_Double {
 	}
 
 	/**
+	 * Store a form the way one last published before the upgrades table is
+	 * still stored: its row in nf3_forms, its copy in the `nf_form_<id>`
+	 * option, and nothing in nf3_upgrades, nf3_fields or nf3_field_meta.
+	 * WPN_Helper::get_nf_cache() reads the option when the form has no row
+	 * in nf3_upgrades, and Ninja Forms renders and submits it from there.
+	 *
+	 * @param array $form A definition shaped like
+	 *                    tests/fixtures/ninjaforms/form.php.
+	 * @return int The form id.
+	 */
+	public static function add_legacy_form( array $form ) {
+		global $wpdb;
+
+		$row = array(
+			'title'      => $form['settings']['title'],
+			'form_title' => $form['settings']['title'],
+		);
+
+		if ( ! empty( $form['id'] ) ) {
+			$row['id'] = (int) $form['id'];
+		}
+
+		$wpdb->insert( $wpdb->prefix . 'nf3_forms', $row ); // phpcs:ignore
+
+		$form_id    = (int) $wpdb->insert_id;
+		$form['id'] = $form_id;
+
+		update_option( 'nf_form_' . $form_id, $form );
+
+		return $form_id;
+	}
+
+	/**
 	 * A form with a title and one phone field, for the listing tests.
 	 *
 	 * @param string $title    Form title.

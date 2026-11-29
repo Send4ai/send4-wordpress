@@ -158,7 +158,7 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Ninja Forms' own tables, which have no API that pages.
 			$rows = $wpdb->get_results(
 				$wpdb->prepare(
-					'SELECT f.id, f.title, u.cache FROM %i AS f LEFT JOIN %i AS u ON u.id = f.id ORDER BY f.title ASC, f.id ASC LIMIT %d OFFSET %d',
+					'SELECT f.id, f.title, u.id AS copy_id, u.cache FROM %i AS f LEFT JOIN %i AS u ON u.id = f.id ORDER BY f.title ASC, f.id ASC LIMIT %d OFFSET %d',
 					$wpdb->prefix . 'nf3_forms',
 					$wpdb->prefix . 'nf3_upgrades',
 					min( Send4_Adapters::DETECTION_PAGE, $limit - $offset ),
@@ -516,7 +516,8 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 	/**
 	 * One form, as detect_forms() lists it.
 	 *
-	 * @param array $row A row of nf3_forms: id, title, and the cached copy.
+	 * @param array $row A row of nf3_forms: id, title, and the cached copy
+	 *                   (copy_id, cache) from nf3_upgrades when it has one.
 	 * @return array{key:string,id:string,title:string,fields:array}
 	 */
 	private function describe( array $row ): array {
@@ -526,7 +527,7 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 			'key'    => $this->slug() . ':' . $id,
 			'id'     => $id,
 			'title'  => isset( $row['title'] ) ? (string) $row['title'] : '',
-			'fields' => $this->fields_for( $this->stored_fields( (int) $id, isset( $row['cache'] ) ? $row['cache'] : null ) ),
+			'fields' => $this->fields_for( $this->stored_fields( (int) $id, $row ) ),
 		);
 	}
 
@@ -766,7 +767,7 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Ninja Forms' own tables.
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT f.id, f.title, u.cache FROM %i AS f LEFT JOIN %i AS u ON u.id = f.id WHERE f.id = %d',
+				'SELECT f.id, f.title, u.id AS copy_id, u.cache FROM %i AS f LEFT JOIN %i AS u ON u.id = f.id WHERE f.id = %d',
 				$wpdb->prefix . 'nf3_forms',
 				$wpdb->prefix . 'nf3_upgrades',
 				$form_id
@@ -791,7 +792,7 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 			return null;
 		}
 
-		foreach ( $this->stored_fields( $form_id, isset( $row['cache'] ) ? $row['cache'] : null ) as $field ) {
+		foreach ( $this->stored_fields( $form_id, $row ) as $field ) {
 			if ( (string) $field['id'] === (string) $field_id ) {
 				return $field['settings'];
 			}
@@ -801,9 +802,9 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 	}
 
 	/**
-	 * A form's fields, from its cached copy when it has one and from the
-	 * tables when it does not — the order NF_Abstracts_ModelFactory::get_fields()
-	 * reads them in.
+	 * A form's fields, from its cached copy when it has one (see copy_of())
+	 * and from the tables when it does not — the order
+	 * NF_Abstracts_ModelFactory::get_fields() reads them in.
 	 *
 	 * The copy is not a convenience: right after an import the field rows hold
 	 * no settings at all until a background process fills them in, which on a
@@ -811,14 +812,14 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 	 * and submits from the copy all along. The other way round, an edit made
 	 * through Ninja Forms' Abilities API writes the tables and deletes the copy.
 	 *
-	 * @param int        $form_id Form id.
-	 * @param mixed|null $cache   The nf3_upgrades.cache column, maybe null.
+	 * @param int   $form_id Form id.
+	 * @param array $row     The form's row, as form_row() and detect_forms() read it.
 	 * @return array<int,array{id:mixed,settings:array}>
 	 */
-	private function stored_fields( $form_id, $cache ): array {
-		$copy = is_string( $cache ) ? $this->unserialize( $cache ) : null;
+	private function stored_fields( $form_id, array $row ): array {
+		$copy = $this->copy_of( $form_id, $row );
 
-		if ( is_array( $copy ) && isset( $copy['fields'] ) && is_array( $copy['fields'] ) ) {
+		if ( null !== $copy ) {
 			$fields = array();
 
 			foreach ( $copy['fields'] as $key => $field ) {
@@ -836,6 +837,43 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 		}
 
 		return $this->table_fields( $form_id );
+	}
+
+	/**
+	 * The copy of a form that Ninja Forms renders and processes, or null when
+	 * it has none that can be read.
+	 *
+	 * Looked for in the two places WPN_Helper::get_nf_cache() looks, in its
+	 * order:
+	 *
+	 * - The form's row in nf3_upgrades.
+	 * - ⚠️ Only when the form has no such row, the `nf_form_<id>` option. That
+	 *   is where the copy was kept before the upgrades table, which
+	 *   get_nf_cache() has read since 3.3.7, and a form that has not been
+	 *   published since still has it there and nowhere else. Ninja Forms
+	 *   renders and submits such a form from the option; skipping it listed
+	 *   the form with no fields at all, so there was nothing to map its phone
+	 *   to.
+	 *
+	 * A row whose copy cannot be read is not followed by the option: Ninja
+	 * Forms goes to the tables then, and so does stored_fields().
+	 *
+	 * The option is read with get_option(), as Ninja Forms reads it, where the
+	 * column goes through unserialize() below. WordPress itself decodes an
+	 * option, and whatever can write one already owns the site.
+	 *
+	 * @param int   $form_id Form id.
+	 * @param array $row     The form's row: copy_id is null without a row in nf3_upgrades.
+	 * @return array|null
+	 */
+	private function copy_of( $form_id, array $row ): ?array {
+		if ( isset( $row['copy_id'] ) ) {
+			$copy = isset( $row['cache'] ) && is_string( $row['cache'] ) ? $this->unserialize( $row['cache'] ) : null;
+		} else {
+			$copy = get_option( 'nf_form_' . (int) $form_id );
+		}
+
+		return is_array( $copy ) && isset( $copy['fields'] ) && is_array( $copy['fields'] ) ? $copy : null;
 	}
 
 	/**

@@ -164,6 +164,46 @@ class Send4_NinjaForms_Submit_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * A form last published before Ninja Forms had its upgrades table keeps
+	 * its copy in the `nf_form_<id>` option and nowhere else. Ninja Forms
+	 * renders and submits it from there, so that is where its fields are read,
+	 * for the list and for the phone check alike.
+	 *
+	 * @return void
+	 */
+	public function test_a_form_kept_in_the_legacy_option_is_read_from_it() {
+		global $wpdb;
+
+		$form_id = Send4_Ninja_Forms_Double::add_legacy_form( $this->fixture( 'ninjaforms/form.php' ) );
+
+		$this->assertSame( 3, $form_id );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE parent_id = %d', $wpdb->prefix . 'nf3_fields', $form_id ) ), 'Nothing of it is in the field tables.' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		$adapter  = new Send4_Adapter_Ninjaforms();
+		$expected = array( '11', '12', '13', '14', '15', '16', '17', '25', '18', '19' );
+
+		$this->assertSame( $expected, wp_list_pluck( $this->detectedFixtureForm()['fields'], 'id' ) );
+		$this->assertSame( $expected, wp_list_pluck( $adapter->find_form( '3' )['fields'], 'id' ) );
+		$this->assertSame( 'phone', $this->detectedFixtureForm()['fields'][2]['type'] );
+
+		// The phone check and the picker ask about one stored field.
+		$this->assertFalse( $adapter->field_is_masked( '3', '13' ) );
+
+		// A row in nf3_upgrades ends the option's say, readable or not: Ninja
+		// Forms goes on to the tables then, and they hold nothing here.
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prefix . 'nf3_upgrades',
+			array(
+				'id'    => $form_id,
+				'cache' => 'not a copy',
+				'stage' => 4,
+			)
+		);
+
+		$this->assertSame( array(), $this->detectedFixtureForm()['fields'] );
+	}
+
+	/**
 	 * The copy wins over the tables: right after an import the field rows
 	 * hold nothing until a background process fills them in.
 	 *
