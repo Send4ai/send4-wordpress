@@ -426,6 +426,77 @@ class Send4_Formidable_Submit_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * Pro's File Upload field stores attachment ids, and its Dynamic field the
+	 * id of another form's entry. An upload is sent as a link, a list of them
+	 * when the field takes several files, and never as the bare number; a
+	 * Dynamic field is neither listed nor sent.
+	 *
+	 * @return void
+	 */
+	public function test_an_upload_is_sent_as_its_link_and_a_dynamic_field_not_at_all() {
+		$photo   = self::factory()->attachment->create_object( 'roof.jpg', 0, array( 'post_mime_type' => 'image/jpeg' ) );
+		$plan    = self::factory()->attachment->create_object( 'plan.pdf', 0, array( 'post_mime_type' => 'application/pdf' ) );
+		$deleted = self::factory()->attachment->create_object( 'old.jpg', 0, array( 'post_mime_type' => 'image/jpeg' ) );
+
+		wp_delete_attachment( $deleted, true );
+
+		$field = static function ( $id, $order, $type, $name ) {
+			return array(
+				'id'            => $id,
+				'field_key'     => 'fld' . $id,
+				'name'          => $name,
+				'type'          => $type,
+				'options'       => '',
+				'field_order'   => $order,
+				'field_options' => serialize( array() ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
+				'form_id'       => 7,
+			);
+		};
+
+		Send4_Formidable_Double::seed(
+			array(
+				'fields' => array(
+					$field( 60, 20, 'file', 'Photo of the roof' ),
+					$field( 61, 21, 'file', 'Documents' ),
+					$field( 62, 22, 'file', 'Nothing attached' ),
+					$field( 63, 23, 'data', 'Nearest office' ),
+				),
+				'metas'  => array(
+					array(
+						'item_id'    => 512,
+						'field_id'   => 60,
+						'meta_value' => (string) $photo,
+					),
+					array(
+						'item_id'    => 512,
+						'field_id'   => 61,
+						'meta_value' => serialize( array( (string) $photo, (string) $deleted, (string) $plan, '../wp-config.php' ) ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
+					),
+					array(
+						'item_id'    => 512,
+						'field_id'   => 63,
+						'meta_value' => '17',
+					),
+				),
+			)
+		);
+
+		$adapter = new Send4_Adapter_Formidable();
+		$listed  = wp_list_pluck( $this->formByKey( $adapter->detect_forms(), self::FORM_KEY )['fields'], 'type', 'id' );
+
+		$this->assertSame( 'file', $listed['60'] );
+		$this->assertArrayNotHasKey( '63', $listed, 'A Dynamic field holds an entry id, which is nothing a flow can use.' );
+
+		$sent = wp_list_pluck( $adapter->capture( 512, 7 )->fields, 'value', 'id' );
+
+		$this->assertSame( wp_get_attachment_url( $photo ), $sent['60'] );
+		$this->assertStringEndsWith( '/roof.jpg', $sent['60'] );
+		$this->assertSame( wp_get_attachment_url( $photo ) . ', ' . wp_get_attachment_url( $plan ), $sent['61'], 'A deleted file and anything that is not an id are left out.' );
+		$this->assertSame( '', $sent['62'] );
+		$this->assertArrayNotHasKey( '63', $sent );
+	}
+
+	/**
 	 * A stored string that holds an object is not decoded into one.
 	 *
 	 * @return void

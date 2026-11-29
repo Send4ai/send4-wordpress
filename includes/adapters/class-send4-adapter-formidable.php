@@ -55,6 +55,16 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 *   "Payment" field). Whatever part of a card it records is cardholder
 	 *   data, with no place in an SMS flow.
 	 * - `signature` (Pro) holds a drawn image, not text.
+	 * - `data` (Pro's Dynamic field) offers the entries of another form as
+	 *   its choices, and what it stores is the id of the entry picked: a
+	 *   number that means something on this site only. The text it stands for
+	 *   is an answer in that other form's entry.
+	 *
+	 * ⚠️ Pro is paid and its source was not read. That a File Upload field
+	 * stores attachment ids (see file_urls()) follows from Formidable's own
+	 * documentation of it: files go to the media library, a default value is
+	 * a media id, and `show=id` prints it. That a Dynamic field stores entry
+	 * ids is as remembered, and was not checked against anything.
 	 *
 	 * @var string[]
 	 */
@@ -71,6 +81,7 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 		'password',
 		'credit_card',
 		'signature',
+		'data',
 	);
 
 	/**
@@ -749,6 +760,8 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 *   joined in that order with ", ".
 	 * - checkboxes and multiple dropdowns: a list, which Send4_Normalizer
 	 *   joins with ", " like every other plugin's multi-value field.
+	 * - file (Pro): the file's URL, or several joined with ", ". See
+	 *   file_urls().
 	 * - everything else: the stored string.
 	 *
 	 * @param array $field Field, as fields_by_form() describes it.
@@ -757,6 +770,10 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 */
 	private function value_for( array $field, $raw ) {
 		$value = wp_unslash( $this->decode( $raw ) );
+
+		if ( 'file' === $field['type'] ) {
+			return $this->file_urls( $value );
+		}
 
 		if ( ! is_array( $value ) ) {
 			return is_scalar( $value ) ? (string) $value : '';
@@ -784,6 +801,41 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 		}
 
 		return array_values( $value );
+	}
+
+	/**
+	 * An upload's URL, or several joined with ", ", as the Forminator adapter
+	 * sends them.
+	 *
+	 * Pro's File Upload field puts each file in the media library and stores
+	 * the attachment's id: one id, or a list when the field takes several
+	 * files. Sent as stored, the lead's photo reached Send4 as "1532", which
+	 * neither a flow nor the assistant can open.
+	 *
+	 * Only an id becomes anything. One whose attachment is gone has no URL
+	 * and is left out, and so is whatever else the meta might hold. On a site
+	 * that protects its uploads the link asks for a login, as it does for
+	 * anyone the owner hands it to.
+	 *
+	 * @param mixed $value The decoded answer: an attachment id, or a list of them.
+	 * @return string
+	 */
+	private function file_urls( $value ): string {
+		$urls = array();
+
+		foreach ( is_array( $value ) ? $value : array( $value ) as $id ) {
+			if ( ! is_scalar( $id ) || ! ctype_digit( (string) $id ) ) {
+				continue;
+			}
+
+			$url = wp_get_attachment_url( (int) $id );
+
+			if ( is_string( $url ) && '' !== $url ) {
+				$urls[] = $url;
+			}
+		}
+
+		return implode( ', ', $urls );
 	}
 
 	/**
