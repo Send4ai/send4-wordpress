@@ -305,6 +305,12 @@
 		if ( ! listening ) {
 			listening = true;
 			window.addEventListener( 'submit', onSubmit, true );
+			// Ninja Forms submits from its button's click handler, reading each
+			// field from its own model, and only then lets a native submit fire,
+			// which it cancels. So for its forms the same check runs on the
+			// click, in the capture phase, ahead of its jQuery handler. Enter
+			// reaches here too: implicit submission clicks the submit button.
+			window.addEventListener( 'click', onNinjaFormsClick, true );
 			document.addEventListener( 'click', onLabelClick, true );
 			window.addEventListener( 'reset', function ( event ) {
 				if ( event.target instanceof HTMLFormElement ) {
@@ -733,7 +739,8 @@
 
 	/**
 	 * Capture phase on window, ahead of every form plugin's own submit
-	 * listener: stopping it here stops all four of them. Not
+	 * listener: stopping it here stops all of them (Ninja Forms, which sends
+	 * on the button's click, is caught by onNinjaFormsClick()). Not
 	 * setCustomValidity(), which Contact Form 7's novalidate would ignore.
 	 *
 	 * @param {Event} event The submit event.
@@ -812,9 +819,42 @@
 		// as the visitor typed it.
 		writes.forEach( function ( write ) {
 			write[ 0 ].input.value = write[ 1 ];
+
+			// Ninja Forms sends its model, not the input, and updates the model
+			// on `change` only.
+			if ( write[ 0 ].input.closest( '.nf-form-cont' ) ) {
+				write[ 0 ].input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			}
 		} );
 
 		reseedSoon( form );
+	}
+
+	/**
+	 * A Ninja Forms submit button's click, handled as the submit it is.
+	 *
+	 * The later native submit runs onSubmit() a second time, which writes the
+	 * same value again and is harmless.
+	 *
+	 * @param {Event} event The click.
+	 * @return void
+	 */
+	function onNinjaFormsClick( event ) {
+		var button = event.target instanceof Element ? event.target.closest( 'input[type="submit"], button[type="submit"]' ) : null;
+
+		if ( ! button || ! button.form || ! button.closest( '.nf-form-cont' ) ) {
+			return;
+		}
+
+		onSubmit( {
+			target: button.form,
+			preventDefault: function () {
+				event.preventDefault();
+			},
+			stopImmediatePropagation: function () {
+				event.stopImmediatePropagation();
+			}
+		} );
 	}
 
 	/**

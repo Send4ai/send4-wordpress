@@ -26,7 +26,7 @@ down: ## Stop the containers, keeping data
 reset: ## Stop the containers and delete the database and WordPress files
 	docker compose down -v
 
-install: up ## Install WordPress, activate the form plugins, seed the test forms
+install: up ## Install WordPress, activate the free form plugins, seed the test forms
 	$(WP) core install \
 		--url=http://localhost:$${WP_HOST_PORT:-8088} \
 		--title="Send4 plugin dev" \
@@ -34,7 +34,7 @@ install: up ## Install WordPress, activate the form plugins, seed the test forms
 		--admin_password=admin \
 		--admin_email=dev@send4.local \
 		--skip-email
-	$(WP) plugin install contact-form-7 wpforms-lite --activate
+	$(WP) plugin install contact-form-7 wpforms-lite fluentform forminator ninja-forms formidable --activate
 	$(WP) plugin activate send4
 	$(WP) rewrite structure '/%postname%/' --hard
 	$(WP) eval-file wp-content/plugins/send4/dev/seed-forms.php

@@ -124,6 +124,31 @@ class Send4_Phone_Field {
 		// $widget->get_name() === 'form'.
 		add_action( 'elementor-pro/forms/pre_render', array( __CLASS__, 'on_elementor_render' ), 10, 2 );
 
+		// Fluent Forms: fired by FormBuilder::build() once per printed copy of
+		// a form, with the form row. Conversational forms render as a page of
+		// their own and never fire it. Fallback if it moves:
+		// fluentform/after_form_render, which carries the form too.
+		add_action( 'fluentform/before_form_render', array( __CLASS__, 'on_fluentforms_render' ), 10, 1 );
+
+		// Forminator: fired by Forminator_Render_Form::render() as each module
+		// renders, with its id and type ('custom-form', 'poll' or 'quiz').
+		// ⚠️ A form with "Load form using AJAX" on renders inside
+		// admin-ajax.php and only a placeholder is on the page, so it is not
+		// seen here: send4_phone_targets.
+		add_action( 'forminator_before_form_render', array( __CLASS__, 'on_forminator_render' ), 10, 2 );
+
+		// Ninja Forms: fired by NF_Display_Render::localize() once per rendered
+		// copy of a form, after its logged-in, limit and maintenance checks,
+		// with the form id: `3`, or `3_1` for a second copy on the page.
+		// Fallback if it moves: ninja_forms_before_form_display.
+		add_action( 'ninja_forms_before_container', array( __CLASS__, 'on_ninjaforms_render' ), 10, 1 );
+
+		// Formidable: fired from classes/views/frm-entries/form.php each time a
+		// form's fields print, inside its wrapper, with the form row. Fallback
+		// if it moves: frm_form_classes, called inside the form tag's class
+		// attribute.
+		add_action( 'frm_entry_form', array( __CLASS__, 'on_formidable_render' ), 10, 1 );
+
 		// After Elementor's wp_footer:10 popups, before core prints footer
 		// scripts at wp_print_footer_scripts:10.
 		add_action( 'wp_print_footer_scripts', array( __CLASS__, 'print_config' ), 5 );
@@ -288,6 +313,132 @@ class Send4_Phone_Field {
 	}
 
 	/**
+	 * Fluent Forms render hook.
+	 *
+	 * @param mixed $form The form row: a FluentForm\App\Models\Form, or a
+	 *                    stdClass from its query builder.
+	 * @return void
+	 */
+	public static function on_fluentforms_render( $form ): void {
+		if ( ! is_object( $form ) || ! isset( $form->id ) || '' === (string) $form->id ) {
+			return;
+		}
+
+		$form_id  = (string) $form->id;
+		$form_key = 'fluentforms:' . $form_id;
+
+		// Two phone fields the picker must stay off: a Numeric field, which
+		// renders as <input type="number"> and cannot hold the "+" the picker
+		// writes, and a Pro Phone field with "Validate Phone Number" on, which
+		// draws a picker of its own. The adapter knows the field and logs why.
+		if ( Send4_Settings::form_uses_phone_picker( $form_key ) ) {
+			$adapter = Send4_Adapters::get( 'fluentforms' );
+
+			if ( $adapter instanceof Send4_Adapter_Fluentforms && ! $adapter->picker_fits( $form, Send4_Settings::form( $form_key )['mapping']['phone'] ) ) {
+				return;
+			}
+		}
+
+		self::register_target( 'fluentforms', $form_id );
+	}
+
+	/**
+	 * Forminator render hook.
+	 *
+	 * @param int|string $form_id   The module id.
+	 * @param string     $form_type 'custom-form', 'poll' or 'quiz'.
+	 * @return void
+	 */
+	public static function on_forminator_render( $form_id, $form_type = '' ): void {
+		if ( 'custom-form' !== $form_type || ! is_numeric( $form_id ) ) {
+			return;
+		}
+
+		$form_id  = (string) (int) $form_id;
+		$form_key = 'forminator:' . $form_id;
+
+		// A phone field with Forminator's "International" validation already has
+		// intl-tel-input, and "National" or a short character limit would refuse
+		// the number the picker writes. The adapter decides, and logs the latter.
+		if ( Send4_Settings::form_uses_phone_picker( $form_key ) ) {
+			$adapter = Send4_Adapters::get( 'forminator' );
+
+			if ( $adapter instanceof Send4_Adapter_Forminator && $adapter->field_blocks_picker( $form_id, Send4_Settings::form( $form_key )['mapping']['phone'] ) ) {
+				return;
+			}
+		}
+
+		self::register_target( 'forminator', $form_id );
+	}
+
+	/**
+	 * Ninja Forms render hook.
+	 *
+	 * @param mixed $form_id The form id, with `_1`, `_2`… on later copies.
+	 * @return void
+	 */
+	public static function on_ninjaforms_render( $form_id ): void {
+		$form_id = is_scalar( $form_id ) ? explode( '_', (string) $form_id, 2 )[0] : '';
+
+		if ( '' === $form_id || ! ctype_digit( $form_id ) ) {
+			return;
+		}
+
+		$form_key = 'ninja-forms:' . $form_id;
+
+		// An input mask holds the field to a pattern the picker's +12025550123
+		// does not fit, and its script rewrites what the picker writes. The
+		// owner chose the mask, so it wins here as it does for validation.
+		if ( Send4_Settings::form_uses_phone_picker( $form_key ) ) {
+			$adapter  = Send4_Adapters::get( 'ninja-forms' );
+			$field_id = Send4_Settings::form( $form_key )['mapping']['phone'];
+
+			if ( $adapter instanceof Send4_Adapter_Ninjaforms && $adapter->field_is_masked( $form_id, $field_id ) ) {
+				$adapter->report_mask( $form_key, $field_id, 'picker' );
+
+				return;
+			}
+		}
+
+		self::register_target( 'ninja-forms', $form_id );
+	}
+
+	/**
+	 * Formidable Forms render hook.
+	 *
+	 * @param mixed $form The form row, as a stdClass; a hook argument, so
+	 *                    checked rather than trusted.
+	 * @return void
+	 */
+	public static function on_formidable_render( $form ): void {
+		if ( ! is_object( $form ) || empty( $form->id ) || ! empty( $form->parent_form_id ) ) {
+			return;
+		}
+
+		$form_key = 'formidable:' . $form->id;
+
+		// A phone format of the field's own wins, as it does for validation: a
+		// custom mask refuses the number the picker writes, and Pro's
+		// International format brings a picker of its own.
+		if ( Send4_Settings::form_uses_phone_picker( $form_key ) ) {
+			$adapter  = Send4_Adapters::get( 'formidable' );
+			$field_id = Send4_Settings::form( $form_key )['mapping']['phone'];
+
+			if ( $adapter instanceof Send4_Adapter_Formidable ) {
+				$conflict = $adapter->field_format_conflict( $form->id, $field_id );
+
+				if ( '' !== $conflict ) {
+					$adapter->report_format( $form_key, $field_id, $conflict, 'picker' );
+
+					return;
+				}
+			}
+		}
+
+		self::register_target( 'formidable', (string) $form->id );
+	}
+
+	/**
 	 * Note that a rendered form wants a picker, and load the assets.
 	 *
 	 * The same form twice on one page is one target: its selector matches
@@ -328,9 +479,11 @@ class Send4_Phone_Field {
 	 * Where a form's phone input is on the page: a scope matching each
 	 * rendered copy of the form, and the input inside it.
 	 *
-	 * Always a name selector, never an id: Gravity Forms and Elementor repeat
-	 * input ids when a form appears twice, and #input_1_5 would quietly match
-	 * only the first. A Gravity Forms phone mapping is always a parent field id
+	 * A name selector, never an id, wherever the form plugin allows it: Gravity
+	 * Forms and Elementor repeat input ids when a form appears twice, and
+	 * #input_1_5 would quietly match only the first. Ninja Forms is the one
+	 * exception — its phone inputs all share the name `phone` by default, and
+	 * it numbers the ids of a second copy instead. A Gravity Forms phone mapping is always a parent field id
 	 * — sub-inputs like 1.3 never reach the mapping — so a composite field
 	 * mapped as the phone matches nothing and gets no picker, which is right.
 	 *
@@ -370,6 +523,48 @@ class Send4_Phone_Field {
 				return array(
 					'scope' => 'form[id="' . self::css_string( 'gform_' . $form_id ) . '"]',
 					'input' => '[name="' . self::css_string( 'input_' . $field ) . '"]',
+				);
+
+			case 'fluentforms':
+				// data-form_id, not id="fluentform_5": every copy of a form
+				// on one page repeats the id. A Fluent Forms field id is the
+				// input's name; a name or address composite submits as
+				// names[first_name], so mapped as the phone it matches nothing.
+				return array(
+					'scope' => 'form.frm-fluent-form[data-form_id="' . $form . '"]',
+					'input' => '[name="' . self::css_string( $field ) . '"]',
+				);
+
+			case 'forminator':
+				// <form id="forminator-module-12" … data-form-id="12">: the id
+				// repeats when the form is on the page twice, the data attribute
+				// matches every copy. The input's name is the element id, e.g.
+				// phone-1.
+				return array(
+					'scope' => 'form.forminator-custom-form[data-form-id="' . $form . '"]',
+					'input' => '[name="' . self::css_string( $field ) . '"]',
+				);
+
+			case 'ninja-forms':
+				// Drawn in the browser into <div id="nf-form-3-cont">; the input is
+				// id="nf-field-13". An id is the only handle: the name is the
+				// field's Custom Name Attribute, `phone` on every phone field by
+				// default. A second copy is numbered (nf-form-3_1-cont,
+				// nf-field-13_1), so both are matched; the underscore keeps 13
+				// from matching 130, and input[] keeps out the -wrap and
+				// -container divs that reuse the id.
+				return array(
+					'scope' => '.nf-form-cont[id="' . self::css_string( 'nf-form-' . $form_id . '-cont' ) . '"], .nf-form-cont[id^="' . self::css_string( 'nf-form-' . $form_id . '_' ) . '"]',
+					'input' => 'input[id="' . self::css_string( 'nf-field-' . $field ) . '"], input[id^="' . self::css_string( 'nf-field-' . $field . '_' ) . '"]',
+				);
+
+			case 'formidable':
+				// The wrapper new.php prints around every copy, with or without
+				// its own <form> tag. The <form> id is form_<form_key>, which the
+				// owner can edit, so it is not used.
+				return array(
+					'scope' => 'div.frm_forms[id="' . self::css_string( 'frm_form_' . $form_id . '_container' ) . '"]',
+					'input' => '[name="' . self::css_string( 'item_meta[' . $field . ']' ) . '"]',
 				);
 
 			case 'elementor':

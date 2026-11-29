@@ -57,35 +57,75 @@ class Send4_Form_Descriptors {
 	 */
 	private static array $type_map = array(
 		// Contact Form 7 basetypes.
-		'email'         => 'email',
-		'tel'           => 'phone',
-		'number'        => 'number',
-		'range'         => 'number',
-		'select'        => 'option',
-		'radio'         => 'option',
-		'checkbox'      => 'option',
-		'acceptance'    => 'boolean',
+		'email'               => 'email',
+		'tel'                 => 'phone',
+		'number'              => 'number',
+		'range'               => 'number',
+		'select'              => 'option',
+		'radio'               => 'option',
+		'checkbox'            => 'option',
+		'acceptance'          => 'boolean',
 
 		// WPForms / Gravity Forms / Elementor type names.
-		'phone'         => 'phone',
-		'url'           => 'text',
-		'textarea'      => 'text',
-		'text'          => 'text',
-		'name'          => 'text',
-		'address'       => 'text',
-		'date'          => 'text',
-		'time'          => 'text',
-		'date-time'     => 'text',
-		'multiselect'   => 'option',
-		'checkboxes'    => 'option',
-		'radio-list'    => 'option',
-		'consent'       => 'boolean',
-		'quantity'      => 'number',
+		'phone'               => 'phone',
+		'url'                 => 'text',
+		'textarea'            => 'text',
+		'text'                => 'text',
+		'name'                => 'text',
+		'address'             => 'text',
+		'date'                => 'text',
+		'time'                => 'text',
+		'date-time'           => 'text',
+		'multiselect'         => 'option',
+		'checkboxes'          => 'option',
+		'radio-list'          => 'option',
+		'consent'             => 'boolean',
+		'quantity'            => 'number',
 
 		// WPForms: the slider posts a number, and the GDPR agreement is a
 		// single yes that only arrives when it was ticked.
-		'number-slider' => 'number',
-		'gdpr-checkbox' => 'boolean',
+		'number-slider'       => 'number',
+		'gdpr-checkbox'       => 'boolean',
+
+		// Fluent Forms element names. A checkbox group is a pick-list even
+		// with one choice; Terms & Conditions and GDPR agreement post "on"
+		// when ticked. Ratings post the chosen key ("1".."5") and are offered
+		// as choices; the Pro NPS and range slider post a number.
+		'input_email'         => 'email',
+		'input_number'        => 'number',
+		'input_radio'         => 'option',
+		'input_checkbox'      => 'option',
+		'ratings'             => 'option',
+		'terms_and_condition' => 'boolean',
+		'gdpr_agreement'      => 'boolean',
+		'net_promoter_score'  => 'number',
+		'rangeslider'         => 'number',
+
+		// Forminator: a calculation's result and the currency and slider
+		// fields post numbers; the old GDPR checkbox is a single yes. A range
+		// slider is reported as `slider-range`, which maps to nothing and so
+		// is text.
+		'calculation'         => 'number',
+		'currency'            => 'number',
+		'slider'              => 'number',
+		'gdprcheckbox'        => 'boolean',
+
+		// Ninja Forms list types. Its single checkbox is `checkbox`, above.
+		'listselect'          => 'option',
+		'listradio'           => 'option',
+		'listcheckbox'        => 'option',
+		'listmultiselect'     => 'option',
+		'listimage'           => 'option',
+		'listcountry'         => 'option',
+		'liststate'           => 'option',
+		'starrating'          => 'number',
+
+		// Formidable: the GDPR box posts "1" only when ticked; Pro's scale,
+		// star and NPS fields post numbers.
+		'gdpr'                => 'boolean',
+		'scale'               => 'number',
+		'star'                => 'number',
+		'nps'                 => 'number',
 	);
 
 	/**
