@@ -273,7 +273,7 @@
 		states.push( state );
 		describe( state );
 		seed( state );
-		listenForTriggeredSubmit( input.form );
+		listenToForminator( input.form );
 
 		// The library's own event, fired on the input when the country changes.
 		// Every listener checks state.released: an input put back on the page
@@ -853,10 +853,18 @@
 	 * onSubmit() already. A draft being saved is not a submission, and its
 	 * fields are left as they are.
 	 *
+	 * ⚠️ That handler runs when the submit starts, and Forminator does not
+	 * always read the fields then. With a card payment on the form it takes
+	 * the payment first and reads them in the callback, by which time the
+	 * country code is back in an untouched field (reseedSoon()). So the fields
+	 * are tidied once more on before:forminator:form:submit, the event
+	 * Forminator fires with the data it is about to send, on every path. See
+	 * tidyForSending().
+	 *
 	 * @param {HTMLFormElement|null} form The form a picker was just put in.
 	 * @return void
 	 */
-	function listenForTriggeredSubmit( form ) {
+	function listenToForminator( form ) {
 		var jQuery = window.jQuery;
 
 		if ( ! form || typeof jQuery !== 'function' || form.hasAttribute( TRIGGER_MARKER ) || ! form.matches( 'form.forminator-custom-form' ) ) {
@@ -880,6 +888,59 @@
 				}
 			} );
 		} );
+
+		jQuery( form ).on( 'before:forminator:form:submit.send4PhoneField', function ( event, formData ) {
+			tidyForSending( form, formData );
+		} );
+	}
+
+	/**
+	 * Leave a Forminator form's phone fields as they should be sent, the
+	 * moment Forminator sends them.
+	 *
+	 * Nothing is refused here: that was decided when the submit started. An
+	 * untouched country code is taken out and a number is put in the form the
+	 * server expects, in the input, which a form that submits to the page
+	 * sends, and in the FormData, which an AJAX form sends and has already
+	 * built. A draft is left as it is.
+	 *
+	 * @param {HTMLFormElement} form     The form.
+	 * @param {FormData|*}      formData What Forminator is about to send.
+	 * @return void
+	 */
+	function tidyForSending( form, formData ) {
+		var data = formData && typeof formData.get === 'function' && typeof formData.set === 'function' ? formData : null;
+
+		if ( data && data.get( 'save_draft' ) === 'true' ) {
+			return;
+		}
+
+		states.forEach( function ( state ) {
+			if ( state.released || state.input.form !== form ) {
+				return;
+			}
+
+			var result = evaluate( state );
+			var value  = null;
+
+			if ( result.empty ) {
+				value = result.bare ? '' : null;
+			} else if ( result.valid !== false && result.e164 ) {
+				value = result.e164;
+			}
+
+			if ( value === null ) {
+				return;
+			}
+
+			state.input.value = value;
+
+			if ( data && state.input.name && data.has( state.input.name ) ) {
+				data.set( state.input.name, value );
+			}
+		} );
+
+		reseedSoon( form );
 	}
 
 	/**
