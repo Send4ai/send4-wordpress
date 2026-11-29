@@ -21,8 +21,9 @@
 ( function () {
 	'use strict';
 
-	var CONFIG_ID = 'send4-phone-config';
-	var MARKER    = 'data-send4-phone';
+	var CONFIG_ID      = 'send4-phone-config';
+	var MARKER         = 'data-send4-phone';
+	var TRIGGER_MARKER = 'data-send4-phone-triggered';
 
 	var config    = null;
 	var lib       = null;
@@ -272,6 +273,7 @@
 		states.push( state );
 		describe( state );
 		seed( state );
+		listenForTriggeredSubmit( input.form );
 
 		// The library's own event, fired on the input when the country changes.
 		// Every listener checks state.released: an input put back on the page
@@ -828,6 +830,56 @@
 		} );
 
 		reseedSoon( form );
+	}
+
+	/**
+	 * Forminator's submits that never fire a submit event.
+	 *
+	 * ⚠️ Forminator does not always let the browser submit. The last button of
+	 * a paginated form has its click cancelled and the form is sent with
+	 * jQuery's .trigger( 'submit' ); after a captcha answers, and after a
+	 * Stripe return, it is sent again with .trigger( 'submit.frontSubmit' ).
+	 * jQuery runs its own handlers for those and dispatches nothing, so
+	 * onSubmit() on window never hears them: the country code a visitor left
+	 * untouched was posted as their phone number ("+370"), Forminator took it
+	 * for an answer to a required field, and the lead reached Send4 with no
+	 * number at all.
+	 *
+	 * So for a Forminator form the same check is bound with jQuery, on the
+	 * form itself and in Forminator's own namespace: a namespaced trigger
+	 * only reaches handlers that carry the namespace, and a handler on the
+	 * form runs before Forminator's, which is delegated on body and reads the
+	 * fields when it runs. A submit the browser fired has been through
+	 * onSubmit() already. A draft being saved is not a submission, and its
+	 * fields are left as they are.
+	 *
+	 * @param {HTMLFormElement|null} form The form a picker was just put in.
+	 * @return void
+	 */
+	function listenForTriggeredSubmit( form ) {
+		var jQuery = window.jQuery;
+
+		if ( ! form || typeof jQuery !== 'function' || form.hasAttribute( TRIGGER_MARKER ) || ! form.matches( 'form.forminator-custom-form' ) ) {
+			return;
+		}
+
+		form.setAttribute( TRIGGER_MARKER, '' );
+
+		jQuery( form ).on( 'submit.frontSubmit.send4PhoneField', function ( event, submitter ) {
+			if ( ! event.isTrigger || 'draft_submit' === submitter ) {
+				return;
+			}
+
+			onSubmit( {
+				target: form,
+				preventDefault: function () {
+					event.preventDefault();
+				},
+				stopImmediatePropagation: function () {
+					event.stopImmediatePropagation();
+				}
+			} );
+		} );
 	}
 
 	/**
