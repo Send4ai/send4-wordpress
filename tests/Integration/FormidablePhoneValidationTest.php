@@ -55,6 +55,17 @@ class Send4_Formidable_Phone_Validation_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * No request is a step back unless a test says so.
+	 *
+	 * @return void
+	 */
+	public function tear_down() {
+		FrmProFormsHelper::$going_back = array();
+
+		parent::tear_down();
+	}
+
+	/**
 	 * The send4_form_adapters filter, until the registry lists the adapter.
 	 *
 	 * @param array $adapters Adapters.
@@ -84,16 +95,17 @@ class Send4_Formidable_Phone_Validation_Test extends Send4_Test_Case {
 	 * @param array      $errors        Errors Formidable already found.
 	 * @param array|null $posted_fields The validated fields; null for the fixture's.
 	 * @param string     $form_id       Posted form id.
+	 * @param array      $posted        Whatever else the request posted.
 	 * @return array
 	 */
-	private function validate( array $item_meta, array $errors = array(), $posted_fields = null, $form_id = '7' ) {
+	private function validate( array $item_meta, array $errors = array(), $posted_fields = null, $form_id = '7', array $posted = array() ) {
 		$values = array(
 			'frm_action' => 'create',
 			'form_id'    => $form_id,
 			'form_key'   => 'roofquote',
 			'item_key'   => 'k3x9ab',
 			'item_meta'  => array( 0 => '' ) + $item_meta,
-		);
+		) + $posted;
 
 		if ( null === $posted_fields ) {
 			$posted_fields = Send4_Formidable_Double::posted_fields( $this->fixture( 'formidable/form.php' ), $form_id );
@@ -144,6 +156,46 @@ class Send4_Formidable_Phone_Validation_Test extends Send4_Test_Case {
 
 		$this->assertStringContainsString( 'no_country_code', (string) $logged );
 		$this->assertStringNotContainsString( self::BAD_PHONE, (string) $logged );
+	}
+
+	/**
+	 * "Save draft" runs the same validation, and Formidable stores the entry
+	 * as a draft, which is not sent. Nobody is asked to fix anything, so the
+	 * number is neither refused nor counted. Without the flag, or with it
+	 * empty, the request is an ordinary submission.
+	 *
+	 * @return void
+	 */
+	public function test_saving_a_draft_is_neither_refused_nor_counted() {
+		$this->enableChecking();
+		Send4_Logger::clear();
+
+		$this->assertSame( array(), $this->validate( array( '22' => self::BAD_PHONE ), array(), null, '7', array( 'frm_saving_draft' => '1' ) ) );
+		$this->assertArrayNotHasKey( self::FORM_KEY, Send4_Stats::by_form( '30d' ), 'Nobody was refused, so nothing is counted.' );
+		$this->assertStringNotContainsString( 'Phone check refused', (string) wp_json_encode( Send4_Logger::entries() ) );
+
+		$this->assertArrayHasKey( 'field22', $this->validate( array( '22' => self::BAD_PHONE ), array(), null, '7', array( 'frm_saving_draft' => '' ) ) );
+		$this->assertSame( array( 'refused' => 1 ), Send4_Stats::by_form( '30d' )[ self::FORM_KEY ] );
+	}
+
+	/**
+	 * A step back on a multi-page form runs the validation too, and Pro then
+	 * lets the visitor go back whatever it found. The same holds: neither
+	 * refused nor counted, and the next step forward is checked as usual.
+	 *
+	 * @return void
+	 */
+	public function test_a_step_back_is_neither_refused_nor_counted() {
+		$this->enableChecking();
+
+		FrmProFormsHelper::$going_back[7] = true;
+
+		$this->assertSame( array(), $this->validate( array( '22' => self::BAD_PHONE ) ) );
+		$this->assertArrayNotHasKey( self::FORM_KEY, Send4_Stats::by_form( '30d' ), 'Nobody was refused, so nothing is counted.' );
+
+		FrmProFormsHelper::$going_back = array();
+
+		$this->assertArrayHasKey( 'field22', $this->validate( array( '22' => self::BAD_PHONE ) ) );
 	}
 
 	/**

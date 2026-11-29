@@ -392,6 +392,13 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 * run before the filter, and Pro attaches more of its own to it. Running
 	 * first means whatever Pro does to the error list afterwards applies to
 	 * ours as well.
+	 *
+	 * ⚠️ One thing Pro does is throw the whole list away, for a "Save draft"
+	 * click and for a step back on a multi-page form. The visitor is not
+	 * refused then, but Send4_Phone_Guard::reject() has already logged and
+	 * counted a refusal by the time Pro runs, so validate() leaves both kinds
+	 * of request alone before it asks. See is_saving_draft() and
+	 * is_going_back().
 	 */
 	public function register_validation( Send4_Phone_Guard $guard ): void {
 		add_filter(
@@ -428,6 +435,11 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 			return $errors;
 		}
 
+		// Not a submission, and nobody is being asked to fix anything.
+		if ( $this->is_saving_draft( $values ) || $this->is_going_back( (int) $form_id ) ) {
+			return $errors;
+		}
+
 		// Already refused by Formidable itself: one message per field.
 		if ( ! empty( $errors[ 'field' . $field_id ] ) ) {
 			return $errors;
@@ -456,6 +468,41 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 		}
 
 		return $errors;
+	}
+
+	/**
+	 * Is this request saving a draft rather than sending the form?
+	 *
+	 * The test is FrmEntry::get_is_draft_value()'s, on the same posted values:
+	 * with frm_saving_draft at 1 the entry is stored as a draft, which
+	 * capture() never sends. It is checked when the visitor finishes it, a
+	 * request that carries no such flag.
+	 *
+	 * @param array $values The posted values.
+	 * @return bool
+	 */
+	private function is_saving_draft( array $values ): bool {
+		return isset( $values['frm_saving_draft'] ) && is_scalar( $values['frm_saving_draft'] ) && self::DRAFT === (int) $values['frm_saving_draft'];
+	}
+
+	/**
+	 * Is this request a step back to an earlier page of a multi-page form?
+	 *
+	 * Pages are Pro's, and so is the answer: Formidable Lite has no pages and
+	 * no such request. Asked the way Lite itself reaches for a Pro helper,
+	 * only when it is there to call.
+	 *
+	 * ⚠️ Pro is paid and its source was not read: the helper's name and its
+	 * one argument are as remembered. Without it this answers false, and a
+	 * step back with a number that would be refused is counted, as before.
+	 *
+	 * @param int $form_id Form id.
+	 * @return bool
+	 */
+	private function is_going_back( $form_id ): bool {
+		$helper = 'FrmProFormsHelper::going_to_prev';
+
+		return is_callable( $helper ) && (bool) call_user_func( $helper, $form_id );
 	}
 
 	/**

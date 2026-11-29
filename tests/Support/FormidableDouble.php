@@ -35,6 +35,37 @@ if ( ! class_exists( 'FrmEntry', false ) ) {
 	class FrmEntry {} // phpcs:ignore
 }
 
+if ( ! class_exists( 'FrmProFormsHelper', false ) ) {
+
+	/**
+	 * A stand-in for the one Formidable Pro helper the adapter calls: whether
+	 * this request is a step back on a multi-page form.
+	 *
+	 * Pro is paid, is not a dev dependency and its source was not read, so
+	 * unlike the rest of this file it copies nothing: the method's name and
+	 * argument are as remembered, and a test sets the answer.
+	 */
+	class FrmProFormsHelper { // phpcs:ignore
+
+		/**
+		 * The forms whose request is a step back, keyed by form id.
+		 *
+		 * @var array<int,bool>
+		 */
+		public static $going_back = array();
+
+		/**
+		 * Is the visitor going back a page of this form?
+		 *
+		 * @param int|string $form_id Form id.
+		 * @return bool
+		 */
+		public static function going_to_prev( $form_id ) {
+			return ! empty( self::$going_back[ (int) $form_id ] );
+		}
+	}
+}
+
 /**
  * Formidable's tables, and rows in them shaped as Formidable writes them.
  */
