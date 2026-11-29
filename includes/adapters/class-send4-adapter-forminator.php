@@ -256,18 +256,97 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 	 * {@inheritDoc}
 	 */
 	public function register_hooks( callable $on_submit ): void {
+		$deliver = static function ( $captured ) use ( $on_submit ) {
+			if ( $captured instanceof Send4_Submission ) {
+				call_user_func( $on_submit, $captured );
+			}
+		};
+
 		add_action(
 			'forminator_custom_form_submit_before_set_fields',
-			function ( $entry, $form_id, $field_data_array = array() ) use ( $on_submit ) {
-				$captured = $this->capture( $entry, $form_id, $field_data_array );
-
-				if ( $captured instanceof Send4_Submission ) {
-					call_user_func( $on_submit, $captured );
-				}
+			function ( $entry, $form_id, $field_data_array = array() ) use ( $deliver ) {
+				$deliver( $this->capture( $entry, $form_id, $field_data_array ) );
 			},
 			10,
 			3
 		);
+
+		// ⚠️ A form paid through Stripe Checkout saves its entry as `pending`
+		// before the visitor pays, and the hook above refuses it. Once Stripe
+		// confirms, process_successful_checkout() flips the entry to `active`
+		// and runs the rest of the submission, emails included, without firing
+		// that hook again: every lead who paid was lost. Nothing there has a
+		// hook of its own except the mail step, which always runs and carries
+		// the entry and the rebuilt answers. The entry still has its
+		// `_stripe_checkout_session_id` then (removed only after the emails),
+		// which is what tells this apart from an ordinary submission — already
+		// sent above — and from a notification an admin resends later.
+		add_action(
+			'forminator_custom_form_mail_before_send_mail',
+			function ( $mail, $custom_form = null, $data = array(), $entry = null ) use ( $deliver ) {
+				unset( $mail, $custom_form );
+
+				$deliver( $this->capture_paid( $entry, $data ) );
+			},
+			10,
+			4
+		);
+	}
+
+	/**
+	 * A Stripe Checkout entry, once its payment has turned it active.
+	 *
+	 * @param mixed $entry The saved entry.
+	 * @param mixed $data  Forminator's prepared data: every answer by element
+	 *                     id, rebuilt from the entry with the posted choice
+	 *                     values (recreate_prepared_data()).
+	 * @return Send4_Submission|null
+	 */
+	public function capture_paid( $entry, $data ): ?Send4_Submission {
+		if ( ! $entry instanceof Forminator_Form_Entry_Model || ! is_array( $data ) ) {
+			return null;
+		}
+
+		$session = $entry->get_meta( '_stripe_checkout_session_id', '' );
+
+		if ( ! is_scalar( $session ) || '' === (string) $session ) {
+			return null;
+		}
+
+		$fields = array();
+
+		foreach ( $data as $name => $value ) {
+			$fields[] = array(
+				'name'  => (string) $name,
+				'value' => $value,
+			);
+		}
+
+		return $this->capture( $entry, (string) $entry->form_id, $fields );
+	}
+
+	/**
+	 * Is this entry one a visitor actually sent?
+	 *
+	 * `status` arrived in a later Forminator than the hook. An entry model
+	 * without it (1.45.1 has none) marks spam with `is_spam` and a saved draft
+	 * with a `draft_id`, and knew neither abandoned forms nor pending payments,
+	 * so those two are what decide. Reading `status` there was a PHP warning
+	 * and an empty string, and every submission on such a site was dropped.
+	 *
+	 * @param Forminator_Form_Entry_Model $entry The entry.
+	 * @return bool
+	 */
+	private function is_sent( $entry ): bool {
+		// get_object_vars(), not ->status: on a model without the property
+		// that read is the warning this replaces.
+		$properties = get_object_vars( $entry );
+
+		if ( array_key_exists( 'status', $properties ) ) {
+			return 'active' === (string) $properties['status'];
+		}
+
+		return empty( $properties['is_spam'] ) && empty( $properties['draft_id'] );
 	}
 
 	/**
@@ -401,10 +480,11 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 		// The hook fires for every entry save_entry_fields() writes, not only a
 		// real submission: `spam` (Forminator still stores what its spam check
 		// caught), `draft` (save and continue), `abandoned` (the visitor left)
-		// and `pending` (a Stripe Checkout payment not yet confirmed — see
-		// README). Texting anyone but a visitor who actually sent the form would
-		// be the worst possible outcome, so only `active` passes.
-		if ( 'active' !== (string) $entry->status || $this->is_preview() ) {
+		// and `pending` (a Stripe Checkout payment not yet confirmed; it is
+		// sent once paid, see register_hooks()). Texting anyone but a visitor
+		// who actually sent the form would be the worst possible outcome, so
+		// only `active` passes.
+		if ( ! $this->is_sent( $entry ) || $this->is_preview() ) {
 			return null;
 		}
 

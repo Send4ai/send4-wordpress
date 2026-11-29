@@ -132,6 +132,7 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 	private function registerHooks() {
 		remove_all_actions( 'forminator_custom_form_submit_before_set_fields' );
 		remove_all_filters( 'forminator_custom_form_submit_errors' );
+		remove_all_actions( 'forminator_custom_form_mail_before_send_mail' );
 
 		$this->registerAdapterHooks();
 	}
@@ -399,6 +400,109 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 
 		$this->assertSame( array( 'Yes', '0' ), $form['fields'][0]['options'] );
 		$this->assertSame( array( 'Choose…', 'Yes', '0' ), $form['fields'][1]['options'] );
+	}
+
+	/**
+	 * Fire forminator_custom_form_mail_before_send_mail as
+	 * Forminator_CForm_Front_Mail::process_mail() does.
+	 *
+	 * @param Forminator_Form_Entry_Model $entry The entry.
+	 * @return void
+	 */
+	private function fireMailHook( $entry ) {
+		$data = array();
+
+		foreach ( $this->fixture( 'forminator/submission.php' ) as $item ) {
+			$data[ $item['name'] ] = $item['value'];
+		}
+
+		$data['form_id'] = (string) $this->form_id;
+
+		do_action( 'forminator_custom_form_mail_before_send_mail', new stdClass(), new stdClass(), $data, $entry );
+	}
+
+	/**
+	 * Stripe Checkout: saved `pending` (not sent), then made active once paid,
+	 * with only the mail step left to hear it. Sent then, exactly once, with
+	 * the same lead and answers an ordinary submission carries.
+	 *
+	 * @return void
+	 */
+	public function test_a_stripe_checkout_entry_is_sent_once_it_is_paid() {
+		$this->enableFixtureForm();
+		$this->registerHooks();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		$this->fireHook( 'pending' );
+
+		$this->assertSame( 0, $this->http->requestCount(), 'An unpaid Checkout entry is not a lead yet.' );
+
+		$paid            = new Forminator_Form_Entry_Model( 913, $this->form_id, 'active' );
+		$paid->meta_data = array(
+			'_stripe_checkout_session_id' => array(
+				'id'    => 1,
+				'value' => 'cs_test_a1b2c3',
+			),
+		);
+
+		$this->fireMailHook( $paid );
+
+		$submissions = $this->http->requestsTo( '/api/integrations/wordpress/submissions' );
+
+		$this->assertCount( 1, $submissions );
+		$this->assertStringStartsWith( $this->formKey() . ':913:', $submissions[0]['body']['submission_id'] );
+		$this->assertSame( '+37060012345', $submissions[0]['body']['lead']['phone'] );
+		$this->assertSame( 'Jonas Jonaitis', $submissions[0]['body']['lead']['name'] );
+		$this->assertSame( 'Repair', $submissions[0]['body']['data']['service'], 'Choices still arrive as labels.' );
+	}
+
+	/**
+	 * The mail step runs for every submission, and again when an admin
+	 * resends a notification. Without a Checkout session on the entry it is
+	 * not a payment completing, and nothing is sent twice.
+	 *
+	 * @return void
+	 */
+	public function test_the_mail_step_alone_sends_nothing() {
+		$this->enableFixtureForm();
+		$this->registerHooks();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		$this->fireHook();
+		$this->fireMailHook( new Forminator_Form_Entry_Model( 913, $this->form_id, 'active' ) );
+
+		$this->assertCount( 1, $this->http->requestsTo( '/api/integrations/wordpress/submissions' ) );
+	}
+
+	/**
+	 * Forminator before entry statuses (1.45.1): no `status` at all, spam in
+	 * is_spam and a draft by its draft_id. A submission is sent; those are not.
+	 *
+	 * @return void
+	 */
+	public function test_an_entry_without_a_status_is_judged_the_old_way() {
+		$adapter = new Send4_Adapter_Forminator();
+		$fields  = $this->fixture( 'forminator/submission.php' );
+
+		$legacy = static function ( array $set = array() ) {
+			$entry = new Forminator_Form_Entry_Model( 913, 0 );
+
+			unset( $entry->status );
+
+			foreach ( $set as $property => $value ) {
+				$entry->$property = $value;
+			}
+
+			return $entry;
+		};
+
+		$this->assertInstanceOf( 'Send4_Submission', $adapter->capture( $legacy(), (string) $this->form_id, $fields ) );
+		$this->assertNull( $adapter->capture( $legacy( array( 'is_spam' => 1 ) ), (string) $this->form_id, $fields ) );
+		$this->assertNull( $adapter->capture( $legacy( array( 'draft_id' => 'a1b2c3d4' ) ), (string) $this->form_id, $fields ) );
 	}
 
 	/**

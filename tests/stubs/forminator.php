@@ -48,4 +48,38 @@ class Forminator_Form_Entry_Model {
 	 * @var string
 	 */
 	public $status = 'active';
+
+	/**
+	 * Set when Forminator's spam check caught the entry; what marks spam
+	 * on a Forminator whose entries have no status.
+	 *
+	 * @var bool|int
+	 */
+	public $is_spam = false;
+
+	/**
+	 * Set on a saved draft; what marks a draft on a Forminator whose
+	 * entries have no status.
+	 *
+	 * @var string|null
+	 */
+	public $draft_id;
+
+	/**
+	 * The entry's meta, by key: array{id:int,value:mixed}.
+	 *
+	 * @var array<string,array>
+	 */
+	public $meta_data = array();
+
+	/**
+	 * One meta value.
+	 *
+	 * @param string $name    Meta key.
+	 * @param mixed  $default What to answer when there is none.
+	 * @return mixed
+	 */
+	public function get_meta( $name, $default = '' ) {
+		return $default;
+	}
 }

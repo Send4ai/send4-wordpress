@@ -66,6 +66,29 @@ if ( ! class_exists( 'Forminator_Form_Entry_Model' ) ) {
 		public $status = 'active';
 
 		/**
+		 * Set when Forminator's spam check caught the entry; what marks spam
+		 * on a Forminator whose entries have no status.
+		 *
+		 * @var bool|int
+		 */
+		public $is_spam = false;
+
+		/**
+		 * Set on a saved draft; what marks a draft on a Forminator whose
+		 * entries have no status.
+		 *
+		 * @var string|null
+		 */
+		public $draft_id;
+
+		/**
+		 * The entry's meta, by key: array{id:int,value:mixed}.
+		 *
+		 * @var array<string,array>
+		 */
+		public $meta_data = array();
+
+		/**
 		 * Build an entry.
 		 *
 		 * @param int    $entry_id Entry id.
@@ -76,6 +99,17 @@ if ( ! class_exists( 'Forminator_Form_Entry_Model' ) ) {
 			$this->entry_id = (int) $entry_id;
 			$this->form_id  = (int) $form_id;
 			$this->status   = (string) $status;
+		}
+
+		/**
+		 * One meta value, as the real model reads it.
+		 *
+		 * @param string $name    Meta key.
+		 * @param mixed  $default What to answer when there is none.
+		 * @return mixed
+		 */
+		public function get_meta( $name, $default = '' ) {
+			return isset( $this->meta_data[ $name ]['value'] ) ? $this->meta_data[ $name ]['value'] : $default;
 		}
 	}
 }
