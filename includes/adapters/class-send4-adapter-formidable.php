@@ -107,8 +107,13 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	const DRAFT = 1;
 
 	/**
-	 * Entries whose update is turning a saved draft into a sent entry, keyed by
-	 * entry id, between frm_update_entry and frm_after_update_entry.
+	 * FrmEntriesHelper::SPAM_ENTRY_STATUS: what Formidable's spam checks caught.
+	 */
+	const SPAM = 4;
+
+	/**
+	 * Entries whose update is turning an unfinished entry into a sent one,
+	 * keyed by entry id, between frm_update_entry and frm_after_update_entry.
 	 *
 	 * @var array<int,bool>
 	 */
@@ -260,6 +265,9 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 * visitor finishing it later UPDATES that same entry (FrmEntry::update(),
 	 * is_draft 1 → 0) and fires frm_after_update_entry, never the create hook
 	 * again, so without the second binding every lead who saved first was lost.
+	 * The Abandonment add-on's entries are unfinished in the same way: it saves
+	 * what a visitor has typed so far as "In progress" (2) or "Abandoned" (3),
+	 * and capture() refuses those as well. See is_unfinished().
 	 * Only that transition is sent: any other update — an admin or a visitor
 	 * editing an entry that was already sent — must not text anyone twice.
 	 */
@@ -305,7 +313,7 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	}
 
 	/**
-	 * Remember an update that turns a saved draft into a sent entry.
+	 * Remember an update that turns an unfinished entry into a sent one.
 	 *
 	 * @param mixed $new_values The columns frm_update_entry is about to write.
 	 * @param mixed $entry_id   The entry id.
@@ -318,13 +326,39 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 
 		$entry = $this->entry_row( (int) $entry_id );
 
-		if ( null !== $entry && self::DRAFT === (int) $entry->is_draft ) {
+		if ( null !== $entry && $this->is_unfinished( (int) $entry->is_draft ) ) {
 			$this->completing[ (int) $entry_id ] = true;
 		}
 	}
 
 	/**
-	 * A finished draft, once Formidable has saved it; null for any other update.
+	 * Is this the status of an entry the visitor has not sent yet?
+	 *
+	 * Every status but two. Formidable's own are 0 (submitted), 1 (draft) and
+	 * 4 (spam), and it keeps 2 and 3 for its Abandonment add-on, "In progress"
+	 * and "Abandoned" (FrmEntriesHelper::get_entry_statuses()). Holding this to
+	 * 1 alone would lose a lead whose entry that add-on saved while they typed:
+	 * created as 2, refused by capture(), and finished by an update this did
+	 * not count. Formidable reads a status it does not know as a draft too
+	 * (FrmEntriesHelper::get_entry_status()), so the rule is its own rather
+	 * than a list of the add-ons known today.
+	 *
+	 * ⚠️ The add-on is paid and its source was not read: the two statuses are
+	 * Formidable Lite's account of it. Should it finish an entry without
+	 * FrmEntry::update(), neither hook fires and this changes nothing.
+	 *
+	 * Spam is not unfinished: an entry edited out of spam with FrmEntry::update()
+	 * is an admin's doing, long after the visitor left, and texts nobody.
+	 *
+	 * @param int $status The is_draft an entry holds.
+	 * @return bool
+	 */
+	private function is_unfinished( $status ): bool {
+		return self::SUBMITTED !== $status && self::SPAM !== $status;
+	}
+
+	/**
+	 * A finished entry, once Formidable has saved it; null for any other update.
 	 *
 	 * @param mixed $entry_id Entry id.
 	 * @param mixed $form_id  Form id.
@@ -595,7 +629,9 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 *   success message — and frm_after_create_entry fires for it like any
 	 *   other. Texting whoever's number a spambot typed in is the worst
 	 *   outcome this plugin has.
-	 * - A draft (is_draft = 1), saved by Pro's "Save draft" button.
+	 * - A draft (is_draft = 1), saved by Pro's "Save draft" button, and an
+	 *   entry the Abandonment add-on saved while the visitor was still typing
+	 *   (2 and 3). Each is sent when it is finished: see register_hooks().
 	 * - A child entry: Pro saves each repeater row and embedded form as an
 	 *   entry of the child form, fires this hook for each with is_child, and
 	 *   the answers belong to the parent submission.

@@ -511,7 +511,8 @@ class Send4_Formidable_Submit_Test extends Send4_Test_Case {
 
 	/**
 	 * Spam is saved by Formidable 7 and fires the hook; it must send nothing.
-	 * Nor must a Pro draft.
+	 * Nor must a Pro draft, or an entry the Abandonment add-on saved while the
+	 * visitor was still typing.
 	 *
 	 * @return void
 	 */
@@ -527,6 +528,8 @@ class Send4_Formidable_Submit_Test extends Send4_Test_Case {
 		foreach ( array(
 			4 => 'spam',
 			1 => 'draft',
+			2 => 'in progress',
+			3 => 'abandoned',
 		) as $status => $what ) {
 			$this->updateEntry( array( 'is_draft' => $status ) );
 			$this->fireHook();
@@ -573,8 +576,60 @@ class Send4_Formidable_Submit_Test extends Send4_Test_Case {
 	}
 
 	/**
-	 * Updating an entry that was already sent, or a draft Formidable's spam
-	 * check catches when it is finished, sends nothing.
+	 * The statuses Formidable keeps for its Abandonment add-on: 2 while the
+	 * visitor is typing, 3 once they have left.
+	 *
+	 * @return array<string,array{int}>
+	 */
+	public function unfinishedStatuses() {
+		return array(
+			'in progress' => array( 2 ),
+			'abandoned'   => array( 3 ),
+		);
+	}
+
+	/**
+	 * The Abandonment add-on saves an entry before the visitor has sent the
+	 * form. Like a draft, it is not sent when it is saved, and finishing it
+	 * updates the same entry to 0: that update is the submission, sent once.
+	 *
+	 * @dataProvider unfinishedStatuses
+	 *
+	 * @param int $status The is_draft the entry is saved with.
+	 * @return void
+	 */
+	public function test_an_entry_saved_while_typing_is_sent_once_when_it_is_finished( $status ) {
+		$this->enableFixtureForm();
+		$this->registerHooks();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		$this->updateEntry( array( 'is_draft' => $status ) );
+		$this->fireHook();
+		$this->updateThroughFormidable( $status );
+		$this->updateThroughFormidable( 3 );
+
+		$this->assertSame( 0, $this->http->requestCount(), 'An entry the visitor has not sent is not a submission.' );
+
+		$this->updateThroughFormidable( 0 );
+
+		$submissions = $this->http->requestsTo( '/api/integrations/wordpress/submissions' );
+
+		$this->assertCount( 1, $submissions );
+		$this->assertStringStartsWith( self::FORM_KEY . ':512:', $submissions[0]['body']['submission_id'] );
+		$this->assertSame( '+37060012345', $submissions[0]['body']['lead']['phone'] );
+
+		// Editing it afterwards is not a second lead.
+		$this->updateThroughFormidable( 0 );
+
+		$this->assertCount( 1, $this->http->requestsTo( '/api/integrations/wordpress/submissions' ) );
+	}
+
+	/**
+	 * Updating an entry that was already sent, a draft Formidable's spam check
+	 * catches when it is finished, or a spam entry an admin edits back to
+	 * submitted, sends nothing.
 	 *
 	 * @return void
 	 */
@@ -589,6 +644,7 @@ class Send4_Formidable_Submit_Test extends Send4_Test_Case {
 
 		$this->updateEntry( array( 'is_draft' => 1 ) );
 		$this->updateThroughFormidable( 4 );
+		$this->updateThroughFormidable( 0 );
 
 		$this->assertSame( 0, $this->http->requestCount() );
 	}
