@@ -296,6 +296,16 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 			return $form_data;
 		}
 
+		// A field conditional logic has hidden is not on the page. An error on
+		// it shows nowhere, and Ninja Forms keeps the submit button disabled
+		// while any field holds one: the visitor could neither send the form
+		// nor see why. Its value says nothing either, since Ninja Forms posts
+		// every field's value, shown or not, and a hidden one keeps whatever
+		// was typed before it went.
+		if ( $this->is_hidden( $form_data['fields'][ $field_id ] ) ) {
+			return $form_data;
+		}
+
 		$field = $this->stored_field( (int) $form_id, $field_id );
 
 		if ( null === $field ) {
@@ -323,6 +333,30 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 		}
 
 		return $form_data;
+	}
+
+	/**
+	 * Has conditional logic hidden this submitted field?
+	 *
+	 * `visible` is the field model's own attribute in the browser, true unless
+	 * something hides it, and exactly `false` is how Ninja Forms itself reads a
+	 * conditionally hidden field on the server: its all-fields merge tag skips
+	 * one with `isset( $field['visible'] ) && false === $field['visible']`
+	 * (NF_MergeTags_Fields). A field without the flag is on the page.
+	 *
+	 * ⚠️ The Conditional Logic add-on, which is what sets the flag, is paid
+	 * and its source was not read; the check is Ninja Forms' own.
+	 *
+	 * The flag arrives with the request, so a forged one skips this check. It
+	 * skips nothing else: the check is there to help a visitor fix a number
+	 * they mistyped, and whoever forges a request can as easily post a number
+	 * that passes.
+	 *
+	 * @param array $submitted One field of the submitted form.
+	 * @return bool
+	 */
+	private function is_hidden( array $submitted ): bool {
+		return isset( $submitted['visible'] ) && false === $submitted['visible'];
 	}
 
 	/**

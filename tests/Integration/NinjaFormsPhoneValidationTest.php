@@ -185,6 +185,30 @@ class Send4_NinjaForms_Phone_Validation_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * A phone field conditional logic has hidden still posts what was typed
+	 * into it before it went. Refusing it would leave the visitor with a form
+	 * that will not send and an error on a field that is not drawn, so it is
+	 * neither refused nor counted. Shown again, it is checked like any other.
+	 *
+	 * @return void
+	 */
+	public function test_a_field_hidden_by_conditional_logic_is_not_refused() {
+		$this->enableChecking();
+
+		$fields = $this->fixture( 'ninjaforms/submit-data.php' )['fields'];
+
+		$fields[13]['value']   = self::BAD_PHONE;
+		$fields[13]['visible'] = false;
+
+		$this->assertArrayNotHasKey( 'errors', $this->submit( 13, self::BAD_PHONE, array( 'fields' => $fields ) ) );
+		$this->assertArrayNotHasKey( self::FORM_KEY, Send4_Stats::by_form( '30d' ), 'Nobody was refused, so nothing is counted.' );
+
+		$fields[13]['visible'] = true;
+
+		$this->assertArrayHasKey( '13', $this->submit( 13, self::BAD_PHONE, array( 'fields' => $fields ) )['errors']['fields'] );
+	}
+
+	/**
 	 * Fail open: a mapping to a field the form does not have refuses nothing.
 	 *
 	 * @return void
