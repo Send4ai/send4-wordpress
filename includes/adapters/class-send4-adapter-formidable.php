@@ -102,6 +102,19 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	const SUBMITTED = 0;
 
 	/**
+	 * FrmEntriesHelper::DRAFT_ENTRY_STATUS: a "Save and Continue" draft.
+	 */
+	const DRAFT = 1;
+
+	/**
+	 * Entries whose update is turning a saved draft into a sent entry, keyed by
+	 * entry id, between frm_update_entry and frm_after_update_entry.
+	 *
+	 * @var array<int,bool>
+	 */
+	private array $completing = array();
+
+	/**
 	 * Transient that remembers a phone field's format was already reported,
 	 * so the warning lands in the log once a day rather than on every page.
 	 */
@@ -241,20 +254,90 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 *
 	 * The third argument, array{is_child:bool}, arrived in a later release
 	 * than the hook, hence its default.
+	 *
+	 * ⚠️ A "Save and Continue" draft is not sent when it is saved: it fires
+	 * frm_after_create_entry with is_draft 1, and capture() refuses it. The
+	 * visitor finishing it later UPDATES that same entry (FrmEntry::update(),
+	 * is_draft 1 → 0) and fires frm_after_update_entry, never the create hook
+	 * again, so without the second binding every lead who saved first was lost.
+	 * Only that transition is sent: any other update — an admin or a visitor
+	 * editing an entry that was already sent — must not text anyone twice.
 	 */
 	public function register_hooks( callable $on_submit ): void {
+		$deliver = static function ( $captured ) use ( $on_submit ) {
+			if ( $captured instanceof Send4_Submission ) {
+				call_user_func( $on_submit, $captured );
+			}
+		};
+
 		add_action(
 			'frm_after_create_entry',
-			function ( $entry_id, $form_id, $args = array() ) use ( $on_submit ) {
-				$captured = $this->capture( $entry_id, $form_id, $args );
-
-				if ( $captured instanceof Send4_Submission ) {
-					call_user_func( $on_submit, $captured );
-				}
+			function ( $entry_id, $form_id, $args = array() ) use ( $deliver ) {
+				$deliver( $this->capture( $entry_id, $form_id, $args ) );
 			},
 			30,
 			3
 		);
+
+		// Runs just before the row is written (FrmEntry::package_entry_to_update()),
+		// so the row still holds the old is_draft and the filter's values the new.
+		add_filter(
+			'frm_update_entry',
+			function ( $new_values, $entry_id = 0 ) {
+				$this->note_completion( $new_values, $entry_id );
+
+				return $new_values;
+			},
+			10,
+			2
+		);
+
+		// After the answers are saved (FrmEntry::after_update_entry() writes
+		// the metas first), at the same priority as the create binding.
+		add_action(
+			'frm_after_update_entry',
+			function ( $entry_id, $form_id = 0 ) use ( $deliver ) {
+				$deliver( $this->capture_completed( $entry_id, $form_id ) );
+			},
+			30,
+			2
+		);
+	}
+
+	/**
+	 * Remember an update that turns a saved draft into a sent entry.
+	 *
+	 * @param mixed $new_values The columns frm_update_entry is about to write.
+	 * @param mixed $entry_id   The entry id.
+	 * @return void
+	 */
+	public function note_completion( $new_values, $entry_id ): void {
+		if ( ! is_array( $new_values ) || ! isset( $new_values['is_draft'] ) || ! is_numeric( $entry_id ) || self::SUBMITTED !== (int) $new_values['is_draft'] || ! $this->installed() ) {
+			return;
+		}
+
+		$entry = $this->entry_row( (int) $entry_id );
+
+		if ( null !== $entry && self::DRAFT === (int) $entry->is_draft ) {
+			$this->completing[ (int) $entry_id ] = true;
+		}
+	}
+
+	/**
+	 * A finished draft, once Formidable has saved it; null for any other update.
+	 *
+	 * @param mixed $entry_id Entry id.
+	 * @param mixed $form_id  Form id.
+	 * @return Send4_Submission|null
+	 */
+	public function capture_completed( $entry_id, $form_id ): ?Send4_Submission {
+		if ( ! is_numeric( $entry_id ) || ! isset( $this->completing[ (int) $entry_id ] ) ) {
+			return null;
+		}
+
+		unset( $this->completing[ (int) $entry_id ] );
+
+		return $this->capture( $entry_id, $form_id );
 	}
 
 	/**

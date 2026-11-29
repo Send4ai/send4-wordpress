@@ -71,6 +71,8 @@ class Send4_Formidable_Submit_Test extends Send4_Test_Case {
 	private function registerHooks() {
 		remove_all_actions( 'frm_after_create_entry' );
 		remove_all_filters( 'frm_validate_entry' );
+		remove_all_filters( 'frm_update_entry' );
+		remove_all_actions( 'frm_after_update_entry' );
 
 		$this->registerAdapterHooks();
 	}
@@ -102,6 +104,29 @@ class Send4_Formidable_Submit_Test extends Send4_Test_Case {
 	 */
 	private function fireHook( $entry_id = 512, $form_id = 7, $is_child = false ) {
 		do_action( 'frm_after_create_entry', $entry_id, $form_id, compact( 'is_child' ) );
+	}
+
+	/**
+	 * Update the fixture entry the way FrmEntry::update() does: the
+	 * frm_update_entry filter while the row still holds the old values, the
+	 * write, then frm_after_update_entry.
+	 *
+	 * @param int $is_draft The is_draft the update writes.
+	 * @return void
+	 */
+	private function updateThroughFormidable( $is_draft ) {
+		$new_values = apply_filters(
+			'frm_update_entry',
+			array(
+				'form_id'  => 7,
+				'is_draft' => $is_draft,
+			),
+			512
+		);
+
+		$this->updateEntry( array( 'is_draft' => $new_values['is_draft'] ) );
+
+		do_action( 'frm_after_update_entry', 512, 7 );
 	}
 
 	/**
@@ -511,6 +536,61 @@ class Send4_Formidable_Submit_Test extends Send4_Test_Case {
 
 		$this->assertSame( array(), $this->queueRows() );
 		$this->assertSame( '', Send4_Settings::form( self::FORM_KEY )['last_status'] );
+	}
+
+	/**
+	 * "Save and Continue": the draft is saved (create hook, is_draft 1, not
+	 * sent) and the visitor finishing it later updates the same entry to 0.
+	 * That update is the submission, and it is sent exactly once.
+	 *
+	 * @return void
+	 */
+	public function test_a_finished_draft_is_sent_once_when_it_is_completed() {
+		$this->enableFixtureForm();
+		$this->registerHooks();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		$this->updateEntry( array( 'is_draft' => 1 ) );
+		$this->fireHook();
+		$this->updateThroughFormidable( 1 );
+
+		$this->assertSame( 0, $this->http->requestCount(), 'Saving a draft, or saving it again, is not a submission.' );
+
+		$this->updateThroughFormidable( 0 );
+
+		$submissions = $this->http->requestsTo( '/api/integrations/wordpress/submissions' );
+
+		$this->assertCount( 1, $submissions );
+		$this->assertStringStartsWith( self::FORM_KEY . ':512:', $submissions[0]['body']['submission_id'] );
+		$this->assertSame( '+37060012345', $submissions[0]['body']['lead']['phone'] );
+
+		// Editing it afterwards is not a second lead.
+		$this->updateThroughFormidable( 0 );
+
+		$this->assertCount( 1, $this->http->requestsTo( '/api/integrations/wordpress/submissions' ) );
+	}
+
+	/**
+	 * Updating an entry that was already sent, or a draft Formidable's spam
+	 * check catches when it is finished, sends nothing.
+	 *
+	 * @return void
+	 */
+	public function test_other_updates_send_nothing() {
+		$this->enableFixtureForm();
+		$this->registerHooks();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		$this->updateThroughFormidable( 0 );
+
+		$this->updateEntry( array( 'is_draft' => 1 ) );
+		$this->updateThroughFormidable( 4 );
+
+		$this->assertSame( 0, $this->http->requestCount() );
 	}
 
 	/**
