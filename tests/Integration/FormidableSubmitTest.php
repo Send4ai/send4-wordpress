@@ -525,6 +525,61 @@ class Send4_Formidable_Submit_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * What a visitor types into a text field is stored as typed, and sent as
+	 * typed: text that reads as a serialized array is still their text.
+	 *
+	 * @return void
+	 */
+	public function test_typed_text_that_looks_serialized_is_sent_as_typed() {
+		global $wpdb;
+
+		$typed = 'a:1:{i:0;s:5:"hello";}';
+
+		foreach ( array( 25, 24 ) as $field_id ) {
+			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->prefix . 'frm_item_metas',
+				array( 'meta_value' => $typed ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				array(
+					'item_id'  => 512,
+					'field_id' => $field_id,
+				)
+			);
+		}
+
+		$sent = wp_list_pluck( ( new Send4_Adapter_Formidable() )->capture( 512, 7 )->fields, 'value', 'id' );
+
+		$this->assertSame( $typed, $sent['25'], 'A text field.' );
+		$this->assertSame( $typed, $sent['24'], 'A paragraph field.' );
+	}
+
+	/**
+	 * unserialize() builds references even with classes refused, and an array
+	 * can be made to hold itself. Walking that never ends; it is not walked,
+	 * and the answer is passed on as stored. So is one whose elements only
+	 * point at each other: nothing Formidable serialized has a reference.
+	 *
+	 * @return void
+	 */
+	public function test_a_serialized_array_that_refers_to_itself_is_not_walked() {
+		global $wpdb;
+
+		foreach ( array( 'a:1:{i:0;R:1;}', 'a:1:{i:0;a:1:{i:0;R:2;}}', 'a:2:{i:0;s:1:"a";i:1;R:2;}' ) as $stored ) {
+			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->prefix . 'frm_item_metas',
+				array( 'meta_value' => $stored ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				array(
+					'item_id'  => 512,
+					'field_id' => 28,
+				)
+			);
+
+			$sent = wp_list_pluck( ( new Send4_Adapter_Formidable() )->capture( 512, 7 )->fields, 'value', 'id' );
+
+			$this->assertSame( $stored, $sent['28'], 'Passed on as stored rather than decoded.' );
+		}
+	}
+
+	/**
 	 * One submission, one POST, carrying the golden envelope.
 	 *
 	 * @return void

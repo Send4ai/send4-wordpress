@@ -95,6 +95,16 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	private static array $choice_types = array( 'select', 'radio', 'checkbox' );
 
 	/**
+	 * The field types whose answer is a single line or block of text the
+	 * visitor typed. Formidable stores it as typed (FrmEntryMeta::
+	 * add_entry_meta() only trims a string), so it is never put through
+	 * decode(): see value_for().
+	 *
+	 * @var string[]
+	 */
+	private static array $typed_types = array( 'text', 'textarea', 'email', 'url', 'phone', 'number', 'rte' );
+
+	/**
 	 * The statuses a form has while it exists: Formidable saves new forms
 	 * `published`, and `draft` is a form set aside from the list's bulk menu
 	 * (FrmForm::set_status). Trashed forms are not forms, in the list or when
@@ -775,11 +785,21 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 *   file_urls().
 	 * - everything else: the stored string.
 	 *
+	 * ⚠️ What a visitor typed is sent as typed and never decoded. A text
+	 * answer is stored exactly as it was typed, so one that reads as a
+	 * serialized array (`a:1:{i:0;s:5:"hello";}`) would otherwise reach Send4
+	 * as something the visitor did not write, and decoding is the one place
+	 * here where what they typed is parsed rather than passed on.
+	 *
 	 * @param array $field Field, as fields_by_form() describes it.
 	 * @param mixed $raw   meta_value, as stored.
 	 * @return mixed
 	 */
 	private function value_for( array $field, $raw ) {
+		if ( in_array( $field['type'], self::$typed_types, true ) ) {
+			return is_scalar( $raw ) ? (string) wp_unslash( (string) $raw ) : '';
+		}
+
 		$value = wp_unslash( $this->decode( $raw ) );
 
 		if ( 'file' === $field['type'] ) {
@@ -1105,8 +1125,11 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 * visitor data, and an object in it would be an injection hole for the
 	 * sake of formatting: with allowed_classes off none can be built, and a
 	 * decoded array holding anything but scalars is discarded all the same.
-	 * The visitor never writes the serialized string itself — serialize()
-	 * does, around their text — so the structure is Formidable's.
+	 *
+	 * ⚠️ The serialized string is not always Formidable's own. serialize()
+	 * writes it around an array answer, but a field can also store whatever
+	 * string was posted to it, and a visitor can post one that parses. So
+	 * what comes out is checked by is_plain(), references included.
 	 *
 	 * Nothing is JSON-decoded: Formidable writes JSON only into default_value,
 	 * which is never read here, and a visitor may well type JSON into a field.
@@ -1126,13 +1149,24 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	}
 
 	/**
-	 * Does a decoded array hold only scalars and arrays of them?
+	 * Does a decoded array hold only scalars and arrays of them, each its own?
+	 *
+	 * ⚠️ unserialize() builds references (`R:`) whether or not it may build
+	 * classes, and `a:1:{i:0;R:1;}` is an array that holds itself: walking it
+	 * never ends, and PHP dies of it. Nothing serialize() made of an array of
+	 * answers has a reference in it, so one anywhere means the string is not
+	 * Formidable's, and the answer is passed on as stored. Asked of each
+	 * element before it is entered.
 	 *
 	 * @param array $value Decoded array.
 	 * @return bool
 	 */
 	private function is_plain( array $value ): bool {
-		foreach ( $value as $item ) {
+		foreach ( $value as $key => $item ) {
+			if ( null !== ReflectionReference::fromArrayElement( $value, $key ) ) {
+				return false;
+			}
+
 			if ( is_array( $item ) ? ! $this->is_plain( $item ) : null !== $item && ! is_scalar( $item ) ) {
 				return false;
 			}
