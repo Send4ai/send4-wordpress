@@ -131,6 +131,8 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 	 */
 	private function registerHooks() {
 		remove_all_actions( 'forminator_custom_form_submit_before_set_fields' );
+		remove_all_actions( 'forminator_form_after_save_entry' );
+		remove_all_actions( 'forminator_form_after_handle_submit' );
 		remove_all_filters( 'forminator_custom_form_submit_errors' );
 		remove_all_actions( 'forminator_custom_form_mail_before_send_mail' );
 
@@ -138,14 +140,21 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 	}
 
 	/**
-	 * Fire the hook exactly as Forminator_CForm_Front_Action::save_entry_fields() does.
+	 * One submission, as far as the hooks the adapter listens to go: the hook
+	 * Forminator_CForm_Front_Action::save_entry_fields() fires once the entry
+	 * is stored, and then the hook that ends the request with the response the
+	 * visitor is about to get.
 	 *
 	 * @param string     $status   The entry's status.
 	 * @param int        $entry_id The entry id; 0 when the form stores no entries.
 	 * @param array|null $fields   The processed fields, defaults to the fixture's.
+	 * @param string     $ends     How the request ends: `ajax` (save_entry()),
+	 *                             `page` (handle_submit()), either one followed
+	 *                             by ` error` when Forminator reports a failure,
+	 *                             or `unreported` for neither hook.
 	 * @return void
 	 */
-	private function fireHook( $status = 'active', $entry_id = 913, $fields = null ) {
+	private function fireHook( $status = 'active', $entry_id = 913, $fields = null, $ends = 'ajax' ) {
 		do_action(
 			'forminator_custom_form_submit_before_set_fields',
 			new Forminator_Form_Entry_Model( $entry_id, $this->form_id, $status ),
@@ -153,6 +162,51 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 			(string) $this->form_id,
 			null === $fields ? $this->fixture( 'forminator/submission.php' ) : $fields
 		);
+
+		if ( 'unreported' === $ends ) {
+			return;
+		}
+
+		// return_success() and return_error(), as handle_form() hands them back.
+		$response = false === strpos( $ends, 'error' )
+			? array(
+				'message'  => 'Form entry saved',
+				'success'  => true,
+				'form_id'  => (string) $this->form_id,
+				'entry_id' => $entry_id,
+			)
+			: array(
+				'message' => 'There was an error saving the post data. Please try again',
+				'success' => false,
+				'notice'  => 'error',
+				'form_id' => (string) $this->form_id,
+			);
+
+		if ( 0 === strpos( $ends, 'page' ) ) {
+			do_action( 'forminator_form_after_handle_submit', (string) $this->form_id, $response );
+		} else {
+			do_action( 'forminator_form_after_save_entry', (string) $this->form_id, $response, $entry_id );
+		}
+	}
+
+	/**
+	 * Run what the adapter hooked to `shutdown`, and nothing else that is
+	 * there: WordPress flushes every output buffer on it, PHPUnit's included.
+	 *
+	 * @return void
+	 */
+	private function endRequest() {
+		global $wp_filter;
+
+		foreach ( $wp_filter['shutdown']->callbacks as $callbacks ) {
+			foreach ( $callbacks as $callback ) {
+				$function = $callback['function'];
+
+				if ( $function instanceof Closure && ( new ReflectionFunction( $function ) )->getClosureThis() instanceof Send4_Adapter_Forminator ) {
+					$function();
+				}
+			}
+		}
 	}
 
 	/**
@@ -529,6 +583,97 @@ class Send4_Forminator_Submit_Test extends Send4_Test_Case {
 		);
 		$this->assertSame( '120x80', $submissions[0]['body']['data']['window_size'] );
 		$this->assertStringNotContainsString( '/var/www', (string) wp_json_encode( $submissions[0]['body'] ), 'Never the path on the server.' );
+	}
+
+	/**
+	 * The hook the answers are read on fires before Forminator has finished:
+	 * it still has a Post Data field's post to create and a registration
+	 * form's user to register, and either can fail. The visitor is then shown
+	 * an error and asked to try again, and must not be texted for it. The
+	 * attempt that goes through is sent, once.
+	 *
+	 * @return void
+	 */
+	public function test_a_submission_forminator_reports_as_failed_is_not_sent() {
+		$this->enableFixtureForm();
+		$this->registerHooks();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		$this->fireHook( 'active', 913, null, 'ajax error' );
+		$this->fireHook( 'active', 914, null, 'page error' );
+		$this->endRequest();
+
+		$this->assertSame( 0, $this->http->requestCount(), 'The visitor was told the submission failed.' );
+		$this->assertSame( array(), $this->queueRows() );
+
+		$this->fireHook( 'active', 915 );
+
+		$submissions = $this->http->requestsTo( '/api/integrations/wordpress/submissions' );
+
+		$this->assertCount( 1, $submissions );
+		$this->assertStringStartsWith( $this->formKey() . ':915:', $submissions[0]['body']['submission_id'] );
+	}
+
+	/**
+	 * Nothing is sent until Forminator has answered, and a form that submits
+	 * to the page rather than over AJAX answers on a hook of its own.
+	 *
+	 * @return void
+	 */
+	public function test_a_submission_is_sent_once_forminator_has_answered() {
+		$this->enableFixtureForm();
+		$this->registerHooks();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		do_action(
+			'forminator_custom_form_submit_before_set_fields',
+			new Forminator_Form_Entry_Model( 913, $this->form_id ),
+			(string) $this->form_id,
+			$this->fixture( 'forminator/submission.php' )
+		);
+
+		$this->assertSame( 0, $this->http->requestCount(), 'Forminator has not finished with the submission yet.' );
+
+		do_action( 'forminator_form_after_handle_submit', (string) $this->form_id, array( 'success' => true ) );
+
+		$this->assertCount( 1, $this->http->requestsTo( '/api/integrations/wordpress/submissions' ) );
+
+		// The other hook, or the end of the request, sends nothing twice.
+		do_action( 'forminator_form_after_save_entry', (string) $this->form_id, array( 'success' => true ), 913 );
+		$this->endRequest();
+
+		$this->assertCount( 1, $this->http->requestsTo( '/api/integrations/wordpress/submissions' ) );
+	}
+
+	/**
+	 * A request that ends without either hook is one this adapter does not
+	 * know. The entry is an active one Forminator stored, and the lead is
+	 * sent as the request ends rather than lost.
+	 *
+	 * @return void
+	 */
+	public function test_a_submission_forminator_never_answers_for_is_sent_as_the_request_ends() {
+		$this->enableFixtureForm();
+		$this->registerHooks();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		$this->fireHook( 'active', 913, null, 'unreported' );
+
+		$this->assertSame( 0, $this->http->requestCount() );
+
+		$this->endRequest();
+		$this->endRequest();
+
+		$submissions = $this->http->requestsTo( '/api/integrations/wordpress/submissions' );
+
+		$this->assertCount( 1, $submissions );
+		$this->assertStringStartsWith( $this->formKey() . ':913:', $submissions[0]['body']['submission_id'] );
 	}
 
 	/**

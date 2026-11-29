@@ -13,7 +13,8 @@ defined( 'ABSPATH' ) || exit;
  * the entry row has been stored (so it carries an id), payments have been
  * taken and uploads moved into place, and just before the answers are written
  * beside it. Its third argument is the processed field list, which is what
- * capture() reads.
+ * capture() reads. What is captured there is sent once Forminator has said
+ * the submission went through: see register_hooks().
  *
  * Forminator keeps a form as a `forminator_forms` post: the title is the post
  * title, and every field definition and setting lives in one serialized post
@@ -122,6 +123,14 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 	 * @var bool
 	 */
 	private bool $truncated = false;
+
+	/**
+	 * Submissions captured and waiting for Forminator to say how the request
+	 * went, keyed by form id. See register_hooks().
+	 *
+	 * @var array<string,Send4_Submission>
+	 */
+	private array $held = array();
 
 	/**
 	 * {@inheritDoc}
@@ -292,13 +301,48 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 			}
 		};
 
+		// ⚠️ Captured here, sent later. This hook fires once the entry is stored
+		// and before Forminator has finished with the submission: it goes on to
+		// create the WordPress post of a Post Data field and to register the
+		// user of a registration form (post_submission_process()), and either
+		// can fail, in which case the visitor is shown an error and asked to
+		// try again. Sent from here, that visitor was already being texted
+		// about a submission they had been told did not go through, and would
+		// be texted again for the one that did.
 		add_action(
 			'forminator_custom_form_submit_before_set_fields',
-			function ( $entry, $form_id, $field_data_array = array() ) use ( $deliver ) {
-				$deliver( $this->capture( $entry, $form_id, $field_data_array ) );
+			function ( $entry, $form_id, $field_data_array = array() ) {
+				$this->hold( $form_id, $this->capture( $entry, $form_id, $field_data_array ) );
 			},
 			10,
 			3
+		);
+
+		// Forminator says how the request went on one of two hooks, with the
+		// response it is about to give the visitor: the first when the form
+		// submits over AJAX (save_entry()), the second when it submits to the
+		// page (handle_submit()). Both are in 1.45.1 and in 1.58.6, and
+		// between them they end every request that makes an `active` entry.
+		$settle = function ( $form_id = 0, $response = null ) use ( $deliver ) {
+			$deliver( $this->settle( $form_id, $response ) );
+		};
+
+		add_action( 'forminator_form_after_save_entry', $settle, 10, 2 );
+		add_action( 'forminator_form_after_handle_submit', $settle, 10, 2 );
+
+		// A submission Forminator never reported on is still an `active` entry
+		// it stored, and is sent as the request ends, as it used to be on the
+		// spot. Only a failure Forminator reports withholds a lead; a path this
+		// class does not know of must not lose one.
+		add_action(
+			'shutdown',
+			function () use ( $deliver ) {
+				foreach ( $this->unsettled() as $captured ) {
+					$deliver( $captured );
+				}
+			},
+			10,
+			0
 		);
 
 		// ⚠️ A form paid through Stripe Checkout saves its entry as `pending`
@@ -308,10 +352,12 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 		// that hook again: every lead who paid was lost. Nothing there has a
 		// hook of its own except the mail step, which always runs and carries
 		// the entry and the rebuilt answers (all but its uploads: see
-		// stored_uploads()). The entry still has its
-		// `_stripe_checkout_session_id` then (removed only after the emails),
-		// which is what tells this apart from an ordinary submission — already
-		// sent above — and from a notification an admin resends later.
+		// stored_uploads()). It is the last step of post_submission_process(),
+		// after the post and the registration that can fail, so nothing is
+		// held here. The entry still has its `_stripe_checkout_session_id`
+		// then (removed only after the emails), which is what tells this apart
+		// from an ordinary submission — held above — and from a notification
+		// an admin resends later.
 		add_action(
 			'forminator_custom_form_mail_before_send_mail',
 			function ( $mail, $custom_form = null, $data = array(), $entry = null ) use ( $deliver ) {
@@ -410,6 +456,64 @@ class Send4_Adapter_Forminator implements Send4_Form_Adapter, Send4_Validating_A
 		}
 
 		return $uploads;
+	}
+
+	/**
+	 * Keep a captured submission until Forminator says how the request went.
+	 *
+	 * @param mixed $form_id  The form id.
+	 * @param mixed $captured What capture() made of the entry; null is not kept.
+	 * @return void
+	 */
+	public function hold( $form_id, $captured ): void {
+		if ( $captured instanceof Send4_Submission && is_scalar( $form_id ) ) {
+			$this->held[ (string) $form_id ] = $captured;
+		}
+	}
+
+	/**
+	 * The submission held for a form, now that Forminator has answered, or
+	 * null when it is not to be sent.
+	 *
+	 * Not sent only when Forminator says the submission failed: its response
+	 * is the array return_error() builds, `success` false. Anything else,
+	 * including a response some filter has turned into something this cannot
+	 * read, sends it: withholding a lead takes Forminator's word that there
+	 * is none.
+	 *
+	 * Either way the submission is forgotten, so a second hook for the same
+	 * request, or the end of it, sends nothing twice.
+	 *
+	 * @param mixed $form_id  The form id.
+	 * @param mixed $response Forminator's response: array{success:bool,…}.
+	 * @return Send4_Submission|null
+	 */
+	public function settle( $form_id, $response ): ?Send4_Submission {
+		$form_id = is_scalar( $form_id ) ? (string) $form_id : '';
+
+		if ( ! isset( $this->held[ $form_id ] ) ) {
+			return null;
+		}
+
+		$captured = $this->held[ $form_id ];
+
+		unset( $this->held[ $form_id ] );
+
+		$failed = is_array( $response ) && array_key_exists( 'success', $response ) && ! $response['success'];
+
+		return $failed ? null : $captured;
+	}
+
+	/**
+	 * Every submission still held, each forgotten as it is handed over.
+	 *
+	 * @return Send4_Submission[]
+	 */
+	public function unsettled(): array {
+		$held       = array_values( $this->held );
+		$this->held = array();
+
+		return $held;
 	}
 
 	/**
