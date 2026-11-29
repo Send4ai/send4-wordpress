@@ -155,7 +155,7 @@ class Send4_Phone_Guard {
 	 * Plain text, not escaped: most form plugins escape on output, and
 	 * escaping here would print &amp; on their pages. The adapters of the
 	 * ones that write an error into the page as HTML (Fluent Forms,
-	 * Forminator, Ninja Forms) escape it themselves.
+	 * Formidable, Forminator, Ninja Forms) escape it themselves.
 	 *
 	 * @param string $reason   A Send4_Phone_Validator reason code, or `client`
 	 *                         for the copy the browser shows.

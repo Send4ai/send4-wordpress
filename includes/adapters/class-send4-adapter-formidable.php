@@ -498,7 +498,13 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 		$message = $guard->reject( $form_key, $this->validated_value( $values, $field_id ) );
 
 		if ( '' !== $message ) {
-			$errors[ 'field' . $field_id ] = $message;
+			// Escaped here, as for Fluent Forms, Forminator and Ninja Forms: a
+			// field error is HTML to Formidable. Its script puts one into the
+			// page as it comes (addFieldError() in formidable.js), and a page
+			// render puts it in place of [error] the same way. The message is
+			// plain text by contract, and a site's own wording with a < or an
+			// & in it must show as it was written.
+			$errors[ 'field' . $field_id ] = esc_html( $message );
 		}
 
 		return $errors;

@@ -231,6 +231,28 @@ class Send4_Formidable_Phone_Validation_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * A field error is HTML to Formidable, on an AJAX submit and on a page
+	 * render alike, so the message, which is plain text, is escaped.
+	 *
+	 * @return void
+	 */
+	public function test_the_message_is_escaped_for_formidable() {
+		$this->enableChecking();
+
+		add_filter(
+			'send4_phone_error_message',
+			static function () {
+				return 'Enter <country code> first & try again';
+			}
+		);
+
+		$this->assertSame(
+			array( 'field22' => 'Enter &lt;country code&gt; first &amp; try again' ),
+			$this->validate( array( '22' => self::BAD_PHONE ) )
+		);
+	}
+
+	/**
 	 * A good number, an empty optional field, and every other field pass.
 	 *
 	 * @return void
