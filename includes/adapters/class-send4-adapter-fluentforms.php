@@ -86,6 +86,11 @@ class Send4_Adapter_Fluentforms implements Send4_Form_Adapter, Send4_Validating_
 	const FIELD_NOTICE = 'send4_ff_phone_';
 
 	/**
+	 * The first Fluent Forms with the hooks this class binds. See runs_on().
+	 */
+	const MINIMUM_VERSION = '5.0';
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function slug(): string {
@@ -106,9 +111,30 @@ class Send4_Adapter_Fluentforms implements Send4_Form_Adapter, Send4_Validating_
 	 * WordPress includes the plugin file and before plugins_loaded, whatever
 	 * order the plugins load in. Pro defines its own FLUENTFORMPRO_VERSION and
 	 * runs only on top of the free plugin, which is where the forms live.
+	 *
+	 * An older Fluent Forms than runs_on() accepts is not available at all,
+	 * the way Ninja Forms 2.9 is not.
 	 */
 	public function is_available(): bool {
-		return defined( 'FLUENTFORM_VERSION' );
+		return defined( 'FLUENTFORM_VERSION' ) && self::runs_on( (string) FLUENTFORM_VERSION );
+	}
+
+	/**
+	 * Does this class work on a Fluent Forms of this version?
+	 *
+	 * ⚠️ Every hook bound here has a slashed name (fluentform/submission_inserted,
+	 * fluentform/validation_errors), and those arrived in Fluent Forms 5.0. On
+	 * 4.x the forms would still be read from the table and offered, the owner
+	 * could map a phone and switch one on, and then no submission would ever
+	 * be sent and no number checked, with nothing in the log to say why. A
+	 * form plugin that is not listed is the honest answer: the README names
+	 * 5.0. No 4.x was run to see it.
+	 *
+	 * @param string $version A Fluent Forms version, as FLUENTFORM_VERSION holds it.
+	 * @return bool
+	 */
+	public static function runs_on( $version ): bool {
+		return version_compare( (string) $version, self::MINIMUM_VERSION, '>=' );
 	}
 
 	/**
@@ -231,8 +257,8 @@ class Send4_Adapter_Fluentforms implements Send4_Form_Adapter, Send4_Validating_
 	 * Fluent Forms fires the hook under two names, fluentform_submission_inserted
 	 * and fluentform/submission_inserted, one right after the other. Only the
 	 * second is hooked: one listener on both would deliver every lead twice.
-	 * The slashed names are Fluent Forms 5.0 and later; on 4.x this binding is
-	 * silent.
+	 * The slashed names are Fluent Forms 5.0 and later, which is why
+	 * is_available() answers false on anything older.
 	 *
 	 * For a payment form the hook fires once the payment is confirmed, which
 	 * can be in the gateway's webhook request rather than the visitor's

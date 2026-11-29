@@ -123,6 +123,20 @@ class Send4_FluentForms_Submit_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * The hooks the adapter binds arrived in Fluent Forms 5.0. On anything
+	 * older its forms would be offered and never deliver, so it is not offered.
+	 *
+	 * @return void
+	 */
+	public function test_a_fluent_forms_older_than_5_is_not_supported() {
+		$this->assertFalse( Send4_Adapter_Fluentforms::runs_on( '4.3.25' ) );
+		$this->assertFalse( Send4_Adapter_Fluentforms::runs_on( '4.9.9' ) );
+		$this->assertTrue( Send4_Adapter_Fluentforms::runs_on( '5.0.0' ) );
+		$this->assertTrue( Send4_Adapter_Fluentforms::runs_on( '5.0' ) );
+		$this->assertTrue( Send4_Adapter_Fluentforms::runs_on( FLUENTFORM_VERSION ) );
+	}
+
+	/**
 	 * A form stored in Fluent Forms' table is listed with its answer-carrying
 	 * inputs, by input name, in form order — container children included.
 	 *
