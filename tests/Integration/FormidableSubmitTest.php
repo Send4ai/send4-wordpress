@@ -209,6 +209,12 @@ class Send4_Formidable_Submit_Test extends Send4_Test_Case {
 
 		delete_option( 'frm_db_version' );
 
+		// Asked once before counting. An older WordPress (6.2 does) does not
+		// remember that an option it just deleted is missing, so the adapter's
+		// first look for it is a query too: of the options table, which is
+		// there, and not of Formidable's.
+		get_option( 'frm_db_version' );
+
 		$queries = $wpdb->num_queries;
 		$adapter = new Send4_Adapter_Formidable();
 
