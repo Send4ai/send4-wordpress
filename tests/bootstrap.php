@@ -128,3 +128,17 @@ require_once dirname( __FILE__ ) . '/Support/FakeAdapter.php';
 // not tell its own call to Send4_Adapters::register_hooks() from the plugin's.
 require_once dirname( __FILE__ ) . '/Support/GravityFormsDouble.php';
 require_once dirname( __FILE__ ) . '/Support/ElementorProDouble.php';
+
+// Fluent Forms, Forminator, Ninja Forms and Formidable are free, but loading
+// four more real form plugins into every test would make the suite as fragile
+// as their own installers. Their doubles are loaded here for the same reason
+// as the two above, and the tables the adapters read are created now, outside
+// any test's transaction: with every adapter registered, any test that lists
+// forms queries them. Fluent Forms' double creates its tables as it loads.
+require_once dirname( __FILE__ ) . '/Support/FluentFormsDouble.php';
+require_once dirname( __FILE__ ) . '/Support/ForminatorDouble.php';
+require_once dirname( __FILE__ ) . '/Support/NinjaFormsDouble.php';
+require_once dirname( __FILE__ ) . '/Support/FormidableDouble.php';
+
+Send4_Ninja_Forms_Double::create_tables();
+Send4_Formidable_Double::create_tables();

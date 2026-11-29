@@ -9,7 +9,8 @@
 [![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
 
 Send4 is SMS lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms,
-Gravity Forms or Elementor Pro form, this plugin hands the submission to your
+Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms or Formidable Forms form,
+this plugin hands the submission to your
 [Send4](https://send4.ai) account, and an AI assistant texts that person in about a minute: it
 answers their questions, asks your qualifying questions, and books a call. In Send4 that is a
 two-way SMS conversation with lead qualification, appointment booking on the Send4 calendar and
@@ -72,6 +73,10 @@ key to the site it was created for and refuses submissions that arrive from anyw
 | WPForms, including Lite | A field that already has WPForms Pro's Smart phone picker keeps it; Send4 does not add a second one. |
 | Gravity Forms | Set the phone field's format to **International** to get the picker and the country-code check. |
 | Elementor Pro | A popup that Elementor loads over AJAX after the page has loaded needs the [`send4_phone_targets`](#hooks) filter to get the picker. |
+| Fluent Forms 5.0 or later | The free plugin has no phone field: collect the number in a Simple Text field. A Numeric field cannot hold a `+`, so it gets neither the picker nor the country-code check. A Mask Input gets no picker, and no check unless its mask begins with `+`. A Pro Phone field with **Validate Phone Number** on keeps Fluent Forms' own picker. Conversational forms get no picker; the check on submission still runs. |
+| Forminator | Custom forms only, not polls or quizzes. A phone field set to **National** validation, or a **Character Limit** under 16, gets neither the picker nor the country-code check; **International** keeps Forminator's own picker and the check. A form with **Load form using AJAX** on needs the [`send4_phone_targets`](#hooks) filter to get the picker. Choices arrive as their labels, uploads as links. A form paid through Stripe Checkout is sent once the payment is confirmed. A submission Forminator stores and then reports as failed, such as a Post Data form whose post could not be created, is not sent. Forminator 1.45 and later. |
+| Ninja Forms | A phone field with an **Input Mask** gets no picker, and no country-code check either unless it is a custom mask that begins with `+`. Set the mask to "none" to use both. A phone field that conditional logic has hidden is not checked. Builder previews are not sent. Ninja Forms 3.4 and later. |
+| Formidable Forms | A phone field with a custom **Format**, or Pro's International format, gets neither the picker nor the country-code check. A **Save and Continue** draft is sent when the visitor finishes it, not when they save it. Uploads arrive as links. Spam, imported entries, repeater rows and Dynamic fields are not sent. |
 
 Using another form plugin? [Open an issue](https://github.com/Send4ai/send4-wordpress/issues/new/choose).
 Each one is a single adapter class; see [Adding a form plugin](#adding-a-form-plugin).
@@ -196,7 +201,7 @@ add_action( 'plugins_loaded', function () {
 Three optional interfaces add to it: `Send4_Validating_Adapter` (refuse a phone number at the form
 plugin's validation stage), `Send4_Findable_Adapter` (look one form up by id on a site with more
 forms than the detection limit) and `Send4_Truncating_Adapter` (say when a listing stopped early).
-The four adapters in [`includes/adapters/`](includes/adapters) are the reference.
+The adapters in [`includes/adapters/`](includes/adapters) are the reference.
 
 ## More questions
 
@@ -208,8 +213,8 @@ rest: the details of what is sent, the phone check and the country picker.
 
 Connect the plugin to Send4, then go to **Send4 → Forms & Triggers**, pick the form, choose the
 field that holds the phone number and turn the form on. In Send4, a flow with a **WordPress form**
-trigger texts each new lead in about a minute. The steps are the same for Contact Form 7, WPForms,
-Gravity Forms and Elementor Pro.
+trigger texts each new lead in about a minute. The steps are the same for every supported form
+plugin.
 
 </details>
 
@@ -391,7 +396,7 @@ Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) co
 environment, the tests and how a release is cut. In short:
 
 ```bash
-make install   # WordPress, Contact Form 7, WPForms Lite and seeded test forms, in Docker
+make install   # WordPress, the free form plugins and seeded test forms, in Docker
 make test      # PHPUnit against a real WordPress
 make lint      # PHPCS (WordPress Coding Standards), PHPStan and ESLint
 ```

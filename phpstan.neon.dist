@@ -34,11 +34,16 @@ parameters:
         - tests/stubs/constants.php
 
     # Gravity Forms and Elementor Pro are paid plugins that are never installed
-    # in CI, and WP-CLI is the environment the commands run inside rather than a
-    # dependency, so all three are analysed against hand-written stubs. scanFiles
+    # in CI, Fluent Forms, Forminator, Ninja Forms and Formidable are free but
+    # not dev dependencies (their tests use doubles), and WP-CLI is the environment the commands run inside rather than a
+    # dependency, so all of them are analysed against hand-written stubs. scanFiles
     # rather than paths: these are declarations to read, not code to check.
     scanFiles:
         - tests/stubs/gravityforms.php
+        - tests/stubs/fluentforms.php
+        - tests/stubs/forminator.php
+        - tests/stubs/ninjaforms.php
+        - tests/stubs/formidable.php
         - tests/stubs/elementor-pro.php
         - tests/stubs/wp-cli.php
         - tests/stubs/wp-cli-utils.php

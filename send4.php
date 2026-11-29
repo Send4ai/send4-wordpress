@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AI SMS & Email Lead Follow-up for Contact Forms by Send4
  * Plugin URI:        https://send4.ai/integrations/wordpress
- * Description:       SMS lead follow-up for your forms. Sends each submission to Send4, where an AI assistant texts the lead. Works with Contact Form 7, WPForms, Gravity Forms and Elementor Pro.
+ * Description:       SMS lead follow-up for your forms. Sends each submission to Send4, where an AI assistant texts the lead. Works with Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms.
  * Version:           0.2.3
  * Requires at least: 6.2
  * Requires PHP:      7.4

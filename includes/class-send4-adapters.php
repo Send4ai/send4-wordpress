@@ -45,9 +45,15 @@ class Send4_Adapters {
 	private static array $capped = array();
 
 	/**
-	 * What changes a form, and so empties that answer. Contact Form 7 and
-	 * WPForms keep forms as posts, Elementor keeps them in post meta, and
-	 * Gravity Forms in tables of its own with hooks of its own.
+	 * What changes a form, and so empties that answer. Contact Form 7, WPForms
+	 * and Forminator keep forms as posts (Forminator its fields in post meta),
+	 * Elementor keeps them in post meta, and Gravity Forms, Fluent Forms, Ninja
+	 * Forms and Formidable in tables of their own with hooks of their own.
+	 *
+	 * Not every change has a hook. A Fluent Forms title-only rename, a Ninja
+	 * Forms duplicate or import and a Formidable trash or status change fire
+	 * nothing, which costs at most this request's answer: the next request
+	 * asks the form plugins again.
 	 *
 	 * @var string[]
 	 */
@@ -60,6 +66,26 @@ class Send4_Adapters {
 		'gform_after_save_form',
 		'gform_after_delete_form',
 		'gform_forms_post_import',
+		// Fluent Forms. Saving in the builder fires only the "before" hook;
+		// nothing reads the list between it and the save that follows.
+		'fluentform/inserted_new_form',
+		'fluentform/before_updating_form',
+		'fluentform/form_duplicated',
+		'fluentform/form_imported',
+		'fluentform/after_form_delete',
+		// Ninja Forms: Publish, delete, and an edit through its Abilities API.
+		'ninja_forms_save_form',
+		'ninja_forms_after_form_delete',
+		'ninja_forms_abilities_cache_invalidated',
+		// Formidable: frm_update_form fires after the fields are saved.
+		'frm_build_new_form',
+		'frm_update_form',
+		'frm_after_duplicate_form',
+		'frm_after_import_form',
+		'frm_destroy_form',
+		'frm_field_created',
+		'frm_field_updated',
+		'frm_field_destroyed',
 	);
 
 	/**
@@ -77,6 +103,10 @@ class Send4_Adapters {
 			new Send4_Adapter_Wpforms(),
 			new Send4_Adapter_Gravityforms(),
 			new Send4_Adapter_Elementor(),
+			new Send4_Adapter_Fluentforms(),
+			new Send4_Adapter_Forminator(),
+			new Send4_Adapter_Ninjaforms(),
+			new Send4_Adapter_Formidable(),
 		);
 
 		/**

@@ -21,8 +21,9 @@
 ( function () {
 	'use strict';
 
-	var CONFIG_ID = 'send4-phone-config';
-	var MARKER    = 'data-send4-phone';
+	var CONFIG_ID      = 'send4-phone-config';
+	var MARKER         = 'data-send4-phone';
+	var TRIGGER_MARKER = 'data-send4-phone-triggered';
 
 	var config    = null;
 	var lib       = null;
@@ -272,6 +273,7 @@
 		states.push( state );
 		describe( state );
 		seed( state );
+		listenToForminator( input.form );
 
 		// The library's own event, fired on the input when the country changes.
 		// Every listener checks state.released: an input put back on the page
@@ -305,6 +307,12 @@
 		if ( ! listening ) {
 			listening = true;
 			window.addEventListener( 'submit', onSubmit, true );
+			// Ninja Forms submits from its button's click handler, reading each
+			// field from its own model, and only then lets a native submit fire,
+			// which it cancels. So for its forms the same check runs on the
+			// click, in the capture phase, ahead of its jQuery handler. Enter
+			// reaches here too: implicit submission clicks the submit button.
+			window.addEventListener( 'click', onNinjaFormsClick, true );
 			document.addEventListener( 'click', onLabelClick, true );
 			window.addEventListener( 'reset', function ( event ) {
 				if ( event.target instanceof HTMLFormElement ) {
@@ -733,7 +741,8 @@
 
 	/**
 	 * Capture phase on window, ahead of every form plugin's own submit
-	 * listener: stopping it here stops all four of them. Not
+	 * listener: stopping it here stops all of them (Ninja Forms, which sends
+	 * on the button's click, is caught by onNinjaFormsClick()). Not
 	 * setCustomValidity(), which Contact Form 7's novalidate would ignore.
 	 *
 	 * @param {Event} event The submit event.
@@ -812,9 +821,153 @@
 		// as the visitor typed it.
 		writes.forEach( function ( write ) {
 			write[ 0 ].input.value = write[ 1 ];
+
+			// Ninja Forms sends its model, not the input, and updates the model
+			// on `change` only.
+			if ( write[ 0 ].input.closest( '.nf-form-cont' ) ) {
+				write[ 0 ].input.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			}
 		} );
 
 		reseedSoon( form );
+	}
+
+	/**
+	 * Forminator's submits that never fire a submit event.
+	 *
+	 * ⚠️ Forminator does not always let the browser submit. The last button of
+	 * a paginated form has its click cancelled and the form is sent with
+	 * jQuery's .trigger( 'submit' ); after a captcha answers, and after a
+	 * Stripe return, it is sent again with .trigger( 'submit.frontSubmit' ).
+	 * jQuery runs its own handlers for those and dispatches nothing, so
+	 * onSubmit() on window never hears them: the country code a visitor left
+	 * untouched was posted as their phone number ("+370"), Forminator took it
+	 * for an answer to a required field, and the lead reached Send4 with no
+	 * number at all.
+	 *
+	 * So for a Forminator form the same check is bound with jQuery, on the
+	 * form itself and in Forminator's own namespace: a namespaced trigger
+	 * only reaches handlers that carry the namespace, and a handler on the
+	 * form runs before Forminator's, which is delegated on body and reads the
+	 * fields when it runs. A submit the browser fired has been through
+	 * onSubmit() already. A draft being saved is not a submission, and its
+	 * fields are left as they are.
+	 *
+	 * ⚠️ That handler runs when the submit starts, and Forminator does not
+	 * always read the fields then. With a card payment on the form it takes
+	 * the payment first and reads them in the callback, by which time the
+	 * country code is back in an untouched field (reseedSoon()). So the fields
+	 * are tidied once more on before:forminator:form:submit, the event
+	 * Forminator fires with the data it is about to send, on every path. See
+	 * tidyForSending().
+	 *
+	 * @param {HTMLFormElement|null} form The form a picker was just put in.
+	 * @return void
+	 */
+	function listenToForminator( form ) {
+		var jQuery = window.jQuery;
+
+		if ( ! form || typeof jQuery !== 'function' || form.hasAttribute( TRIGGER_MARKER ) || ! form.matches( 'form.forminator-custom-form' ) ) {
+			return;
+		}
+
+		form.setAttribute( TRIGGER_MARKER, '' );
+
+		jQuery( form ).on( 'submit.frontSubmit.send4PhoneField', function ( event, submitter ) {
+			if ( ! event.isTrigger || 'draft_submit' === submitter ) {
+				return;
+			}
+
+			onSubmit( {
+				target: form,
+				preventDefault: function () {
+					event.preventDefault();
+				},
+				stopImmediatePropagation: function () {
+					event.stopImmediatePropagation();
+				}
+			} );
+		} );
+
+		jQuery( form ).on( 'before:forminator:form:submit.send4PhoneField', function ( event, formData ) {
+			tidyForSending( form, formData );
+		} );
+	}
+
+	/**
+	 * Leave a Forminator form's phone fields as they should be sent, the
+	 * moment Forminator sends them.
+	 *
+	 * Nothing is refused here: that was decided when the submit started. An
+	 * untouched country code is taken out and a number is put in the form the
+	 * server expects, in the input, which a form that submits to the page
+	 * sends, and in the FormData, which an AJAX form sends and has already
+	 * built. A draft is left as it is.
+	 *
+	 * @param {HTMLFormElement} form     The form.
+	 * @param {FormData|*}      formData What Forminator is about to send.
+	 * @return void
+	 */
+	function tidyForSending( form, formData ) {
+		var data = formData && typeof formData.get === 'function' && typeof formData.set === 'function' ? formData : null;
+
+		if ( data && data.get( 'save_draft' ) === 'true' ) {
+			return;
+		}
+
+		states.forEach( function ( state ) {
+			if ( state.released || state.input.form !== form ) {
+				return;
+			}
+
+			var result = evaluate( state );
+			var value  = null;
+
+			if ( result.empty ) {
+				value = result.bare ? '' : null;
+			} else if ( result.valid !== false && result.e164 ) {
+				value = result.e164;
+			}
+
+			if ( value === null ) {
+				return;
+			}
+
+			state.input.value = value;
+
+			if ( data && state.input.name && data.has( state.input.name ) ) {
+				data.set( state.input.name, value );
+			}
+		} );
+
+		reseedSoon( form );
+	}
+
+	/**
+	 * A Ninja Forms submit button's click, handled as the submit it is.
+	 *
+	 * The later native submit runs onSubmit() a second time, which writes the
+	 * same value again and is harmless.
+	 *
+	 * @param {Event} event The click.
+	 * @return void
+	 */
+	function onNinjaFormsClick( event ) {
+		var button = event.target instanceof Element ? event.target.closest( 'input[type="submit"], button[type="submit"]' ) : null;
+
+		if ( ! button || ! button.form || ! button.closest( '.nf-form-cont' ) ) {
+			return;
+		}
+
+		onSubmit( {
+			target: button.form,
+			preventDefault: function () {
+				event.preventDefault();
+			},
+			stopImmediatePropagation: function () {
+				event.stopImmediatePropagation();
+			}
+		} );
 	}
 
 	/**

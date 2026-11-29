@@ -102,6 +102,21 @@ abstract class Send4_Test_Case extends WP_UnitTestCase {
 			'wpforms_process_initial_errors',
 			'gform_field_validation',
 			'elementor_pro/forms/validation',
+			'fluentform/submission_inserted',
+			'fluentform/validation_errors',
+			'forminator_custom_form_submit_before_set_fields',
+			'forminator_form_after_save_entry',
+			'forminator_form_after_handle_submit',
+			'forminator_custom_form_submit_errors',
+			'forminator_form_draft_before_save_entry',
+			'forminator_form_abandoned_before_save_entry',
+			'forminator_custom_form_mail_before_send_mail',
+			'ninja_forms_after_submission',
+			'ninja_forms_submit_data',
+			'frm_after_create_entry',
+			'frm_validate_entry',
+			'frm_update_entry',
+			'frm_after_update_entry',
 		);
 
 		foreach ( $hooks as $hook ) {

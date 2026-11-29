@@ -59,6 +59,10 @@ body:
         - WPForms
         - Gravity Forms
         - Elementor Pro
+        - Fluent Forms
+        - Forminator
+        - Ninja Forms
+        - Formidable Forms
         - Not related to a form plugin
     validations:
       required: true

@@ -45,6 +45,10 @@ class Send4_Adapters_Test extends Send4_Test_Case {
 			'WPForms'        => array( 'wpforms:31', 'Send4_Adapter_Wpforms' ),
 			'Gravity Forms'  => array( 'gravityforms:7', 'Send4_Adapter_Gravityforms' ),
 			'Elementor Pro'  => array( 'elementor:a1b2c3d', 'Send4_Adapter_Elementor' ),
+			'Fluent Forms'   => array( 'fluentforms:5', 'Send4_Adapter_Fluentforms' ),
+			'Forminator'     => array( 'forminator:12', 'Send4_Adapter_Forminator' ),
+			'Ninja Forms'    => array( 'ninja-forms:3', 'Send4_Adapter_Ninjaforms' ),
+			'Formidable'     => array( 'formidable:7', 'Send4_Adapter_Formidable' ),
 		);
 	}
 
@@ -93,7 +97,7 @@ class Send4_Adapters_Test extends Send4_Test_Case {
 	 */
 	public function test_all_lists_every_shipped_adapter() {
 		$this->assertSame(
-			array( 'contact-form-7', 'wpforms', 'gravityforms', 'elementor' ),
+			array( 'contact-form-7', 'wpforms', 'gravityforms', 'elementor', 'fluentforms', 'forminator', 'ninja-forms', 'formidable' ),
 			array_keys( Send4_Adapters::all() )
 		);
 	}
@@ -214,7 +218,7 @@ class Send4_Adapters_Test extends Send4_Test_Case {
 
 		Send4_Adapters::reset();
 
-		$this->assertCount( 4, Send4_Adapters::all() );
+		$this->assertCount( 8, Send4_Adapters::all() );
 
 		foreach ( Send4_Adapters::all() as $adapter ) {
 			$this->assertInstanceOf( 'Send4_Form_Adapter', $adapter );

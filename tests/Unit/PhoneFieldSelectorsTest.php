@@ -49,7 +49,7 @@ class Send4_Phone_Field_Selectors_Test extends Send4_Test_Case {
 	 * @return void
 	 */
 	public function test_there_is_no_selector_without_a_known_adapter_and_a_field() {
-		$this->assertNull( Send4_Phone_Field::selectors_for( 'ninja-forms', '3', 'phone' ) );
+		$this->assertNull( Send4_Phone_Field::selectors_for( 'caldera-forms', '3', 'phone' ) );
 		$this->assertNull( Send4_Phone_Field::selectors_for( 'contact-form-7', '3', '' ) );
 	}
 
@@ -197,6 +197,82 @@ class Send4_Phone_Field_Selectors_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * Fluent Forms: both copies of form 5's phone, by name, never a composite.
+	 *
+	 * @return void
+	 */
+	public function test_fluent_forms_selectors_match_the_committed_render() {
+		$html  = $this->fixtureHtml( 'fluentforms/rendered.html' );
+		$found = $this->match( $html, Send4_Phone_Field::selectors_for( 'fluentforms', '5', 'phone' ) );
+
+		$this->assertSame( array( 'ff_5_phone', 'ff_5_2_phone' ), $this->ids( $found ) );
+		$this->assertCount( 0, $this->match( $html, Send4_Phone_Field::selectors_for( 'fluentforms', '5', 'names' ) ), 'A name composite mapped as the phone gets no picker.' );
+	}
+
+	/**
+	 * Forminator: every copy of the form by its data attribute, never another
+	 * form's field of the same element id.
+	 *
+	 * @return void
+	 */
+	public function test_forminator_selectors_match_its_own_markup() {
+		$copy = static function ( $id, $render ) {
+			return '<form id="forminator-module-' . $id . '" class="forminator-ui forminator-custom-form forminator-custom-form-' . $id . '" data-forminator-render="' . $render . '" data-form-id="' . $id . '">'
+				. '<input type="text" name="phone-1" id="forminator-field-phone-1_' . $render . '" />'
+				. '<input type="text" name="name-1" />'
+				. '</form>';
+		};
+
+		$html  = $copy( 12, 0 ) . $copy( 12, 1 ) . $copy( 120, 0 );
+		$found = $this->match( $html, Send4_Phone_Field::selectors_for( 'forminator', '12', 'phone-1' ) );
+
+		$this->assertSame( array( 'forminator-field-phone-1_0', 'forminator-field-phone-1_1' ), $this->ids( $found ) );
+	}
+
+	/**
+	 * Ninja Forms: by id, both copies, and never field 130 for field 13.
+	 *
+	 * @return void
+	 */
+	public function test_ninja_forms_selectors_match_the_committed_render() {
+		$html = $this->fixtureHtml( 'ninjaforms/rendered.html' );
+
+		$this->assertSame( array( 'nf-field-13', 'nf-field-13_1' ), $this->ids( $this->match( $html, Send4_Phone_Field::selectors_for( 'ninja-forms', '3', '13' ) ) ) );
+		$this->assertSame( array( 'nf-field-130' ), $this->ids( $this->match( $html, Send4_Phone_Field::selectors_for( 'ninja-forms', '30', '130' ) ) ) );
+		$this->assertCount( 0, $this->match( $html, Send4_Phone_Field::selectors_for( 'ninja-forms', '3', '16' ) ), 'A checkbox list mapped as the phone gets no picker.' );
+		$this->assertCount( 0, $this->match( $html, Send4_Phone_Field::selectors_for( 'ninja-forms', '30', '13' ) ) );
+	}
+
+	/**
+	 * Formidable: both copies of form 7's phone, never a name part.
+	 *
+	 * @return void
+	 */
+	public function test_formidable_selectors_match_the_committed_render() {
+		$html  = $this->fixtureHtml( 'formidable/rendered.html' );
+		$found = $this->match( $html, Send4_Phone_Field::selectors_for( 'formidable', '7', '22' ) );
+
+		$this->assertSame( array( 'field_fld22', 'field_fld22' ), $this->ids( $found ) );
+		$this->assertCount( 0, $this->match( $html, Send4_Phone_Field::selectors_for( 'formidable', '7', '21' ) ), 'A Name field mapped as the phone gets no picker.' );
+		$this->assertCount( 1, $this->match( $html, Send4_Phone_Field::selectors_for( 'formidable', '17', '122' ) ) );
+	}
+
+	/**
+	 * The ids of matched inputs, in document order.
+	 *
+	 * @param DOMElement[] $found Inputs.
+	 * @return string[]
+	 */
+	private function ids( array $found ) {
+		return array_map(
+			static function ( $input ) {
+				return $input->getAttribute( 'id' );
+			},
+			$found
+		);
+	}
+
+	/**
 	 * Read an HTML fixture.
 	 *
 	 * @param string $path Below tests/fixtures.
@@ -233,8 +309,14 @@ class Send4_Phone_Field_Selectors_Test extends Send4_Test_Case {
 			$scopes[] = '//' . $this->toXpath( $compound );
 		}
 
+		$inputs = array();
+
+		foreach ( explode( ', ', $selectors['input'] ) as $compound ) {
+			$inputs[] = './/' . $this->toXpath( $compound );
+		}
+
 		foreach ( $xpath->query( implode( ' | ', $scopes ) ) as $scope ) {
-			foreach ( $xpath->query( './/' . $this->toXpath( $selectors['input'] ), $scope ) as $input ) {
+			foreach ( $xpath->query( implode( ' | ', $inputs ), $scope ) as $input ) {
 				$found[] = $input;
 			}
 		}
