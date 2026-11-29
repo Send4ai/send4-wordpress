@@ -126,8 +126,16 @@ class Send4_Adapter_Ninjaforms implements Send4_Form_Adapter, Send4_Validating_A
 	/**
 	 * {@inheritDoc}
 	 *
-	 * Ninja_Forms::DB_VERSION arrived with the 3.x tables this class reads;
-	 * the 2.9 line had the same class and function names and none of them.
+	 * Ninja_Forms::DB_VERSION is what Ninja Forms 3.4 and later have: the
+	 * 2.9 line had the same class and function names and none of the tables
+	 * this class reads, and 3.0 to 3.3 had the tables but not the constant
+	 * (3.0.34.2, 3.2.28 and 3.3.21.4 were read). So an older 3.x is not
+	 * available here, by this test.
+	 *
+	 * That is also why nf3_upgrades can be joined without asking whether it
+	 * exists. The table came with 3.3.7, so every release that has the
+	 * constant creates it, on activation and again after each update
+	 * (NF_Database_Migrations::migrate()), and reads it unguarded itself.
 	 */
 	public function is_available(): bool {
 		return function_exists( 'Ninja_Forms' ) && class_exists( 'Ninja_Forms' ) && defined( 'Ninja_Forms::DB_VERSION' );
