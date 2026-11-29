@@ -672,6 +672,53 @@ class Send4_Queue_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * Removing an event is one pass over the schedule, not a loop until it is
+	 * gone. The write can change nothing — an overlapping queue run has already
+	 * stored the same schedule, or the database refuses it — and this request's
+	 * copy of the schedule then never changes, so a loop on it never ended.
+	 *
+	 * @dataProvider scheduledEvents
+	 *
+	 * @param string   $hook       The event's hook.
+	 * @param callable $schedule   Schedules it.
+	 * @param callable $unschedule Removes it.
+	 * @return void
+	 */
+	public function test_unscheduling_returns_when_the_schedule_cannot_be_written( $hook, $schedule, $unschedule ) {
+		$schedule();
+
+		$this->assertNotFalse( wp_next_scheduled( $hook ) );
+
+		// What update_option() does with a write that changes no row: nothing,
+		// and it leaves the cached schedule as it was.
+		$refuse = static function ( $value, $old_value ) {
+			return $old_value;
+		};
+
+		add_filter( 'pre_update_option_cron', $refuse, 10, 2 );
+		$unschedule();
+		remove_filter( 'pre_update_option_cron', $refuse, 10 );
+
+		$this->assertNotFalse( wp_next_scheduled( $hook ), 'The write was refused, so the event is still there.' );
+
+		$unschedule();
+
+		$this->assertFalse( wp_next_scheduled( $hook ) );
+	}
+
+	/**
+	 * The plugin's two scheduled events.
+	 *
+	 * @return array<string,array{0:string,1:callable,2:callable}>
+	 */
+	public function scheduledEvents() {
+		return array(
+			'the queue worker' => array( Send4_Cron::HOOK, array( 'Send4_Cron', 'ensure_scheduled' ), array( 'Send4_Cron', 'unschedule' ) ),
+			'the forms sync'   => array( Send4_Forms_Sync::HOOK, array( 'Send4_Forms_Sync', 'ensure_scheduled' ), array( 'Send4_Forms_Sync', 'unschedule' ) ),
+		);
+	}
+
+	/**
 	 * Queuing a submission whose row was dead-lettered, for a reason that is
 	 * retryable this time, puts it back in line. The docblock always promised
 	 * an update; the code returned the old row untouched.
