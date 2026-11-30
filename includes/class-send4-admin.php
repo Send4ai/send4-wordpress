@@ -617,9 +617,9 @@ class Send4_Admin {
 
 		$enable = ! empty( $_POST['enabled'] );
 
-		// Phone checks. Saved on BOTH paths below: the enable-without-
-		// phone path redirects early, and dropping the operator's ticks there
-		// would silently switch validation off on their next save.
+		// Phone checks. Saved on BOTH paths below: the enable-with-nobody-
+		// to-reach path redirects early, and dropping the operator's ticks
+		// there would silently switch validation off on their next save.
 		$default_country = isset( $_POST['phone_default_country'] ) ? sanitize_key( wp_unslash( $_POST['phone_default_country'] ) ) : '';
 		$phone_checks    = array(
 			'validate_phone' => ! empty( $_POST['validate_phone'] ),
@@ -629,7 +629,7 @@ class Send4_Admin {
 			),
 		);
 
-		if ( $enable && '' === $mapping['phone'] ) {
+		if ( $enable && ! Send4_Settings::mapping_reaches_lead( $mapping ) ) {
 			Send4_Settings::update_form(
 				$form_key,
 				array_merge(
@@ -643,7 +643,7 @@ class Send4_Admin {
 
 			$this->redirect_with_notice(
 				'error',
-				__( 'Pick which field holds the phone number before enabling this form — Send4 follows up by SMS, so a submission without a phone number has nobody to reach.', 'send4' ),
+				__( 'Pick the field that holds the phone number or the email address before enabling this form. Send4 texts a number and emails an address, so a submission with neither has nobody to reach.', 'send4' ),
 				array( 'form' => $form_key ),
 				self::FORMS_SLUG
 			);
@@ -665,12 +665,17 @@ class Send4_Admin {
 		// top-level key, so saving one changes the descriptors Send4 holds.
 		self::defer_forms_sync();
 
-		$this->redirect_with_notice(
-			'success',
-			$enable ? __( 'Form saved and enabled.', 'send4' ) : __( 'Form saved. It is not sending to Send4.', 'send4' ),
-			array(),
-			self::FORMS_SLUG
-		);
+		if ( ! $enable ) {
+			$message = __( 'Form saved. It is not sending to Send4.', 'send4' );
+		} elseif ( '' === $mapping['phone'] ) {
+			// Said at the moment it is switched on: Send4 accepts these leads
+			// either way, and a flow that only texts would reach none of them.
+			$message = __( 'Form saved and enabled. No phone field is mapped, so Send4 can only email these leads: check that this form\'s flow sends an email.', 'send4' );
+		} else {
+			$message = __( 'Form saved and enabled.', 'send4' );
+		}
+
+		$this->redirect_with_notice( 'success', $message, array(), self::FORMS_SLUG );
 	}
 
 	/**

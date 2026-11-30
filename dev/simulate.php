@@ -88,7 +88,7 @@ WP_CLI::log( 'Entry id:  ' . ( null === $send4_submission->entry_id ? '(none)' :
 
 $send4_state = Send4_Settings::form( $send4_submission->form_key );
 
-if ( '' === $send4_state['mapping']['phone'] ) {
+if ( ! Send4_Settings::mapping_reaches_lead( $send4_state['mapping'] ) ) {
 	// Nothing has mapped this fixture form, so show what the envelope would look
 	// like with the obvious mapping rather than refusing to do anything useful.
 	$send4_guess = array(

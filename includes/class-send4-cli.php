@@ -174,6 +174,7 @@ class Send4_Cli {
 				'plugin'    => $form['adapter_name'],
 				'enabled'   => Send4_Settings::form_is_active( $form['key'] ) ? 'yes' : 'no',
 				'phone'     => $state['mapping']['phone'],
+				'email'     => $state['mapping']['email'],
 				'validates' => Send4_Settings::form_validates_phone( $form['key'] ) ? 'yes' : 'no',
 				'picker'    => Send4_Settings::form_uses_phone_picker( $form['key'] ) ? 'yes' : 'no',
 				'fields'    => implode( ',', wp_list_pluck( $form['fields'], 'id' ) ),
@@ -186,7 +187,7 @@ class Send4_Cli {
 			return;
 		}
 
-		WP_CLI\Utils\format_items( 'table', $rows, array( 'form_key', 'title', 'plugin', 'enabled', 'phone', 'validates', 'picker', 'fields' ) );
+		WP_CLI\Utils\format_items( 'table', $rows, array( 'form_key', 'title', 'plugin', 'enabled', 'phone', 'email', 'validates', 'picker', 'fields' ) );
 	}
 
 	/**
@@ -197,18 +198,20 @@ class Send4_Cli {
 	 * <form_key>
 	 * : The form key, e.g. contact-form-7:42. See `wp send4 forms`.
 	 *
-	 * --phone=<field>
-	 * : Field id holding the phone number. Required: Send4 follows up by SMS.
+	 * [--phone=<field>]
+	 * : Field id holding the phone number, which Send4 texts.
+	 *
+	 * [--email=<field>]
+	 * : Field id holding the lead's email address, which Send4 emails. At least
+	 * one of --phone and --email is required.
 	 *
 	 * [--name=<field>]
 	 * : Field id holding the lead's name.
 	 *
-	 * [--email=<field>]
-	 * : Field id holding the lead's email address.
-	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp send4 enable contact-form-7:42 --phone=your-phone --name=your-name
+	 *     wp send4 enable contact-form-7:42 --email=your-email
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Flags.
@@ -216,14 +219,18 @@ class Send4_Cli {
 	 */
 	public function enable( $args, $assoc_args ): void {
 		$form_key = isset( $args[0] ) ? (string) $args[0] : '';
-		$phone    = isset( $assoc_args['phone'] ) ? (string) $assoc_args['phone'] : '';
+		$mapping  = array(
+			'phone' => isset( $assoc_args['phone'] ) ? (string) $assoc_args['phone'] : '',
+			'name'  => isset( $assoc_args['name'] ) ? (string) $assoc_args['name'] : '',
+			'email' => isset( $assoc_args['email'] ) ? (string) $assoc_args['email'] : '',
+		);
 
 		if ( '' === $form_key ) {
 			WP_CLI::error( 'A form key is required.' );
 		}
 
-		if ( '' === $phone ) {
-			WP_CLI::error( 'A --phone field is required: Send4 follows up by SMS.' );
+		if ( ! Send4_Settings::mapping_reaches_lead( $mapping ) ) {
+			WP_CLI::error( 'A --phone or an --email field is required: Send4 texts a number and emails an address.' );
 		}
 
 		// By key rather than from the list: the list stops at a ceiling, and a
@@ -236,9 +243,7 @@ class Send4_Cli {
 
 		$ids = wp_list_pluck( $descriptor['fields'], 'id' );
 
-		foreach ( array( 'phone', 'name', 'email' ) as $role ) {
-			$value = isset( $assoc_args[ $role ] ) ? (string) $assoc_args[ $role ] : '';
-
+		foreach ( $mapping as $value ) {
 			if ( '' !== $value && ! in_array( $value, $ids, true ) ) {
 				WP_CLI::error( sprintf( 'Field "%s" is not on this form. Available: %s', $value, implode( ', ', $ids ) ) );
 			}
@@ -249,17 +254,17 @@ class Send4_Cli {
 			array(
 				'enabled' => true,
 				'name'    => $descriptor['title'],
-				'mapping' => array(
-					'phone' => $phone,
-					'name'  => isset( $assoc_args['name'] ) ? (string) $assoc_args['name'] : '',
-					'email' => isset( $assoc_args['email'] ) ? (string) $assoc_args['email'] : '',
-				),
+				'mapping' => $mapping,
 			)
 		);
 
 		// As the admin screen does: the mapping decides which fields Send4
 		// sees as `lead.*`, and the form now reports as on.
 		Send4_Forms_Sync::maybe_push();
+
+		if ( '' === $mapping['phone'] ) {
+			WP_CLI::warning( 'No phone field is mapped, so Send4 can only email these leads. Check that the flow for this form sends an email.' );
+		}
 
 		WP_CLI::success( sprintf( '%s is now sending to Send4.', $form_key ) );
 	}
