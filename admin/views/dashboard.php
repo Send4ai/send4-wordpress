@@ -73,14 +73,16 @@ $send4_bar_account = $data['account'];
 
 		<?php if ( ! empty( $data['readiness'] ) ) : ?>
 			<?php
-			// Send4 accepts a lead whether or not anything can text it, so
-			// this card is the only place a site learns why nobody was texted.
-			// Drawn from what Send4 said on the handshake, never guessed here.
+			// Send4 accepts a lead whether or not anything can reach it, so
+			// this card is the only place a site learns why nobody heard back.
+			// Drawn from what Send4 said on the handshake, never guessed here:
+			// each row says in its own words whether it is about a sending
+			// number or a mailbox, so the heading names neither.
 			?>
 			<section class="send4-card send4-card--flush send4-readiness" aria-labelledby="send4-readiness-title">
 				<div class="send4-card__head send4-card__head--stacked">
-					<h2 id="send4-readiness-title"><?php esc_html_e( 'Before Send4 can text your leads', 'send4' ); ?></h2>
-					<p class="send4-xs send4-muted"><?php esc_html_e( 'Forms keep sending to Send4 meanwhile, but nobody is texted until these are done.', 'send4' ); ?></p>
+					<h2 id="send4-readiness-title"><?php esc_html_e( 'Before Send4 can reach your leads', 'send4' ); ?></h2>
+					<p class="send4-xs send4-muted"><?php esc_html_e( 'Forms keep sending to Send4 meanwhile, but a lead may not hear back until these are done.', 'send4' ); ?></p>
 				</div>
 				<ul class="send4-list send4-readiness__list">
 					<?php foreach ( $data['readiness'] as $send4_check ) : ?>

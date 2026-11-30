@@ -1214,8 +1214,8 @@ body.send4-screen .notice:not(.send4-notice) {
 
 /* ---------------------------------------------------------------- readiness */
 
-/* "Before Send4 can text your leads": above everything else on the
-   dashboard, because until it is empty no lead is texted. */
+/* "Before Send4 can reach your leads": above everything else on the
+   dashboard, because until it is empty a lead may not hear back. */
 .send4-readiness {
 	margin-bottom: 20px;
 	border-left: 4px solid var(--s4-amber-500);

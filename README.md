@@ -8,16 +8,18 @@
 [![CI](https://github.com/Send4ai/send4-wordpress/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Send4ai/send4-wordpress/actions/workflows/ci.yml)
 [![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
 
-Send4 is SMS lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms,
+Send4 is SMS and email lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms,
 Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms or Formidable Forms form,
 this plugin hands the submission to your
 [Send4](https://send4.ai) account, and an AI assistant texts that person in about a minute: it
 answers their questions, asks your qualifying questions, and books a call. In Send4 that is a
 two-way SMS conversation with lead qualification, appointment booking on the Send4 calendar and
 round-robin lead routing; the plugin's job is to get each submission from a form you turned on
-there.
+there. A form that only asks for an email address works too: your flow emails that person instead of
+texting them.
 
-- **No code.** Connect with one button, pick the field that holds the phone number, turn the form on.
+- **No code.** Connect with one button, pick the field that holds the phone number or the email
+  address, turn the form on.
 - **Outages covered.** If Send4 cannot be reached, the submission waits in a queue on your site and is
   retried for about a day and a half.
 - **Context included.** The other fields a visitor fills in are passed along, so the AI assistant
@@ -55,11 +57,11 @@ It needs WordPress 6.2 or later, PHP 7.4 or later, and at least one of the form 
 
 1. Go to **Send4 → Connection** and press **Connect with Send4**. Approve the connection in Send4;
    you are brought back to WordPress and see "Connected to *your account*".
-2. Go to **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number,
-   and enable it.
+2. Go to **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number or
+   the email address, and enable it.
 3. In Send4, create a flow whose trigger is **WordPress form**, tick the forms it should listen for
    (they are listed by name, because the plugin reports them), and turn the flow on. Until it is on,
-   nobody is texted.
+   nobody hears back.
 
 Prefer to paste a key? Create an API key in Send4 with the **WordPress plugin** permission and paste
 the client ID and secret on the Connection screen instead. Use one key per website: Send4 binds a
@@ -137,7 +139,7 @@ form plugin hooks ──► Normalizer ──► Delivery (sync POST, 3s) ──
 | `wp send4 connect --client-id=<id> --client-secret=<secret>` | Verifies API credentials against Send4, then stores them. Pass `-` as the secret to read it from STDIN. |
 | `wp send4 handshake` | Runs the connection test and prints the flows listening for WordPress forms. |
 | `wp send4 forms` | Lists the forms Send4 can see on this site. |
-| `wp send4 enable <form_key> --phone=<field> [--name=<field>] [--email=<field>]` | Maps a form's fields and starts sending it to Send4. |
+| `wp send4 enable <form_key> [--phone=<field>] [--email=<field>] [--name=<field>]` | Maps a form's fields and starts sending it to Send4. At least one of `--phone` and `--email` is required. |
 | `wp send4 disable <form_key>` | Stops sending a form to Send4. |
 | `wp send4 sync_forms [--force]` | Reports this site's detected forms to Send4. |
 | `wp send4 queue` | Shows what is waiting in the retry queue. |
@@ -230,16 +232,18 @@ reply is a text in about a minute.
 <details>
 <summary>Do I need a phone number field?</summary>
 
-Yes. Send4 follows up by SMS, so a submission with no phone number has nobody to reach. The plugin
-refuses to enable a form until you tell it which field holds the number.
+A phone number field or an email field. Send4 texts a number and emails an address, so the plugin
+refuses to enable a form until you tell it which field holds one of them, and a submission with
+neither is not sent: it has nobody to reach. With only an email field mapped, Send4 cannot text
+those leads, so the flow for that form has to send an email. The form's screen in wp-admin says so.
 
 </details>
 
 <details>
 <summary>A form sends, but nobody is texted. Why?</summary>
 
-Open **Send4 → Dashboard**. When your Send4 account cannot text anyone yet, a card at the top,
-"Before Send4 can text your leads", lists each missing step: an active plan, a flow listening for
+Open **Send4 → Dashboard**. When your Send4 account cannot reach anyone yet, a card at the top,
+"Before Send4 can reach your leads", lists each missing step: an active plan, a flow listening for
 your forms, the phone number Send4 texts from, and the account that number sends through. Each step
 links to the page in Send4 that fixes it. A submission the dashboard shows as delivered is not lost: Send4 has it.
 

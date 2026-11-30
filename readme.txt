@@ -12,7 +12,7 @@ AI SMS and email lead follow-up for Contact Form 7, WPForms, Gravity Forms, Elem
 
 == Description ==
 
-Send4 is SMS lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms or Formidable Forms form, this plugin hands the submission to your Send4 account, and an AI assistant texts that person in about a minute. Following the flow you build in Send4, it answers their questions, asks your qualifying questions, and books a call.
+Send4 is SMS and email lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms or Formidable Forms form, this plugin hands the submission to your Send4 account, and an AI assistant texts that person in about a minute. Following the flow you build in Send4, it answers their questions, asks your qualifying questions, and books a call. A form that only asks for an email address works too: your flow emails that person instead of texting them.
 
 https://www.youtube.com/watch?v=BjpL2q-ohSk
 
@@ -51,7 +51,7 @@ Send4 counts what happens after the form: conversations started, replies, detail
 
 = 🔌 What the plugin does =
 
-* **No code, no webhooks.** Connect with one button, pick the field that holds the phone number, and turn the form on.
+* **No code, no webhooks.** Connect with one button, pick the field that holds the phone number or the email address, and turn the form on.
 * **Works with the forms you have.** Contact Form 7, WPForms (including Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms.
 * **Context included.** The other fields a visitor fills in are passed along, so the AI assistant knows what the person asked for. Password and card-payment fields are left out.
 * **Outages covered.** If Send4 cannot be reached, the submission waits in a queue on your site and is retried for about a day and a half.
@@ -71,7 +71,7 @@ Send4 has an MCP server. People in your Send4 workspace can connect their own AI
 
 = ✅ What you need =
 
-**A Send4 account and a number to text from.** Send4 is a paid service; this plugin is the WordPress half of it. Send4 texts your leads through your own Twilio or Vonage account, which you connect in Send4. Until everything is in place, the plugin's dashboard lists what is still missing, with a link to fix each step in Send4.
+**A Send4 account and a number to text from.** Send4 is a paid service; this plugin is the WordPress half of it. Send4 texts your leads through your own Twilio or Vonage account, which you connect in Send4. A form that collects only an email address needs no number: Send4 emails those leads. Until everything is in place, the plugin's dashboard lists what is still missing, with a link to fix each step in Send4.
 
 = 🐞 Bugs and security =
 
@@ -92,7 +92,7 @@ This plugin sends data to [Send4](https://send4.ai), the service it integrates w
 * **Where:** to `https://app.send4.ai` by default, over HTTPS.
 * **A list of your forms.** So that Send4 can offer your forms by name when you build a flow, the plugin also sends a description of the forms it detects, up to 200 of them: each form's name and key, the form plugin it belongs to, whether you have enabled it here, and each field's key, label and type, with the choices of a field that offers a list. **No submitted values are included** — this describes the shape of your forms, not anything a visitor typed. It is sent when you connect the site (before any form is enabled), when you change a form's settings, once a day, and when you press **Sync forms to Send4**.
 * **Which versions this site runs.** With the list of forms, the plugin sends the version of this plugin, of WordPress, of PHP and, when it is installed, of WooCommerce, the site's language, and whether the site is part of a multisite network. Send4 uses this to know which versions are still in use before it changes anything they depend on.
-* **Checking the account.** When you open the plugin's screens, and once a day, the plugin asks Send4 which flows listen for this site's forms, whether your account is ready to text leads, and which version of this plugin Send4 needs. These requests carry an access token and the User-Agent described below. When the token has expired, the plugin sends the connection's client ID and secret to get a new one.
+* **Checking the account.** When you open the plugin's screens, and once a day, the plugin asks Send4 which flows listen for this site's forms, whether your account is ready to reach your leads, and which version of this plugin Send4 needs. These requests carry an access token and the User-Agent described below. When the token has expired, the plugin sends the connection's client ID and secret to get a new one.
 * **With every request** the plugin identifies itself and its version, and includes your site's address, in the HTTP User-Agent header.
 * Send4's [terms of service](https://send4.ai/terms) and [privacy policy](https://send4.ai/privacy)
 
@@ -103,9 +103,9 @@ Because the data you forward includes personal information about your visitors, 
 1. Install and activate the plugin.
 2. In WordPress, go to **Send4 → Connection** and press **Connect with Send4**. Approve the connection in Send4; you are brought back to WordPress and should see "Connected to *your account*".
 3. Prefer to paste a key? In your Send4 dashboard, create an API key with the **WordPress plugin** permission, copy the client ID and secret (the secret is shown only once), and paste both on the same screen instead.
-4. Go to **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number, and enable it.
+4. Go to **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number or the email address, and enable it.
 5. In Send4, create a flow whose trigger is **WordPress form**, and tick the forms it should listen for — they are listed by name, because the plugin reports them. Choose "All forms" to accept every form on this site.
-6. Turn the flow on. Until it is on, nobody is texted.
+6. Turn the flow on. Until it is on, nobody hears back.
 
 Use one API key per website. Send4 binds a key to the site it was created for and refuses submissions that arrive from anywhere else.
 
@@ -115,7 +115,7 @@ Use one API key per website. Send4 binds a key to the site it was created for an
 
 1. In WordPress, open **Plugins → Add Plugin** (before WordPress 6.8 it is called **Add New Plugin** or **Add New**), search for Send4, then select **Install Now** and **Activate**.
 2. Open **Send4 → Connection** and select **Connect with Send4**. Sign in to Send4, check the site address and approve it; you are brought back to WordPress, connected.
-3. Open **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number, tick **Send submissions from this form to Send4** and save.
+3. Open **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number or the email address, tick **Send submissions from this form to Send4** and save.
 4. In Send4, create a flow whose trigger is **WordPress form**, tick the forms it should listen for, and turn it on.
 
 = Which form plugins does it work with? =
@@ -136,7 +136,7 @@ Yes, and to text your leads it needs one of them: Send4 sends and receives texts
 
 = Is technical knowledge required? =
 
-No code, and nothing to set up on your server. In WordPress it is three steps: connect with one button, pick the field that holds the phone number, turn the form on. In Send4 you build the flow from a ready-made one or card by card. The one part that takes some care is connecting Twilio or Vonage: you copy keys from their dashboard into Send4, and paste the addresses Send4 shows you back into theirs. The help centre walks through it.
+No code, and nothing to set up on your server. In WordPress it is three steps: connect with one button, pick the field that holds the phone number or the email address, turn the form on. In Send4 you build the flow from a ready-made one or card by card. The one part that takes some care is connecting Twilio or Vonage: you copy keys from their dashboard into Send4, and paste the addresses Send4 shows you back into theirs. The help centre walks through it.
 
 = Can I use Send4 with ChatGPT or Claude? =
 
