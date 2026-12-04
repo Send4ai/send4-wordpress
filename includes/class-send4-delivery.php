@@ -43,15 +43,18 @@ class Send4_Delivery {
 		$submission_id = Send4_Submission_Id::generate( $submission );
 		$envelope      = Send4_Normalizer::build( $submission, $form['mapping'], $submission_id );
 
-		if ( empty( $envelope['lead']['phone'] ) ) {
+		// Send4 texts a number and emails an address. A submission with either
+		// has somebody to reach, and which one the flow uses is Send4's to
+		// decide; only one with neither stops here.
+		if ( empty( $envelope['lead']['phone'] ) && empty( $envelope['lead']['email'] ) ) {
 			Send4_Settings::record_delivery(
 				$submission->form_key,
 				'failed',
-				__( 'The submission had no phone number, so there is nobody to follow up with.', 'send4' )
+				__( 'The submission had no phone number and no email address, so there is nobody to follow up with.', 'send4' )
 			);
 			Send4_Logger::log(
 				'warning',
-				'Submission skipped: mapped phone field was empty.',
+				'Submission skipped: the mapped phone and email fields were both empty.',
 				array(
 					'form'          => $submission->form_key,
 					'submission_id' => $submission_id,

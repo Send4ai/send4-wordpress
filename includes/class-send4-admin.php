@@ -350,9 +350,11 @@ class Send4_Admin {
 
 		$form = Send4_Settings::form( $form_key );
 
-		// Only the app bar's pill reads this, and the admin almost always
-		// arrives from the form list, which has just checked. Not worth a
-		// network round trip before the page can draw.
+		// The app bar's pill reads this, and the warning about a flow that
+		// cannot reach these leads. The admin almost always arrives from the
+		// form list, which has just checked, so it is not worth a network
+		// round trip before the page can draw; with nothing cached the
+		// warning falls back to what the mapping alone says.
 		$handshake = Send4_Settings::has_credentials() ? Send4_Connection::cached_handshake() : null;
 		$admin     = $this;
 
@@ -617,9 +619,9 @@ class Send4_Admin {
 
 		$enable = ! empty( $_POST['enabled'] );
 
-		// Phone checks. Saved on BOTH paths below: the enable-without-
-		// phone path redirects early, and dropping the operator's ticks there
-		// would silently switch validation off on their next save.
+		// Phone checks. Saved on BOTH paths below: the enable-with-nobody-
+		// to-reach path redirects early, and dropping the operator's ticks
+		// there would silently switch validation off on their next save.
 		$default_country = isset( $_POST['phone_default_country'] ) ? sanitize_key( wp_unslash( $_POST['phone_default_country'] ) ) : '';
 		$phone_checks    = array(
 			'validate_phone' => ! empty( $_POST['validate_phone'] ),
@@ -629,7 +631,7 @@ class Send4_Admin {
 			),
 		);
 
-		if ( $enable && '' === $mapping['phone'] ) {
+		if ( $enable && ! Send4_Settings::mapping_reaches_lead( $mapping ) ) {
 			Send4_Settings::update_form(
 				$form_key,
 				array_merge(
@@ -643,7 +645,7 @@ class Send4_Admin {
 
 			$this->redirect_with_notice(
 				'error',
-				__( 'Pick which field holds the phone number before enabling this form — Send4 follows up by SMS, so a submission without a phone number has nobody to reach.', 'send4' ),
+				__( 'Pick the field that holds the phone number or the email address before enabling this form. Send4 texts a number and emails an address, so a submission with neither has nobody to reach.', 'send4' ),
 				array( 'form' => $form_key ),
 				self::FORMS_SLUG
 			);
@@ -665,12 +667,24 @@ class Send4_Admin {
 		// top-level key, so saving one changes the descriptors Send4 holds.
 		self::defer_forms_sync();
 
-		$this->redirect_with_notice(
-			'success',
-			$enable ? __( 'Form saved and enabled.', 'send4' ) : __( 'Form saved. It is not sending to Send4.', 'send4' ),
-			array(),
-			self::FORMS_SLUG
-		);
+		if ( ! $enable ) {
+			$this->redirect_with_notice( 'success', __( 'Form saved. It is not sending to Send4.', 'send4' ), array(), self::FORMS_SLUG );
+		}
+
+		// Said at the moment it is switched on: Send4 accepts the lead either
+		// way, and a flow that texts reaches nobody without a phone field, as
+		// one that emails does without an email field. From the cached
+		// handshake only: the save should not wait on the network, and the
+		// forms list it lands on has usually just asked.
+		$handshake = Send4_Connection::cached_handshake();
+		$check     = Send4_Connection::reach_check( $handshake, $form_key, $mapping );
+		$warning   = Send4_Connection::reach_warning( $check, $mapping );
+
+		if ( '' === $warning ) {
+			$this->redirect_with_notice( 'success', __( 'Form saved and enabled.', 'send4' ), array(), self::FORMS_SLUG );
+		}
+
+		$this->redirect_with_notice( 'warn', __( 'Form saved and enabled.', 'send4' ) . ' ' . $warning, array(), self::FORMS_SLUG );
 	}
 
 	/**
@@ -852,7 +866,7 @@ class Send4_Admin {
 	 * could link an administrator to a Send4 screen showing a notice of their
 	 * choosing, in the plugin's own voice; escaping stops markup, not lies.
 	 *
-	 * @param string $type    success|error.
+	 * @param string $type    success|warn|error.
 	 * @param string $message Message.
 	 * @param array  $args    Extra query args.
 	 * @param string $slug    Page slug to land on.
@@ -860,7 +874,7 @@ class Send4_Admin {
 	 * @phpstan-return never
 	 */
 	private function redirect_with_notice( $type, $message, array $args = array(), $slug = self::PAGE_SLUG ): void {
-		$type = 'success' === $type ? 'success' : 'error';
+		$type = self::notice_type( $type );
 
 		set_transient(
 			self::notice_key(),
@@ -883,7 +897,7 @@ class Send4_Admin {
 	 * One-shot: reading it removes it, so a reload does not repeat an outcome
 	 * that is no longer news.
 	 *
-	 * @return array{type:string,message:string}|null
+	 * @return array{type:string,message:string}|null Type is success, warn or error.
 	 */
 	public function current_notice(): ?array {
 		// The marker only says a notice may be waiting; nothing in the URL is
@@ -903,9 +917,20 @@ class Send4_Admin {
 		delete_transient( self::notice_key() );
 
 		return array(
-			'type'    => isset( $notice['type'] ) && 'success' === $notice['type'] ? 'success' : 'error',
+			'type'    => self::notice_type( isset( $notice['type'] ) ? $notice['type'] : '' ),
 			'message' => $notice['message'],
 		);
+	}
+
+	/**
+	 * A notice's type, one of the three the screens style. Anything else is
+	 * an error, so an unexpected value is never shown as good news.
+	 *
+	 * @param mixed $type Requested type.
+	 * @return string success|warn|error.
+	 */
+	private static function notice_type( $type ): string {
+		return in_array( $type, array( 'success', 'warn' ), true ) ? (string) $type : 'error';
 	}
 
 	/**

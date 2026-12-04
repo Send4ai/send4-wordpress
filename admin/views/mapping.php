@@ -18,6 +18,18 @@ $send4_fields = $descriptor['fields'];
 $send4_mapped = array_filter( array( $form['mapping']['phone'], $form['mapping']['name'], $form['mapping']['email'] ) );
 $send4_title  = '' !== $descriptor['title'] ? $descriptor['title'] : __( '(untitled form)', 'send4' );
 
+// Send4 takes a lead with only a phone number or only an email address, and
+// the form's flow reaches the lead one way. Said wherever the mapping is,
+// whether or not the form is switched on yet: the flow that texts and has no
+// phone field to text, or emails and has no email field, by name when the
+// cached handshake says which it is. A mapped field the form no longer has
+// counts as unmapped: its select below shows it so.
+$send4_on_form       = Send4_Settings::mapping_on_form( $form['mapping'], $send4_fields );
+$send4_reach_warning = Send4_Connection::reach_warning(
+	Send4_Connection::reach_check( $handshake, $form_key, $send4_on_form ),
+	$send4_on_form
+);
+
 // A Gravity Forms phone field in its "standard" format accepts US numbers only,
 // so neither phone check runs on it. Said here, where they are switched on.
 $send4_us_only = false;
@@ -72,14 +84,20 @@ $send4_bar_account = 'connected' === $send4_bar_state && is_array( $handshake ) 
 
 					<div class="send4-card send4-card--pad">
 						<h2 class="send4-card__title send4-card__title--sub"><?php esc_html_e( 'Who is this lead?', 'send4' ); ?></h2>
+						<p class="send4-xs send4-muted">
+							<?php esc_html_e( 'Send4 texts a phone number and emails an address, so map at least one of them. Which one it uses is set in the flow\'s WordPress trigger in Send4.', 'send4' ); ?>
+						</p>
+
+						<?php if ( '' !== $send4_reach_warning ) : ?>
+							<div class="send4-notice send4-notice--warn">
+								<p><?php echo esc_html( $send4_reach_warning ); ?></p>
+							</div>
+						<?php endif; ?>
 
 						<div class="send4-field">
-							<label for="send4-map-phone">
-								<?php esc_html_e( 'Phone number', 'send4' ); ?>
-								<span class="send4-badge send4-badge--ok"><?php esc_html_e( 'Required', 'send4' ); ?></span>
-							</label>
+							<label for="send4-map-phone"><?php esc_html_e( 'Phone number', 'send4' ); ?></label>
 							<select name="map_phone" id="send4-map-phone" class="send4-input">
-								<option value=""><?php esc_html_e( '— choose a field —', 'send4' ); ?></option>
+								<option value=""><?php esc_html_e( '— not mapped —', 'send4' ); ?></option>
 								<?php foreach ( $send4_fields as $send4_field ) : ?>
 									<option value="<?php echo esc_attr( $send4_field['id'] ); ?>" <?php selected( $form['mapping']['phone'], $send4_field['id'] ); ?>>
 										<?php echo esc_html( ( '' !== $send4_field['label'] ? $send4_field['label'] : $send4_field['id'] ) . ' (' . $send4_field['type'] . ')' ); ?>
@@ -87,7 +105,7 @@ $send4_bar_account = 'connected' === $send4_bar_state && is_array( $handshake ) 
 								<?php endforeach; ?>
 							</select>
 							<p class="send4-xs send4-muted">
-								<?php esc_html_e( 'Send4 follows up by SMS, so a submission without a phone number has nobody to reach.', 'send4' ); ?>
+								<?php esc_html_e( 'The number Send4 texts. Leave it unmapped when the form only asks for an email address.', 'send4' ); ?>
 							</p>
 						</div>
 
@@ -113,6 +131,7 @@ $send4_bar_account = 'connected' === $send4_bar_state && is_array( $handshake ) 
 										</option>
 									<?php endforeach; ?>
 								</select>
+								<p class="send4-xs send4-muted"><?php esc_html_e( 'The address Send4 emails, from a mailbox you connect in Send4.', 'send4' ); ?></p>
 							</div>
 						</div>
 					</div>
@@ -122,6 +141,12 @@ $send4_bar_account = 'connected' === $send4_bar_state && is_array( $handshake ) 
 						<p class="send4-xs send4-muted">
 							<?php esc_html_e( 'Send4 can only text a number that includes its country code. These checks ask the visitor to fix the number while they are still on the form. Both are off until you turn them on.', 'send4' ); ?>
 						</p>
+
+						<?php if ( '' === (string) $form['mapping']['phone'] ) : ?>
+							<p class="send4-xs send4-muted">
+								<strong><?php esc_html_e( 'No phone field is mapped, so these checks have nothing to run on.', 'send4' ); ?></strong>
+							</p>
+						<?php endif; ?>
 
 						<?php if ( $send4_us_only ) : ?>
 							<div class="send4-notice send4-notice--warn">

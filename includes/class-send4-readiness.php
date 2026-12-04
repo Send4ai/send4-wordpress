@@ -1,6 +1,6 @@
 <?php
 /**
- * What still stands between this site and a texted lead.
+ * What still stands between this site and a lead who hears back.
  *
  * @package Send4
  */
@@ -10,9 +10,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Reads the handshake's `readiness` rows for the dashboard.
  *
- * Send4 accepts a submission with a 202 whether or not anything can text the
- * lead: a workspace with no sending number, or no flow listening, takes the
- * lead and nothing happens. Send4 knows why, and says so on the handshake as
+ * Send4 accepts a submission with a 202 whether or not anything can reach the
+ * lead: a workspace with no sending number or mailbox, or no flow listening,
+ * takes the lead and nothing happens. Send4 knows why, and says so on the handshake as
  * `readiness: [{key, ok, message, action_url}]`. The plugin only draws the rows
  * that fail. It never decides anything from them, so a check Send4 adds later
  * shows up without a plugin release.

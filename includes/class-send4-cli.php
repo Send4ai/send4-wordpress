@@ -129,7 +129,7 @@ class Send4_Cli {
 		}
 
 		foreach ( Send4_Readiness::failing( $result ) as $check ) {
-			WP_CLI::warning( 'Not ready to text leads: ' . $check['message'] . ( '' !== $check['action_url'] ? ' ' . $check['action_url'] : '' ) );
+			WP_CLI::warning( 'Not ready to reach leads: ' . $check['message'] . ( '' !== $check['action_url'] ? ' ' . $check['action_url'] : '' ) );
 		}
 
 		if ( empty( $result['flows'] ) ) {
@@ -146,10 +146,11 @@ class Send4_Cli {
 				'status'   => isset( $flow['flow_status'] ) ? $flow['flow_status'] : '',
 				'form_key' => empty( $flow['form_key'] ) ? '(every form)' : $flow['form_key'],
 				'active'   => empty( $flow['is_active'] ) ? 'no' : 'yes',
+				'reach_by' => isset( $flow['reach_by'] ) && is_string( $flow['reach_by'] ) ? $flow['reach_by'] : '',
 			);
 		}
 
-		WP_CLI\Utils\format_items( 'table', $rows, array( 'flow', 'status', 'form_key', 'active' ) );
+		WP_CLI\Utils\format_items( 'table', $rows, array( 'flow', 'status', 'form_key', 'active', 'reach_by' ) );
 	}
 
 	/**
@@ -174,6 +175,7 @@ class Send4_Cli {
 				'plugin'    => $form['adapter_name'],
 				'enabled'   => Send4_Settings::form_is_active( $form['key'] ) ? 'yes' : 'no',
 				'phone'     => $state['mapping']['phone'],
+				'email'     => $state['mapping']['email'],
 				'validates' => Send4_Settings::form_validates_phone( $form['key'] ) ? 'yes' : 'no',
 				'picker'    => Send4_Settings::form_uses_phone_picker( $form['key'] ) ? 'yes' : 'no',
 				'fields'    => implode( ',', wp_list_pluck( $form['fields'], 'id' ) ),
@@ -186,7 +188,7 @@ class Send4_Cli {
 			return;
 		}
 
-		WP_CLI\Utils\format_items( 'table', $rows, array( 'form_key', 'title', 'plugin', 'enabled', 'phone', 'validates', 'picker', 'fields' ) );
+		WP_CLI\Utils\format_items( 'table', $rows, array( 'form_key', 'title', 'plugin', 'enabled', 'phone', 'email', 'validates', 'picker', 'fields' ) );
 	}
 
 	/**
@@ -197,18 +199,20 @@ class Send4_Cli {
 	 * <form_key>
 	 * : The form key, e.g. contact-form-7:42. See `wp send4 forms`.
 	 *
-	 * --phone=<field>
-	 * : Field id holding the phone number. Required: Send4 follows up by SMS.
+	 * [--phone=<field>]
+	 * : Field id holding the phone number, which Send4 texts.
+	 *
+	 * [--email=<field>]
+	 * : Field id holding the lead's email address, which Send4 emails. At least
+	 * one of --phone and --email is required.
 	 *
 	 * [--name=<field>]
 	 * : Field id holding the lead's name.
 	 *
-	 * [--email=<field>]
-	 * : Field id holding the lead's email address.
-	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp send4 enable contact-form-7:42 --phone=your-phone --name=your-name
+	 *     wp send4 enable contact-form-7:42 --email=your-email
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Flags.
@@ -216,14 +220,18 @@ class Send4_Cli {
 	 */
 	public function enable( $args, $assoc_args ): void {
 		$form_key = isset( $args[0] ) ? (string) $args[0] : '';
-		$phone    = isset( $assoc_args['phone'] ) ? (string) $assoc_args['phone'] : '';
+		$mapping  = array(
+			'phone' => isset( $assoc_args['phone'] ) ? (string) $assoc_args['phone'] : '',
+			'name'  => isset( $assoc_args['name'] ) ? (string) $assoc_args['name'] : '',
+			'email' => isset( $assoc_args['email'] ) ? (string) $assoc_args['email'] : '',
+		);
 
 		if ( '' === $form_key ) {
 			WP_CLI::error( 'A form key is required.' );
 		}
 
-		if ( '' === $phone ) {
-			WP_CLI::error( 'A --phone field is required: Send4 follows up by SMS.' );
+		if ( ! Send4_Settings::mapping_reaches_lead( $mapping ) ) {
+			WP_CLI::error( 'A --phone or an --email field is required: Send4 texts a number and emails an address.' );
 		}
 
 		// By key rather than from the list: the list stops at a ceiling, and a
@@ -236,9 +244,7 @@ class Send4_Cli {
 
 		$ids = wp_list_pluck( $descriptor['fields'], 'id' );
 
-		foreach ( array( 'phone', 'name', 'email' ) as $role ) {
-			$value = isset( $assoc_args[ $role ] ) ? (string) $assoc_args[ $role ] : '';
-
+		foreach ( $mapping as $value ) {
 			if ( '' !== $value && ! in_array( $value, $ids, true ) ) {
 				WP_CLI::error( sprintf( 'Field "%s" is not on this form. Available: %s', $value, implode( ', ', $ids ) ) );
 			}
@@ -249,17 +255,37 @@ class Send4_Cli {
 			array(
 				'enabled' => true,
 				'name'    => $descriptor['title'],
-				'mapping' => array(
-					'phone' => $phone,
-					'name'  => isset( $assoc_args['name'] ) ? (string) $assoc_args['name'] : '',
-					'email' => isset( $assoc_args['email'] ) ? (string) $assoc_args['email'] : '',
-				),
+				'mapping' => $mapping,
 			)
 		);
 
 		// As the admin screen does: the mapping decides which fields Send4
 		// sees as `lead.*`, and the form now reports as on.
 		Send4_Forms_Sync::maybe_push();
+
+		// As the admin screen says on save: a flow that texts has nobody to
+		// text without a phone field, and one that emails nobody to email
+		// without an email field. Asked rather than only read from the cache,
+		// because a shell has no forms list that just filled it; a failed
+		// handshake leaves the question open and the form is enabled anyway.
+		$handshake = Send4_Settings::has_credentials() ? Send4_Connection::handshake() : null;
+		$check     = Send4_Connection::reach_check( $handshake, $form_key, $mapping );
+
+		if ( 'mismatch' === $check['status'] ) {
+			$sms = Send4_Connection::REACH_SMS === $check['reach_by'];
+
+			WP_CLI::warning(
+				sprintf(
+					'The flow "%1$s" %2$s its leads, and this form has no %3$s field mapped, so nobody who sends it hears back. Map the %3$s field with --%3$s, or set the flow\'s WordPress trigger in Send4 to reach the lead by %4$s.',
+					'' !== $check['flow_name'] ? $check['flow_name'] : '(untitled)',
+					$sms ? 'texts' : 'emails',
+					$sms ? 'phone' : 'email',
+					$sms ? 'email' : 'text'
+				)
+			);
+		} elseif ( 'unknown' === $check['status'] && '' === $mapping['phone'] ) {
+			WP_CLI::warning( 'No phone field is mapped, so Send4 can only email these leads: this form\'s flow has to reach the lead by email, from a mailbox you connect in Send4.' );
+		}
 
 		WP_CLI::success( sprintf( '%s is now sending to Send4.', $form_key ) );
 	}

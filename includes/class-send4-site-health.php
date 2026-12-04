@@ -87,7 +87,7 @@ class Send4_Site_Health {
 				'send4_connection',
 				'recommended',
 				__( 'Send4 is not connected', 'send4' ),
-				__( 'The Send4 plugin is active but not connected to a Send4 account, so no form submission is sent to Send4 and nobody is texted.', 'send4' ),
+				__( 'The Send4 plugin is active but not connected to a Send4 account, so no form submission is sent to Send4 and no lead gets a text or an email.', 'send4' ),
 				$screen,
 				__( 'Connect to Send4', 'send4' )
 			);

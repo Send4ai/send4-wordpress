@@ -386,7 +386,7 @@ class Send4_Settings {
 	}
 
 	/**
-	 * True when the form is enabled AND has the phone mapping the API requires.
+	 * True when the form is enabled AND maps a way to reach the lead.
 	 *
 	 * @param string $form_key Form key.
 	 * @return bool
@@ -394,7 +394,62 @@ class Send4_Settings {
 	public static function form_is_active( $form_key ): bool {
 		$form = self::form( $form_key );
 
-		return ! empty( $form['enabled'] ) && '' !== $form['mapping']['phone'];
+		return ! empty( $form['enabled'] ) && self::mapping_reaches_lead( $form['mapping'] );
+	}
+
+	/**
+	 * True when a mapping names a field Send4 can reach the lead through.
+	 *
+	 * Send4 texts a phone number and emails an address, so either one is
+	 * enough. The one rule the settings screen, the CLI and delivery all ask,
+	 * so "can this form be switched on" has a single answer.
+	 *
+	 * @param array $mapping phone/name/email field ids.
+	 * @return bool
+	 */
+	public static function mapping_reaches_lead( array $mapping ): bool {
+		foreach ( array( 'phone', 'email' ) as $slot ) {
+			if ( isset( $mapping[ $slot ] ) && '' !== (string) $mapping[ $slot ] ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * A mapping with every field id the form no longer has blanked out.
+	 *
+	 * A field deleted or renamed in the form plugin after it was mapped stays
+	 * in the stored mapping, and the submission then carries no value for it.
+	 * Whatever judges what a form's leads can be reached by asks this, so a
+	 * mapped email field that is gone is not counted as an address.
+	 *
+	 * @param array $mapping phone/name/email field ids.
+	 * @param array $fields  The form's fields as detected, each with an `id`.
+	 * @return array
+	 */
+	public static function mapping_on_form( array $mapping, array $fields ): array {
+		$ids = array_map( 'strval', wp_list_pluck( $fields, 'id' ) );
+
+		foreach ( $mapping as $slot => $field_id ) {
+			if ( '' !== (string) $field_id && ! in_array( (string) $field_id, $ids, true ) ) {
+				$mapping[ $slot ] = '';
+			}
+		}
+
+		return $mapping;
+	}
+
+	/**
+	 * True when the form is sending with an email field mapped and no phone
+	 * field: Send4 can email these leads and cannot text them.
+	 *
+	 * @param string $form_key Form key.
+	 * @return bool
+	 */
+	public static function form_is_email_only( $form_key ): bool {
+		return self::form_is_active( $form_key ) && '' === (string) self::form( $form_key )['mapping']['phone'];
 	}
 
 	/**
@@ -404,12 +459,14 @@ class Send4_Settings {
 	 * The one predicate every validation binding goes through, so "a form that
 	 * is off never validates" and "a form with no phone mapping never
 	 * validates" hold by construction rather than by each binding remembering.
+	 * The phone mapping is asked for by name: a form can be sending with only
+	 * an email field mapped, and it has no number to check.
 	 *
 	 * @param string $form_key Form key.
 	 * @return bool
 	 */
 	public static function form_validates_phone( $form_key ): bool {
-		return self::form_is_active( $form_key ) && self::form( $form_key )['validate_phone'];
+		return self::form_has_phone_field( $form_key ) && self::form( $form_key )['validate_phone'];
 	}
 
 	/**
@@ -420,7 +477,17 @@ class Send4_Settings {
 	 * @return bool
 	 */
 	public static function form_uses_phone_picker( $form_key ): bool {
-		return self::form_is_active( $form_key ) && self::form( $form_key )['phone_field']['picker'];
+		return self::form_has_phone_field( $form_key ) && self::form( $form_key )['phone_field']['picker'];
+	}
+
+	/**
+	 * True when the form is sending AND a phone field is mapped.
+	 *
+	 * @param string $form_key Form key.
+	 * @return bool
+	 */
+	private static function form_has_phone_field( $form_key ): bool {
+		return self::form_is_active( $form_key ) && '' !== (string) self::form( $form_key )['mapping']['phone'];
 	}
 
 	/**

@@ -190,7 +190,7 @@ $send4_bar_account = $send4_account;
 						</div>
 						<div class="send4-step__body">
 							<h2><?php esc_html_e( 'Confirm what is listening', 'send4' ); ?></h2>
-							<p class="send4-sub"><?php esc_html_e( 'A Send4 flow with a "WordPress form" trigger is what picks the lead up and follows it over SMS.', 'send4' ); ?></p>
+							<p class="send4-sub"><?php esc_html_e( 'A Send4 flow with a "WordPress form" trigger is what picks the lead up and follows up by text or email.', 'send4' ); ?></p>
 
 							<?php if ( ! $send4_connected ) : ?>
 								<div class="send4-locked">
@@ -214,6 +214,7 @@ $send4_bar_account = $send4_account;
 												<th scope="col"><?php esc_html_e( 'Flow', 'send4' ); ?></th>
 												<th scope="col"><?php esc_html_e( 'Status', 'send4' ); ?></th>
 												<th scope="col"><?php esc_html_e( 'Listening for', 'send4' ); ?></th>
+												<th scope="col"><?php esc_html_e( 'Reaches the lead by', 'send4' ); ?></th>
 											</tr>
 										</thead>
 										<tbody>
@@ -231,6 +232,25 @@ $send4_bar_account = $send4_account;
 														<em class="send4-muted"><?php esc_html_e( 'Every form on this site', 'send4' ); ?></em>
 													<?php else : ?>
 														<code><?php echo esc_html( $send4_flow['form_key'] ); ?></code>
+													<?php endif; ?>
+												</td>
+												<td>
+													<?php
+													// How the flow's WordPress trigger reaches the lead. An
+													// explicit null is a flow that starts no conversation;
+													// no key at all, a Send4 that does not say.
+													$send4_reach_by = isset( $send4_flow['reach_by'] ) ? $send4_flow['reach_by'] : null;
+													?>
+													<?php if ( Send4_Connection::REACH_SMS === $send4_reach_by ) : ?>
+														<?php esc_html_e( 'Text', 'send4' ); ?>
+													<?php elseif ( Send4_Connection::REACH_EMAIL === $send4_reach_by ) : ?>
+														<?php esc_html_e( 'Email', 'send4' ); ?>
+													<?php elseif ( array_key_exists( 'reach_by', $send4_flow ) && null === $send4_flow['reach_by'] ) : ?>
+														<span class="send4-muted" aria-hidden="true">—</span>
+														<span class="screen-reader-text"><?php esc_html_e( 'Neither: this flow starts no conversation', 'send4' ); ?></span>
+													<?php else : ?>
+														<span class="send4-muted" aria-hidden="true">—</span>
+														<span class="screen-reader-text"><?php esc_html_e( 'Not known', 'send4' ); ?></span>
 													<?php endif; ?>
 												</td>
 											</tr>
@@ -259,7 +279,7 @@ $send4_bar_account = $send4_account;
 					<ul class="send4-ticks">
 						<li><?php esc_html_e( 'Every form submission handed straight to a flow', 'send4' ); ?></li>
 						<li><?php esc_html_e( 'Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms', 'send4' ); ?></li>
-						<li><?php esc_html_e( 'AI replies that qualify the lead over SMS', 'send4' ); ?></li>
+						<li><?php esc_html_e( 'AI replies that qualify the lead over SMS, and email from the same flow', 'send4' ); ?></li>
 						<li><?php esc_html_e( 'Nothing lost when Send4 is briefly unreachable', 'send4' ); ?></li>
 					</ul>
 				</div>

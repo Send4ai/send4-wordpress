@@ -19,8 +19,11 @@ class Send4_Installer {
 	 *
 	 * 2: queue rows carry the client_id they were queued under.
 	 * 3: a queue row is unique per submission and client, not per submission.
+	 * 4: no table change. A form an older version left switched on with an
+	 *    email field and no phone field is switched off (see
+	 *    switch_off_phoneless_forms()).
 	 */
-	const DB_VERSION = 3;
+	const DB_VERSION = 4;
 
 	/**
 	 * Runs on activation.
@@ -154,11 +157,67 @@ class Send4_Installer {
 	 * @return void
 	 */
 	public static function install(): void {
+		$from = (int) get_option( self::DB_VERSION_OPTION, 0 );
+
 		Send4_Queue::install();
 
 		if ( Send4_Queue::table_exists() ) {
+			// With the version it belongs to, so it runs once: an install that
+			// could not record the version would otherwise repeat it on every
+			// request, switching off forms switched on since.
+			if ( $from > 0 && $from < 4 ) {
+				self::switch_off_phoneless_forms();
+			}
+
 			update_option( self::DB_VERSION_OPTION, self::DB_VERSION, true );
 		}
+	}
+
+	/**
+	 * Switch off the forms an older version left on with no phone field.
+	 *
+	 * Up to 0.3.0 a form sent only with a phone field mapped. Enabling one
+	 * with only an email field was refused, but the refusal kept the form's
+	 * old "on" switch, so the screens showed it off and nothing was sent. The
+	 * same stored settings now mean a form that emails its leads. Left alone,
+	 * the update would start sending visitors' details to Send4 from a form
+	 * nobody switched on, and whose consent line may only mention texts. Off
+	 * is what the owner last saw; they switch it on again knowingly.
+	 *
+	 * @return void
+	 */
+	private static function switch_off_phoneless_forms(): void {
+		$forms    = Send4_Settings::forms();
+		$switched = array();
+
+		foreach ( $forms as $form_key => $form ) {
+			if ( empty( $form['enabled'] ) ) {
+				continue;
+			}
+
+			$mapping = isset( $form['mapping'] ) && is_array( $form['mapping'] ) ? $form['mapping'] : array();
+
+			if ( ! empty( $mapping['phone'] ) || empty( $mapping['email'] ) ) {
+				continue;
+			}
+
+			$forms[ $form_key ]['enabled'] = false;
+			$switched[]                    = (string) $form_key;
+		}
+
+		if ( empty( $switched ) ) {
+			return;
+		}
+
+		// Written as stored rather than through update_form(): this runs on
+		// plugins_loaded, before the adapters are registered.
+		update_option( Send4_Settings::FORMS_OPTION, $forms, false );
+
+		Send4_Logger::log(
+			'info',
+			'Forms switched off on update: they were left on without a phone field, which older versions did not send. Switch them on again to email their leads.',
+			array( 'forms' => implode( ', ', $switched ) )
+		);
 	}
 
 	/**

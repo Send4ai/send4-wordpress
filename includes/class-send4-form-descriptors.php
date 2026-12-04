@@ -192,8 +192,8 @@ class Send4_Form_Descriptors {
 				'adapter_name' => self::cap( isset( $form['adapter_name'] ) ? (string) $form['adapter_name'] : '', self::MAX_STRING ),
 				'name'         => self::cap( isset( $form['title'] ) && '' !== $form['title'] ? (string) $form['title'] : $key, self::MAX_STRING ),
 				// The honest answer to "will this form's submissions reach
-				// Send4": enabled here AND carrying the phone mapping delivery
-				// requires. A form switched on but missing its phone field
+				// Send4": enabled here AND mapping a phone or an email field,
+				// which delivery requires. A form switched on with neither
 				// sends nothing, and Send4 should show it as off.
 				'enabled'      => Send4_Settings::form_is_active( $key ),
 				'fields'       => self::fields_for( $form, $settings['mapping'] ),

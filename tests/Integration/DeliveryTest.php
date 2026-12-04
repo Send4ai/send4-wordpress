@@ -305,15 +305,16 @@ class Send4_Delivery_Test extends Send4_Test_Case {
 	}
 
 	/**
-	 * No phone means nobody to text, so nothing is sent and the operator is
-	 * told why on the settings screen.
+	 * No phone and no email means nobody to reach, so nothing is sent and the
+	 * operator is told why on the settings screen.
 	 *
 	 * @return void
 	 */
-	public function test_it_refuses_a_submission_with_no_phone_number() {
+	public function test_it_refuses_a_submission_with_no_phone_number_and_no_email() {
 		$entry = $this->fixture( 'gravityforms/entry.php' );
 
 		$entry['2'] = '';
+		$entry['3'] = '';
 
 		$this->enableForm(
 			self::FORM_KEY,
@@ -329,7 +330,81 @@ class Send4_Delivery_Test extends Send4_Test_Case {
 		$this->assertNull( Send4_Delivery::capture( $submission ) );
 		$this->assertSame( 0, $this->http->requestCount() );
 		$this->assertSame( array(), $this->queueRows() );
-		$this->assertSame( 'failed', Send4_Settings::form( self::FORM_KEY )['last_status'] );
+
+		$form = Send4_Settings::form( self::FORM_KEY );
+
+		$this->assertSame( 'failed', $form['last_status'] );
+		$this->assertStringContainsString( 'no phone number and no email address', $form['last_error'] );
+	}
+
+	/**
+	 * A visitor who skipped an optional phone field but left an address can
+	 * still be emailed. Dropping them here, as the plugin did while Send4 only
+	 * texted, lost a lead Send4 could have reached.
+	 *
+	 * @return void
+	 */
+	public function test_a_submission_with_an_email_and_no_phone_number_is_sent() {
+		$entry = $this->fixture( 'gravityforms/entry.php' );
+
+		$entry['2'] = '';
+
+		$this->enableForm(
+			self::FORM_KEY,
+			array(
+				'phone' => '2',
+				'name'  => '1',
+				'email' => '3',
+			)
+		);
+
+		$this->http->queueToken();
+		$this->http->queue202( true, 4242 );
+
+		$result = Send4_Delivery::capture(
+			( new Send4_Adapter_Gravityforms() )->capture( $entry, $this->fixture( 'gravityforms/form.php' ) )
+		);
+
+		$this->assertSame( Send4_Api_Result::DELIVERED, $result->outcome );
+
+		$body = $this->http->lastBody();
+
+		$this->assertSame( 'j@x.lt', $body['lead']['email'] );
+		$this->assertArrayNotHasKey( 'phone', $body['lead'] );
+	}
+
+	/**
+	 * The mirror case: a number and no address is what the plugin always sent.
+	 *
+	 * @return void
+	 */
+	public function test_a_submission_with_a_phone_number_and_no_email_is_sent() {
+		$entry = $this->fixture( 'gravityforms/entry.php' );
+
+		$entry['3'] = '';
+
+		$this->enableForm(
+			self::FORM_KEY,
+			array(
+				'phone' => '2',
+				'name'  => '1',
+				'email' => '3',
+			)
+		);
+
+		$this->http->queueToken();
+		$this->http->queue202( true, 4242 );
+
+		$result = Send4_Delivery::capture(
+			( new Send4_Adapter_Gravityforms() )->capture( $entry, $this->fixture( 'gravityforms/form.php' ) )
+		);
+
+		$this->assertSame( Send4_Api_Result::DELIVERED, $result->outcome );
+
+		$body = $this->http->lastBody();
+
+		$this->assertSame( '+37060012345', $body['lead']['phone'] );
+		$this->assertArrayNotHasKey( 'email', $body['lead'] );
 	}
 
 	/**

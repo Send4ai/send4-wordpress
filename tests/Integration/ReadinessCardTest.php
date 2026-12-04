@@ -1,6 +1,6 @@
 <?php
 /**
- * The dashboard's "Before Send4 can text your leads" card.
+ * The dashboard's "Before Send4 can reach your leads" card.
  *
  * @package Send4
  */
@@ -115,7 +115,7 @@ class Send4_Readiness_Card_Test extends Send4_Test_Case {
 
 		$html = $this->render();
 
-		$this->assertStringContainsString( 'Before Send4 can text your leads', $html );
+		$this->assertStringContainsString( 'Before Send4 can reach your leads', $html );
 		$this->assertStringContainsString( 'No flow listens for your forms yet.', $html );
 		$this->assertStringContainsString( 'Add the phone number Send4 texts your leads from', $html );
 		$this->assertStringContainsString( 'href="https://app.send4.ai/flows"', $html );
@@ -141,7 +141,7 @@ class Send4_Readiness_Card_Test extends Send4_Test_Case {
 	public function test_no_card_when_everything_passes() {
 		$this->connectedWith( $this->rows( array() ) );
 
-		$this->assertStringNotContainsString( 'Before Send4 can text your leads', $this->render() );
+		$this->assertStringNotContainsString( 'Before Send4 can reach your leads', $this->render() );
 	}
 
 	/**
@@ -153,7 +153,7 @@ class Send4_Readiness_Card_Test extends Send4_Test_Case {
 	public function test_no_card_from_a_send4_that_sends_no_readiness() {
 		$this->connectedWith( null );
 
-		$this->assertStringNotContainsString( 'Before Send4 can text your leads', $this->render() );
+		$this->assertStringNotContainsString( 'Before Send4 can reach your leads', $this->render() );
 	}
 
 	/**
@@ -165,7 +165,7 @@ class Send4_Readiness_Card_Test extends Send4_Test_Case {
 	public function test_no_card_when_the_connection_failed() {
 		$this->http->fallback( new WP_Error( 'http_request_failed', 'offline' ) );
 
-		$this->assertStringNotContainsString( 'Before Send4 can text your leads', $this->render() );
+		$this->assertStringNotContainsString( 'Before Send4 can reach your leads', $this->render() );
 	}
 
 	/**

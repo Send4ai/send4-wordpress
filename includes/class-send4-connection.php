@@ -43,6 +43,12 @@ class Send4_Connection {
 	const HANDSHAKE_FAILURE_KEY = 'send4_failure';
 
 	/**
+	 * How a flow reaches its leads, as the handshake's `reach_by` names it.
+	 */
+	const REACH_SMS   = 'sms';
+	const REACH_EMAIL = 'email';
+
+	/**
 	 * Handshake result, cached briefly so opening a screen is cheap.
 	 *
 	 * Failures are cached too, for less time. Without that, every screen asked
@@ -237,6 +243,154 @@ class Send4_Connection {
 		}
 
 		return empty( $exact ) ? $catchall : $exact;
+	}
+
+	/**
+	 * The flow a submission from this form starts today, or null for none.
+	 *
+	 * Send4's choice when the submission arrives: the live flow bound to the
+	 * form by key or, when there is none, the live catch-all, and of several
+	 * the one with the lowest id. A warning drawn from this is about the flow
+	 * that will run, not a paused one, or a second one, bound to the same form.
+	 *
+	 * @param array|WP_Error|null $handshake Handshake result.
+	 * @param string              $form_key  Form key.
+	 * @return array<string,mixed>|null
+	 */
+	public static function starting_flow( $handshake, $form_key ): ?array {
+		if ( ! is_array( $handshake ) || empty( $handshake['flows'] ) || ! is_array( $handshake['flows'] ) ) {
+			return null;
+		}
+
+		$live = array();
+
+		foreach ( $handshake['flows'] as $flow ) {
+			if ( ! is_array( $flow ) || empty( $flow['is_active'] ) ) {
+				continue;
+			}
+
+			if ( isset( $flow['flow_status'] ) && 'active' !== $flow['flow_status'] ) {
+				continue;
+			}
+
+			$live[] = $flow;
+		}
+
+		$bound = self::flows_for( array( 'flows' => $live ), $form_key );
+
+		if ( empty( $bound ) ) {
+			return null;
+		}
+
+		usort(
+			$bound,
+			static function ( $a, $b ) {
+				$a_id = isset( $a['flow_id'] ) && is_numeric( $a['flow_id'] ) ? (int) $a['flow_id'] : PHP_INT_MAX;
+				$b_id = isset( $b['flow_id'] ) && is_numeric( $b['flow_id'] ) ? (int) $b['flow_id'] : PHP_INT_MAX;
+
+				return $a_id <=> $b_id;
+			}
+		);
+
+		return $bound[0];
+	}
+
+	/**
+	 * Whether the flow this form starts can reach the lead through the fields
+	 * the form maps.
+	 *
+	 * Send4 takes a lead with only a phone number or only an email address,
+	 * and each flow's WordPress trigger reaches the lead one way: it texts, or
+	 * it emails (`reach_by` in the handshake). A flow that texts, sent a lead
+	 * with no number, or one that emails, sent a lead with no address, fails
+	 * in Send4 after WordPress has already called the submission delivered.
+	 * This is the one place the plugin can see that coming.
+	 *
+	 * - mismatch: the flow reaches leads through a field this form does not
+	 *             map. reach_by and flow_name say which flow and how.
+	 * - served:   the flow reaches leads through a field the form maps.
+	 * - unknown:  nothing to judge: no field mapped, no handshake to hand, no
+	 *             live flow, a flow that starts no conversation, or a Send4
+	 *             that does not say how its flows reach leads (it says so from
+	 *             the release that added email reach).
+	 *
+	 * @param array|WP_Error|null $handshake Handshake result.
+	 * @param string              $form_key  Form key.
+	 * @param array               $mapping   phone/name/email field ids.
+	 * @return array{status:string,reach_by:string,flow_name:string}
+	 */
+	public static function reach_check( $handshake, $form_key, array $mapping ): array {
+		$unknown = array(
+			'status'    => 'unknown',
+			'reach_by'  => '',
+			'flow_name' => '',
+		);
+
+		$flow = Send4_Settings::mapping_reaches_lead( $mapping ) ? self::starting_flow( $handshake, $form_key ) : null;
+
+		if ( null === $flow ) {
+			return $unknown;
+		}
+
+		$mapped = array(
+			self::REACH_SMS   => isset( $mapping['phone'] ) && '' !== (string) $mapping['phone'],
+			self::REACH_EMAIL => isset( $mapping['email'] ) && '' !== (string) $mapping['email'],
+		);
+
+		$reach_by = isset( $flow['reach_by'] ) && is_string( $flow['reach_by'] ) ? $flow['reach_by'] : '';
+
+		// Null is a flow that starts no conversation; absent, a Send4 from
+		// before the key. Neither can be judged.
+		if ( ! isset( $mapped[ $reach_by ] ) ) {
+			return $unknown;
+		}
+
+		return array(
+			'status'    => $mapped[ $reach_by ] ? 'served' : 'mismatch',
+			'reach_by'  => $reach_by,
+			'flow_name' => isset( $flow['flow_name'] ) && is_scalar( $flow['flow_name'] ) ? (string) $flow['flow_name'] : '',
+		);
+	}
+
+	/**
+	 * What a form's mapping means for its flow, in words for wp-admin, or ''
+	 * when there is nothing to say.
+	 *
+	 * A mismatch names the flow and both ways out. A form with only an email
+	 * field, whose flow could not be judged, is told what emailing these leads
+	 * needs, because a flow texts unless its trigger is set to email.
+	 *
+	 * @param array{status:string,reach_by:string,flow_name:string} $check   A reach_check() result.
+	 * @param array                                                 $mapping The mapping it was run on.
+	 * @return string
+	 */
+	public static function reach_warning( array $check, array $mapping ): string {
+		$flow = '' !== $check['flow_name'] ? $check['flow_name'] : __( '(untitled)', 'send4' );
+
+		if ( 'mismatch' === $check['status'] && self::REACH_SMS === $check['reach_by'] ) {
+			return sprintf(
+				/* translators: %s: name of the flow in Send4. */
+				__( 'The flow “%s” texts its leads, and this form has no phone field mapped, so nobody who sends it hears back. Map the phone field, or set the flow\'s WordPress trigger in Send4 to reach the lead by email.', 'send4' ),
+				$flow
+			);
+		}
+
+		if ( 'mismatch' === $check['status'] && self::REACH_EMAIL === $check['reach_by'] ) {
+			return sprintf(
+				/* translators: %s: name of the flow in Send4. */
+				__( 'The flow “%s” emails its leads, and this form has no email field mapped, so nobody who sends it hears back. Map the email field, or set the flow\'s WordPress trigger in Send4 to reach the lead by text.', 'send4' ),
+				$flow
+			);
+		}
+
+		$email_only = ( ! isset( $mapping['phone'] ) || '' === (string) $mapping['phone'] )
+			&& isset( $mapping['email'] ) && '' !== (string) $mapping['email'];
+
+		if ( 'unknown' === $check['status'] && $email_only ) {
+			return __( 'No phone field is mapped, so Send4 can only email these leads: this form\'s flow has to reach the lead by email, from a mailbox you connect in Send4.', 'send4' );
+		}
+
+		return '';
 	}
 
 	/**

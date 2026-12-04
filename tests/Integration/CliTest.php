@@ -161,8 +161,8 @@ class Send4_Cli_Test extends Send4_Test_Case {
 		$warnings = WP_CLI::printed( 'warning' );
 
 		$this->assertContains( 'Send4 asks for version 9.0.0 or newer of this plugin; this is ' . SEND4_VERSION . '.', $warnings );
-		$this->assertContains( 'Not ready to text leads: Add the phone number Send4 texts your leads from. https://app.send4.ai/settings/phones', $warnings );
-		$this->assertNotContains( 'Not ready to text leads: Your Send4 plan is active.', $warnings );
+		$this->assertContains( 'Not ready to reach leads: Add the phone number Send4 texts your leads from. https://app.send4.ai/settings/phones', $warnings );
+		$this->assertNotContains( 'Not ready to reach leads: Your Send4 plan is active.', $warnings );
 
 		delete_option( Send4_Minimum_Version::OPTION );
 	}

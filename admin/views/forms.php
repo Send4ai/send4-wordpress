@@ -50,7 +50,7 @@ $send4_bar_account = $send4_connected && is_array( $handshake ) && isset( $hands
 		<div class="send4-pagehead">
 			<div>
 				<h1><?php esc_html_e( 'Forms & triggers', 'send4' ); ?></h1>
-				<p class="send4-sub"><?php esc_html_e( 'Choose which forms hand their submissions to Send4, and which field holds the phone number.', 'send4' ); ?></p>
+				<p class="send4-sub"><?php esc_html_e( 'Choose which forms hand their submissions to Send4, and which fields hold the phone number and the email address.', 'send4' ); ?></p>
 			</div>
 			<?php if ( $send4_connected ) : ?>
 				<?php
@@ -123,6 +123,8 @@ $send4_bar_account = $send4_connected && is_array( $handshake ) && isset( $hands
 							$send4_state  = Send4_Settings::form( $send4_key );
 							$send4_active = Send4_Settings::form_is_active( $send4_key );
 							$send4_bound  = Send4_Connection::flows_for( $handshake, $send4_key );
+							$send4_reach  = Send4_Connection::reach_check( $handshake, $send4_key, Send4_Settings::mapping_on_form( $send4_state['mapping'], $send4_form_descriptor['fields'] ) );
+							$send4_flow   = '' !== $send4_reach['flow_name'] ? $send4_reach['flow_name'] : __( '(untitled)', 'send4' );
 							$send4_name   = '' !== $send4_form_descriptor['title'] ? $send4_form_descriptor['title'] : __( '(untitled)', 'send4' );
 							// Every row's buttons read the same out of context, so a
 							// screen reader listing them is told which form each is for.
@@ -143,6 +145,32 @@ $send4_bar_account = $send4_connected && is_array( $handshake ) && isset( $hands
 										<span class="send4-badge send4-badge--ok"><?php esc_html_e( 'On', 'send4' ); ?></span>
 										<?php if ( Send4_Settings::form_validates_phone( $send4_key ) ) : ?>
 											<span class="send4-badge send4-badge--info"><?php esc_html_e( 'Checks phone', 'send4' ); ?></span>
+										<?php endif; ?>
+										<?php if ( Send4_Settings::form_is_email_only( $send4_key ) ) : ?>
+											<span class="send4-badge send4-badge--info"><?php esc_html_e( 'Email only', 'send4' ); ?></span>
+										<?php endif; ?>
+										<?php if ( 'mismatch' === $send4_reach['status'] && Send4_Connection::REACH_SMS === $send4_reach['reach_by'] ) : ?>
+											<p class="send4-xs send4-warning">
+												<?php
+												printf(
+													/* translators: %s: name of the flow in Send4. */
+													esc_html__( '“%s” texts its leads, and no phone field is mapped.', 'send4' ),
+													esc_html( $send4_flow )
+												);
+												?>
+											</p>
+										<?php elseif ( 'mismatch' === $send4_reach['status'] ) : ?>
+											<p class="send4-xs send4-warning">
+												<?php
+												printf(
+													/* translators: %s: name of the flow in Send4. */
+													esc_html__( '“%s” emails its leads, and no email field is mapped.', 'send4' ),
+													esc_html( $send4_flow )
+												);
+												?>
+											</p>
+										<?php elseif ( 'unknown' === $send4_reach['status'] && Send4_Settings::form_is_email_only( $send4_key ) ) : ?>
+											<p class="send4-xs send4-muted"><?php esc_html_e( 'No phone field is mapped: its flow has to reach the lead by email.', 'send4' ); ?></p>
 										<?php endif; ?>
 										<?php if ( $send4_connected && empty( $send4_bound ) ) : ?>
 											<p class="send4-xs send4-warning"><?php esc_html_e( 'No flow is listening for this form.', 'send4' ); ?></p>
