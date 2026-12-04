@@ -310,6 +310,48 @@ class Send4_Queue_Connection_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * The button offers what it can do. Rows set aside from an earlier
+	 * connection are never resent under this one, so they are not in its
+	 * number: counted in, the button promised four, moved none, and stayed
+	 * there promising four until retention deleted the rows a week later.
+	 *
+	 * @return void
+	 */
+	public function test_the_resend_button_counts_only_what_it_can_resend() {
+		$this->seed( 'mine', Send4_Queue::STATUS_PERMANENT );
+		$this->seed( 'unowned', Send4_Queue::STATUS_FAILED, '' );
+		$this->seed( 'theirs', Send4_Queue::STATUS_PERMANENT, 'workspace-b' );
+		$this->seed( 'theirs-too', Send4_Queue::STATUS_FAILED, 'workspace-b' );
+		$this->seed( 'retrying' );
+
+		$this->assertSame( 2, Send4_Queue::resendable( Send4_Queue::current_client_id() ) );
+		$this->assertSame( 2, Send4_Admin_Dashboard::build( new Send4_Admin(), '30d' )['resendable'] );
+		$this->assertStringContainsString( 'Resend 2 failed submissions', $this->dashboard() );
+
+		$this->assertSame( 2, Send4_Delivery::requeue() );
+
+		$this->assertSame( 0, Send4_Queue::resendable( Send4_Queue::current_client_id() ) );
+		$this->assertStringNotContainsString( 'value="send4_requeue"', $this->dashboard(), 'Nothing left to resend, so no button.' );
+	}
+
+	/**
+	 * The dashboard, as the screen prints it.
+	 *
+	 * @return string
+	 */
+	private function dashboard() {
+		ob_start();
+
+		try {
+			( new Send4_Admin() )->render_dashboard();
+		} finally {
+			$html = (string) ob_get_clean();
+		}
+
+		return $html;
+	}
+
+	/**
 	 * It is registered, and guarded like every other admin-post action.
 	 *
 	 * @return void

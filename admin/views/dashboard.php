@@ -17,6 +17,9 @@ $send4_queue  = $data['queue'];
 $send4_pending   = isset( $send4_queue[ Send4_Queue::STATUS_PENDING ] ) ? (int) $send4_queue[ Send4_Queue::STATUS_PENDING ] : 0;
 $send4_exhausted = isset( $send4_queue[ Send4_Queue::STATUS_FAILED ] ) ? (int) $send4_queue[ Send4_Queue::STATUS_FAILED ] : 0;
 $send4_rejected  = isset( $send4_queue[ Send4_Queue::STATUS_PERMANENT ] ) ? (int) $send4_queue[ Send4_Queue::STATUS_PERMANENT ] : 0;
+// The failed submissions the Resend button can put back: fewer than the two
+// counts above when some were set aside from an earlier Send4 connection.
+$send4_resendable = isset( $data['resendable'] ) ? (int) $data['resendable'] : 0;
 
 $send4_outcomes = $data['outcomes'];
 
@@ -501,7 +504,7 @@ $send4_bar_account = $data['account'];
 							<input type="hidden" name="action" value="send4_run_queue" />
 							<button type="submit" class="send4-btn send4-btn--block"><?php esc_html_e( 'Retry queued now', 'send4' ); ?></button>
 						</form>
-						<?php if ( $send4_exhausted + $send4_rejected > 0 ) : ?>
+						<?php if ( $send4_resendable > 0 ) : ?>
 							<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 								<?php // Not wp_nonce_field(): it prints a second id="_wpnonce" on this page. ?>
 								<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( 'send4_requeue' ) ); ?>" />
@@ -511,8 +514,8 @@ $send4_bar_account = $data['account'];
 									echo esc_html(
 										sprintf(
 											/* translators: %s: number of failed submissions. */
-											_n( 'Resend %s failed submission', 'Resend %s failed submissions', $send4_exhausted + $send4_rejected, 'send4' ),
-											number_format_i18n( $send4_exhausted + $send4_rejected )
+											_n( 'Resend %s failed submission', 'Resend %s failed submissions', $send4_resendable, 'send4' ),
+											number_format_i18n( $send4_resendable )
 										)
 									);
 									?>

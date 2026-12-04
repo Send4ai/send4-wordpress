@@ -54,6 +54,9 @@ class Send4_Admin_Dashboard {
 			'triggers'   => self::triggers(),
 			'flows'      => self::flows( $handshake ),
 			'queue'      => Send4_Queue::table_exists() ? Send4_Queue::counts() : array(),
+			// What the "Resend" button can act on: this connection's failed
+			// rows, without those set aside from an earlier connection.
+			'resendable' => Send4_Settings::has_credentials() && Send4_Queue::table_exists() ? Send4_Queue::resendable( Send4_Queue::current_client_id() ) : 0,
 			'activity'   => self::activity( $admin ),
 			'sent'       => $sent,
 			'sent_delta' => self::delta( $sent_settled, $sent_prev ),
