@@ -39,10 +39,20 @@
 	/**
 	 * The configuration the server printed, or null.
 	 *
+	 * Read from a script element and from nothing else. Looked up by id alone,
+	 * the first element with that id won, and a post's content comes before
+	 * the footer: an author could write <pre id="send4-phone-config"> with a
+	 * configuration of their own beside a form shortcode, and loadUtils()
+	 * imported the file it named. WordPress strips a script element from
+	 * whatever is written by somebody who may not write scripts anyway.
+	 *
+	 * By tag and not by type as well: an optimiser may rewrite the type of a
+	 * script, and never turns another element into one.
+	 *
 	 * @return {Object|null}
 	 */
 	function readConfig() {
-		var block = document.getElementById( CONFIG_ID );
+		var block = document.querySelector( 'script#' + CONFIG_ID );
 
 		if ( ! block ) {
 			return null;
