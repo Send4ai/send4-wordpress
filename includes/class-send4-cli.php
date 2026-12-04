@@ -72,7 +72,7 @@ class Send4_Cli {
 		// Checked here for the sake of the message. The request layer refuses
 		// such a destination too, but cannot say what an acceptable one looks like.
 		if ( '' !== $url_base && ! Send4_Settings::base_url_is_allowed( $url_base ) ) {
-			WP_CLI::error( sprintf( '%s is not a Send4 address. Use https://*.send4.ai, or http:// on a local development host.', $url_base ) );
+			WP_CLI::error( sprintf( '%s is not a Send4 address. Use https://*.send4.ai. A development host (http://localhost, http://host.docker.internal) is accepted only on a site whose WP_ENVIRONMENT_TYPE is local or development.', $url_base ) );
 		}
 
 		// The same routine as the Connection screen: the pair is proven before
@@ -100,7 +100,7 @@ class Send4_Cli {
 				'Connected to %s at %s. %d flow(s) listening for WordPress forms.',
 				$name,
 				Send4_Settings::base_url(),
-				isset( $result['flows'] ) ? count( $result['flows'] ) : 0
+				Send4_Connection::flow_count( isset( $result['flows'] ) ? $result['flows'] : array() )
 			)
 		);
 	}

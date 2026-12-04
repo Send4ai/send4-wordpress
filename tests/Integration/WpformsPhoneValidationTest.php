@@ -190,4 +190,60 @@ class Send4_Wpforms_Phone_Validation_Test extends Send4_Test_Case {
 		$this->assertSame( 0, $this->http->requestCount() );
 		$this->assertSame( '', Send4_Settings::form( self::FORM_KEY )['last_status'] );
 	}
+
+	/**
+	 * WPForms Lite has no Phone field, so a Lite site collects numbers in a
+	 * Single Line Text field, which can carry an Input Mask. A mask such as
+	 * (999) 999-9999 drops the + as it is typed, and Send4 accepts only
+	 * numbers with a country code: with both on, no number passes and the
+	 * form refuses every visitor over a field they cannot fix. The field's
+	 * mask wins, and the log says once why Send4 is not checking.
+	 *
+	 * @return void
+	 */
+	public function test_a_field_whose_mask_cannot_hold_a_country_code_is_left_to_wpforms() {
+		$this->enableChecking();
+		Send4_Logger::clear();
+
+		$form_data                            = $this->fixture( 'wpforms/submission.php' )['form_data'];
+		$form_data['fields']['2']['type']       = 'text';
+		$form_data['fields']['2']['input_mask'] = '(999) 999-9999';
+
+		// What the mask produces, and Send4 would refuse.
+		$this->assertSame( array(), $this->process( array( 2 => '(415) 555-0132' ), $form_data ) );
+		$this->assertSame( array(), $this->process( array( 2 => '(415) 555-0133' ), $form_data ) );
+
+		$warnings = array_values(
+			array_filter(
+				Send4_Logger::entries(),
+				static function ( $entry ) {
+					return 'warning' === $entry['level'];
+				}
+			)
+		);
+
+		$this->assertCount( 1, $warnings, 'The warning is logged once, not per submission.' );
+		$this->assertStringContainsString( 'Input Mask', $warnings[0]['message'] );
+		$this->assertSame( self::FORM_KEY, $warnings[0]['context']['form'] );
+		$this->assertSame( '2', $warnings[0]['context']['field'] );
+	}
+
+	/**
+	 * A mask that opens with + always yields a number with a country code, so
+	 * that field is still checked.
+	 *
+	 * @return void
+	 */
+	public function test_a_field_whose_mask_opens_with_a_plus_is_still_checked() {
+		$this->enableChecking();
+
+		$form_data                              = $this->fixture( 'wpforms/submission.php' )['form_data'];
+		$form_data['fields']['2']['type']       = 'text';
+		$form_data['fields']['2']['input_mask'] = '+999 999 99999';
+
+		$errors = $this->process( array( 2 => self::BAD_PHONE ), $form_data );
+
+		$this->assertNotEmpty( $errors[31][2] );
+		$this->assertSame( array(), $this->process( array( 2 => '+370 600 12345' ), $form_data ) );
+	}
 }

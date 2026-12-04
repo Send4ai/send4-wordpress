@@ -259,9 +259,28 @@ class Send4_Phone_Field {
 	 * @return void
 	 */
 	public static function on_wpforms_render( $form_data ): void {
-		if ( is_array( $form_data ) && ! empty( $form_data['id'] ) ) {
-			self::register_target( 'wpforms', (string) $form_data['id'] );
+		if ( ! is_array( $form_data ) || empty( $form_data['id'] ) ) {
+			return;
 		}
+
+		$form_key = 'wpforms:' . $form_data['id'];
+
+		// An Input Mask on the field holds it to a pattern, and its script
+		// rewrites what the picker writes. The owner chose the mask, so it
+		// wins here as it does for validation, and here for any mask, one that
+		// opens with a country code included: the same rule as Ninja Forms.
+		if ( Send4_Settings::form_uses_phone_picker( $form_key ) ) {
+			$adapter  = Send4_Adapters::get( 'wpforms' );
+			$field_id = Send4_Settings::form( $form_key )['mapping']['phone'];
+
+			if ( $adapter instanceof Send4_Adapter_Wpforms && '' !== $adapter->field_mask( $form_data, $field_id ) ) {
+				$adapter->report_mask( $form_key, $field_id, 'picker' );
+
+				return;
+			}
+		}
+
+		self::register_target( 'wpforms', (string) $form_data['id'] );
 	}
 
 	/**
@@ -289,6 +308,14 @@ class Send4_Phone_Field {
 
 			if ( $adapter instanceof Send4_Adapter_Gravityforms && $adapter->field_is_us_only( $form, $field_id ) ) {
 				$adapter->report_us_format( $form_key, $field_id, 'picker' );
+
+				return;
+			}
+
+			// And a text field with an Input Mask, whose script rewrites or
+			// refuses what the picker writes.
+			if ( $adapter instanceof Send4_Adapter_Gravityforms && $adapter->field_is_masked( $form, $field_id ) ) {
+				$adapter->report_mask( $form_key, $field_id, 'picker' );
 
 				return;
 			}

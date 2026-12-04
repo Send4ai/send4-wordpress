@@ -220,7 +220,8 @@ $send4_bar_account = $send4_account;
 										<tbody>
 										<?php foreach ( $handshake['flows'] as $send4_flow ) : ?>
 											<tr>
-												<td class="send4-strong"><?php echo esc_html( isset( $send4_flow['flow_name'] ) ? $send4_flow['flow_name'] : '' ); ?></td>
+												<?php $send4_flow_name = isset( $send4_flow['flow_name'] ) && is_scalar( $send4_flow['flow_name'] ) ? (string) $send4_flow['flow_name'] : ''; ?>
+												<td class="send4-strong"><?php echo esc_html( '' !== $send4_flow_name ? $send4_flow_name : __( '(untitled)', 'send4' ) ); ?></td>
 												<td>
 													<?php $send4_flow_status = isset( $send4_flow['flow_status'] ) ? (string) $send4_flow['flow_status'] : ''; ?>
 													<span class="send4-badge send4-badge--<?php echo 'active' === $send4_flow_status ? 'ok' : 'neutral'; ?>">

@@ -34,6 +34,7 @@ function send4_uninstall_current_site(): void {
 	delete_option( 'send4_log' );
 	delete_option( 'send4_stats' );
 	delete_option( 'send4_db_version' );
+	delete_option( 'send4_phoneless_checked' );
 	delete_option( 'send4_api_base_url' );
 	delete_option( 'send4_id_secret' );
 	delete_option( 'send4_plugin_requirement' );
@@ -55,13 +56,10 @@ function send4_uninstall_current_site(): void {
 		OR option_name LIKE '\\_transient\\_timeout\\_send4\\_%'"
 	);
 
+	// One pass each. A loop on wp_next_scheduled() does not end when the write
+	// to the schedule changes nothing, and nobody is there to stop an uninstall.
 	foreach ( array( 'send4_process_queue', 'send4_sync_forms' ) as $send4_hook ) {
-		$timestamp = wp_next_scheduled( $send4_hook );
-
-		while ( false !== $timestamp ) {
-			wp_unschedule_event( $timestamp, $send4_hook );
-			$timestamp = wp_next_scheduled( $send4_hook );
-		}
+		wp_clear_scheduled_hook( $send4_hook );
 	}
 }
 

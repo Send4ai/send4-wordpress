@@ -39,10 +39,20 @@
 	/**
 	 * The configuration the server printed, or null.
 	 *
+	 * Read from a script element and from nothing else. Looked up by id alone,
+	 * the first element with that id won, and a post's content comes before
+	 * the footer: an author could write <pre id="send4-phone-config"> with a
+	 * configuration of their own beside a form shortcode, and loadUtils()
+	 * imported the file it named. WordPress strips a script element from
+	 * whatever is written by somebody who may not write scripts anyway.
+	 *
+	 * By tag and not by type as well: an optimiser may rewrite the type of a
+	 * script, and never turns another element into one.
+	 *
 	 * @return {Object|null}
 	 */
 	function readConfig() {
-		var block = document.getElementById( CONFIG_ID );
+		var block = document.querySelector( 'script#' + CONFIG_ID );
 
 		if ( ! block ) {
 			return null;
@@ -70,6 +80,31 @@
 		}
 
 		return candidate.version.split( '.' )[ 0 ] === String( config.major ) ? candidate : null;
+	}
+
+	/**
+	 * The locale the country names are written in: the site's, cut back to
+	 * the longest tag this browser accepts.
+	 *
+	 * WordPress names some locales in a way that is not a language tag.
+	 * pt_PT_ao90 arrives as "pt-PT-ao90", Intl.DisplayNames throws on it, and
+	 * the library then lists every country with no name at all. "pt-PT" names
+	 * them in Portuguese.
+	 *
+	 * @return {string}
+	 */
+	function nameLocale() {
+		var parts = String( config.locale || '' ).split( '-' );
+
+		while ( parts.length > 0 && parts[ 0 ] !== '' ) {
+			try {
+				return Intl.getCanonicalLocales( parts.join( '-' ) )[ 0 ];
+			} catch ( error ) {
+				parts.pop();
+			}
+		}
+
+		return 'en';
 	}
 
 	/**
@@ -159,7 +194,7 @@
 			countrySearch: true,
 			// Leave a placeholder the site owner wrote alone.
 			placeholderNumberPolicy: 'POLITE',
-			countryNameLocale: config.locale || 'en',
+			countryNameLocale: nameLocale(),
 			strictRejectAnimation: ! reducedMotion(),
 			containerClass: 'send4-iti',
 			uiTranslations: translations()

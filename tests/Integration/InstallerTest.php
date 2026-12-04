@@ -119,7 +119,7 @@ class Send4_Installer_Test extends Send4_Test_Case {
 	 * @return void
 	 */
 	public function test_an_upgrade_switches_off_forms_left_on_without_a_phone_field() {
-		update_option( Send4_Installer::DB_VERSION_OPTION, 3, true );
+		$this->beOnAnOlderVersion();
 		update_option( Send4_Settings::FORMS_OPTION, $this->storedForms(), false );
 
 		Send4_Installer::maybe_upgrade();
@@ -160,6 +160,140 @@ class Send4_Installer_Test extends Send4_Test_Case {
 
 		$this->assertTrue( Send4_Settings::forms()['contact-form-7:1']['enabled'], 'A first install has nothing from an older version to undo.' );
 		$this->assertSame( array(), Send4_Logger::entries() );
+	}
+
+	/**
+	 * A WPForms field can have the id "0". A form with its phone field mapped
+	 * to that one was sending on 0.3.0 and must keep sending; empty() read the
+	 * "0" as no phone field and switched it off. The same id as the only email
+	 * field is an email-only form like any other.
+	 *
+	 * @return void
+	 */
+	public function test_a_field_with_the_id_zero_is_a_mapped_field() {
+		$this->beOnAnOlderVersion();
+
+		$form = static function ( $phone, $email ) {
+			return array(
+				'enabled' => true,
+				'name'    => 'Roof quote',
+				'mapping' => array(
+					'phone' => $phone,
+					'name'  => '',
+					'email' => $email,
+				),
+			);
+		};
+
+		update_option(
+			Send4_Settings::FORMS_OPTION,
+			array(
+				'wpforms:1' => $form( '0', '1' ),
+				'wpforms:2' => $form( '', '0' ),
+				'wpforms:3' => $form( 0, 1 ),
+			),
+			false
+		);
+
+		Send4_Installer::maybe_upgrade();
+
+		$forms = Send4_Settings::forms();
+
+		$this->assertTrue( $forms['wpforms:1']['enabled'], 'Phone field 0 is a phone field: this form was sending and still is.' );
+		$this->assertFalse( $forms['wpforms:2']['enabled'], 'Email field 0 and no phone field: it was not sending, and still is not.' );
+		$this->assertTrue( $forms['wpforms:3']['enabled'], 'The same, stored as numbers.' );
+		$this->assertSame( 'wpforms:2', Send4_Logger::entries()[0]['context']['forms'] );
+	}
+
+	/**
+	 * The step has one turn per site. A site rolled back to 0.3.0 has its
+	 * schema version written back to 3, and the update after that is not a
+	 * first upgrade: the email-only form the owner switched on in between
+	 * stays on.
+	 *
+	 * @return void
+	 */
+	public function test_a_rollback_and_a_second_update_switch_nothing_off() {
+		$this->beOnAnOlderVersion();
+		update_option( Send4_Settings::FORMS_OPTION, $this->storedForms(), false );
+
+		Send4_Installer::maybe_upgrade();
+
+		$this->assertFalse( Send4_Settings::forms()['contact-form-7:1']['enabled'] );
+
+		// The owner reads the log, sets the flow up and switches it on.
+		$forms                                = Send4_Settings::forms();
+		$forms['contact-form-7:1']['enabled'] = true;
+		update_option( Send4_Settings::FORMS_OPTION, $forms, false );
+
+		// 0.3.0 again: its maybe_upgrade() sees a version that is not its own
+		// and writes 3. Then this version once more.
+		update_option( Send4_Installer::DB_VERSION_OPTION, 3, true );
+
+		Send4_Installer::maybe_upgrade();
+
+		$this->assertTrue( Send4_Settings::forms()['contact-form-7:1']['enabled'] );
+		$this->assertSame( Send4_Installer::DB_VERSION, (int) get_option( Send4_Installer::DB_VERSION_OPTION ) );
+		$this->assertCount( 1, Send4_Logger::entries(), 'Nothing was switched off the second time.' );
+	}
+
+	/**
+	 * The same for a site that started on this version: it never had an older
+	 * version's forms, and a detour through 0.3.0 does not give it any.
+	 *
+	 * @return void
+	 */
+	public function test_a_site_first_installed_on_this_version_is_never_switched_off() {
+		delete_option( Send4_Installer::DB_VERSION_OPTION );
+		delete_option( Send4_Installer::PHONELESS_OPTION );
+
+		Send4_Installer::install();
+
+		update_option( Send4_Settings::FORMS_OPTION, $this->storedForms(), false );
+		update_option( Send4_Installer::DB_VERSION_OPTION, 3, true );
+
+		Send4_Installer::maybe_upgrade();
+
+		$this->assertTrue( Send4_Settings::forms()['contact-form-7:1']['enabled'] );
+		$this->assertSame( array(), Send4_Logger::entries() );
+	}
+
+	/**
+	 * 0.4.0 ran the step and kept no record of it. A site it brought to schema
+	 * 4 gets the record on this update, without the step running again, so the
+	 * email-only form its owner switched on under 0.4.0 stays on: now, and
+	 * after a rollback to 0.3.0 and a second update.
+	 *
+	 * @return void
+	 */
+	public function test_a_site_that_0_4_0_already_updated_gets_the_record_and_keeps_its_forms() {
+		update_option( Send4_Installer::DB_VERSION_OPTION, 4, true );
+		delete_option( Send4_Installer::PHONELESS_OPTION );
+		update_option( Send4_Settings::FORMS_OPTION, $this->storedForms(), false );
+
+		Send4_Installer::maybe_upgrade();
+
+		$this->assertTrue( Send4_Settings::forms()['contact-form-7:1']['enabled'] );
+		$this->assertNotEmpty( get_option( Send4_Installer::PHONELESS_OPTION ) );
+		$this->assertSame( Send4_Installer::DB_VERSION, (int) get_option( Send4_Installer::DB_VERSION_OPTION ) );
+
+		update_option( Send4_Installer::DB_VERSION_OPTION, 3, true );
+
+		Send4_Installer::maybe_upgrade();
+
+		$this->assertTrue( Send4_Settings::forms()['contact-form-7:1']['enabled'] );
+		$this->assertSame( array(), Send4_Logger::entries() );
+	}
+
+	/**
+	 * A site as 0.3.0 left it: schema 3, and no record of a step that version
+	 * did not have.
+	 *
+	 * @return void
+	 */
+	private function beOnAnOlderVersion() {
+		update_option( Send4_Installer::DB_VERSION_OPTION, 3, true );
+		delete_option( Send4_Installer::PHONELESS_OPTION );
 	}
 
 	/**

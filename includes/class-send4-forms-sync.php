@@ -53,15 +53,13 @@ class Send4_Forms_Sync {
 	/**
 	 * Remove the event.
 	 *
+	 * In one pass, for the reason Send4_Cron::unschedule() gives: a loop on
+	 * wp_next_scheduled() does not end when the write changes nothing.
+	 *
 	 * @return void
 	 */
 	public static function unschedule(): void {
-		$timestamp = wp_next_scheduled( self::HOOK );
-
-		while ( false !== $timestamp ) {
-			wp_unschedule_event( $timestamp, self::HOOK );
-			$timestamp = wp_next_scheduled( self::HOOK );
-		}
+		wp_clear_scheduled_hook( self::HOOK );
 	}
 
 	/**

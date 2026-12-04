@@ -15,7 +15,10 @@ defined( 'ABSPATH' ) || exit;
 
 $send4_notice = $admin->current_notice();
 $send4_fields = $descriptor['fields'];
-$send4_mapped = array_filter( array( $form['mapping']['phone'], $form['mapping']['name'], $form['mapping']['email'] ) );
+// Compared as strings and kept unless empty: a WPForms field can have the id
+// "0", which array_filter() alone would drop, listing a mapped field under
+// "Everything else" as well.
+$send4_mapped = array_diff( array_map( 'strval', array( $form['mapping']['phone'], $form['mapping']['name'], $form['mapping']['email'] ) ), array( '' ) );
 $send4_title  = '' !== $descriptor['title'] ? $descriptor['title'] : __( '(untitled form)', 'send4' );
 
 // Send4 takes a lead with only a phone number or only an email address, and
@@ -142,7 +145,8 @@ $send4_bar_account = 'connected' === $send4_bar_state && is_array( $handshake ) 
 							<?php esc_html_e( 'Send4 can only text a number that includes its country code. These checks ask the visitor to fix the number while they are still on the form. Both are off until you turn them on.', 'send4' ); ?>
 						</p>
 
-						<?php if ( '' === (string) $form['mapping']['phone'] ) : ?>
+						<?php // The form as it is now: a mapped field that has since been deleted from it is not a phone field either. ?>
+						<?php if ( '' === (string) $send4_on_form['phone'] ) : ?>
 							<p class="send4-xs send4-muted">
 								<strong><?php esc_html_e( 'No phone field is mapped, so these checks have nothing to run on.', 'send4' ); ?></strong>
 							</p>
@@ -215,7 +219,7 @@ $send4_bar_account = 'connected' === $send4_bar_state && is_array( $handshake ) 
 						</p>
 						<ul class="send4-passthrough">
 							<?php foreach ( $send4_fields as $send4_field ) : ?>
-								<?php if ( in_array( $send4_field['id'], $send4_mapped, true ) ) : ?>
+								<?php if ( in_array( (string) $send4_field['id'], $send4_mapped, true ) ) : ?>
 									<?php continue; ?>
 								<?php endif; ?>
 								<li>

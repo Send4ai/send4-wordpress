@@ -1006,7 +1006,12 @@ body.send4-screen .notice:not(.send4-notice) {
 
 /* ----------------------------------------------------------------- tables */
 
+/* Positioned, so the screen-reader-only labels inside a row (absolutely
+   positioned by WordPress) are measured against the wrapper and scroll with
+   it. Unpositioned, they sat where the table's overflowing part would be and
+   made the whole page scroll sideways on a narrow screen. */
 .send4-table-wrap {
+	position: relative;
 	overflow-x: auto;
 }
 
@@ -1014,6 +1019,13 @@ body.send4-screen .notice:not(.send4-notice) {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 13px;
+}
+
+/* A form key is one word. WordPress lets `code` break anywhere, which on a
+   narrow screen cut a key into pieces of three letters; the wrapper scrolls
+   instead. */
+.send4-table code {
+	white-space: nowrap;
 }
 
 .send4-table th {

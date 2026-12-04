@@ -22,8 +22,23 @@ class Send4_Installer {
 	 * 4: no table change. A form an older version left switched on with an
 	 *    email field and no phone field is switched off (see
 	 *    switch_off_phoneless_forms()).
+	 * 5: no table change. Records that schema 4's step has had its turn (see
+	 *    PHONELESS_OPTION). 0.4.0 ran the step and kept no record of it, and a
+	 *    site already on schema 4 would never have reached install() to write
+	 *    one: the bump is what takes it there, once.
 	 */
-	const DB_VERSION = 4;
+	const DB_VERSION = 5;
+
+	/**
+	 * Set once schema 4's step has had its turn on this site, whether or not
+	 * it found a form to switch off.
+	 *
+	 * Its own record, apart from the schema version, because the version does
+	 * not only go up. A site rolled back to 0.3.0 has it written back to 3,
+	 * and the next update would take that for a first upgrade and switch off
+	 * the email-only forms the owner had switched on in between.
+	 */
+	const PHONELESS_OPTION = 'send4_phoneless_checked';
 
 	/**
 	 * Runs on activation.
@@ -164,9 +179,14 @@ class Send4_Installer {
 		if ( Send4_Queue::table_exists() ) {
 			// With the version it belongs to, so it runs once: an install that
 			// could not record the version would otherwise repeat it on every
-			// request, switching off forms switched on since.
-			if ( $from > 0 && $from < 4 ) {
-				self::switch_off_phoneless_forms();
+			// request, switching off forms switched on since. And once per
+			// site, not once per climb to this version: see PHONELESS_OPTION.
+			if ( ! get_option( self::PHONELESS_OPTION ) ) {
+				if ( $from > 0 && $from < 4 ) {
+					self::switch_off_phoneless_forms();
+				}
+
+				update_option( self::PHONELESS_OPTION, 1, false );
 			}
 
 			update_option( self::DB_VERSION_OPTION, self::DB_VERSION, true );
@@ -197,7 +217,7 @@ class Send4_Installer {
 
 			$mapping = isset( $form['mapping'] ) && is_array( $form['mapping'] ) ? $form['mapping'] : array();
 
-			if ( ! empty( $mapping['phone'] ) || empty( $mapping['email'] ) ) {
+			if ( self::maps( $mapping, 'phone' ) || ! self::maps( $mapping, 'email' ) ) {
 				continue;
 			}
 
@@ -218,6 +238,22 @@ class Send4_Installer {
 			'Forms switched off on update: they were left on without a phone field, which older versions did not send. Switch them on again to email their leads.',
 			array( 'forms' => implode( ', ', $switched ) )
 		);
+	}
+
+	/**
+	 * Whether a stored mapping names a field for this slot.
+	 *
+	 * Asked the way delivery asks, never with empty(): a WPForms field can
+	 * have the id "0", and a form with its phone field mapped to that one was
+	 * sending all along. empty() called it a form with no phone field and
+	 * switched it off.
+	 *
+	 * @param array  $mapping A form's mapping as stored.
+	 * @param string $slot    phone, name or email.
+	 * @return bool
+	 */
+	private static function maps( array $mapping, $slot ): bool {
+		return isset( $mapping[ $slot ] ) && is_scalar( $mapping[ $slot ] ) && '' !== (string) $mapping[ $slot ];
 	}
 
 	/**

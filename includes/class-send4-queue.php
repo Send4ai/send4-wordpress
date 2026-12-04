@@ -469,6 +469,33 @@ class Send4_Queue {
 	}
 
 	/**
+	 * How many rows requeue() would move for this client.
+	 *
+	 * What a button that offers to resend may promise. The totals by status
+	 * also hold the rows set aside from an earlier connection, which belong to
+	 * another API client and are never sent under this one.
+	 *
+	 * @param string $client_id The current connection's client id.
+	 * @return int
+	 */
+	public static function resendable( $client_id ): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$count = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM %i WHERE status IN (%s, %s) AND client_id IN (%s, '')",
+				self::table(),
+				self::STATUS_FAILED,
+				self::STATUS_PERMANENT,
+				(string) $client_id
+			)
+		);
+
+		return (int) $count;
+	}
+
+	/**
 	 * Is anything still waiting to be delivered?
 	 *
 	 * @return bool

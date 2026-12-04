@@ -55,7 +55,7 @@ class Send4_Privacy {
 			return;
 		}
 
-		$content = '<p>' . __( 'When you submit a form on this site that is connected to Send4, the phone number, name and email address you entered, together with your other answers and this site\'s address, are sent to Send4 (send4.ai) so that we can follow up with you by text message. If Send4 cannot be reached at that moment, the submission is stored on this site and retried for up to about a day and a half; undeliverable submissions are deleted after seven days.', 'send4' ) . '</p>';
+		$content = '<p>' . __( 'When you submit a form on this site that is connected to Send4, the phone number, name and email address you entered, together with your other answers and this site\'s address, are sent to Send4 (send4.ai) so that we can follow up with you by text message or email. If Send4 cannot be reached at that moment, the submission is stored on this site and retried for up to about a day and a half; undeliverable submissions are deleted after seven days.', 'send4' ) . '</p>';
 
 		wp_add_privacy_policy_content( __( 'Send4', 'send4' ), wp_kses_post( wpautop( $content, false ) ) );
 	}

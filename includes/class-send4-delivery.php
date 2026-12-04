@@ -423,8 +423,16 @@ class Send4_Delivery {
 	 * @return void
 	 */
 	private static function unschedule_when_idle(): void {
-		if ( ! Send4_Queue::has_pending() ) {
-			Send4_Cron::unschedule();
+		if ( Send4_Queue::has_pending() ) {
+			return;
 		}
+
+		Send4_Cron::unschedule();
+
+		// Asked again once the event is gone. A submission on another request
+		// can queue its lead between the question above and the removal: it
+		// found the event still scheduled, added none, and its lead would then
+		// wait for the daily sweep instead of a minute.
+		Send4_Cron::ensure_scheduled_if_pending();
 	}
 }
