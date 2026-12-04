@@ -22,8 +22,12 @@ class Send4_Installer {
 	 * 4: no table change. A form an older version left switched on with an
 	 *    email field and no phone field is switched off (see
 	 *    switch_off_phoneless_forms()).
+	 * 5: no table change. Records that schema 4's step has had its turn (see
+	 *    PHONELESS_OPTION). 0.4.0 ran the step and kept no record of it, and a
+	 *    site already on schema 4 would never have reached install() to write
+	 *    one: the bump is what takes it there, once.
 	 */
-	const DB_VERSION = 4;
+	const DB_VERSION = 5;
 
 	/**
 	 * Set once schema 4's step has had its turn on this site, whether or not

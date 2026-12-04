@@ -259,6 +259,33 @@ class Send4_Installer_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * 0.4.0 ran the step and kept no record of it. A site it brought to schema
+	 * 4 gets the record on this update, without the step running again, so the
+	 * email-only form its owner switched on under 0.4.0 stays on: now, and
+	 * after a rollback to 0.3.0 and a second update.
+	 *
+	 * @return void
+	 */
+	public function test_a_site_that_0_4_0_already_updated_gets_the_record_and_keeps_its_forms() {
+		update_option( Send4_Installer::DB_VERSION_OPTION, 4, true );
+		delete_option( Send4_Installer::PHONELESS_OPTION );
+		update_option( Send4_Settings::FORMS_OPTION, $this->storedForms(), false );
+
+		Send4_Installer::maybe_upgrade();
+
+		$this->assertTrue( Send4_Settings::forms()['contact-form-7:1']['enabled'] );
+		$this->assertNotEmpty( get_option( Send4_Installer::PHONELESS_OPTION ) );
+		$this->assertSame( Send4_Installer::DB_VERSION, (int) get_option( Send4_Installer::DB_VERSION_OPTION ) );
+
+		update_option( Send4_Installer::DB_VERSION_OPTION, 3, true );
+
+		Send4_Installer::maybe_upgrade();
+
+		$this->assertTrue( Send4_Settings::forms()['contact-form-7:1']['enabled'] );
+		$this->assertSame( array(), Send4_Logger::entries() );
+	}
+
+	/**
 	 * A site as 0.3.0 left it: schema 3, and no record of a step that version
 	 * did not have.
 	 *
