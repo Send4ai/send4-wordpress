@@ -145,7 +145,8 @@ $send4_bar_account = 'connected' === $send4_bar_state && is_array( $handshake ) 
 							<?php esc_html_e( 'Send4 can only text a number that includes its country code. These checks ask the visitor to fix the number while they are still on the form. Both are off until you turn them on.', 'send4' ); ?>
 						</p>
 
-						<?php if ( '' === (string) $form['mapping']['phone'] ) : ?>
+						<?php // The form as it is now: a mapped field that has since been deleted from it is not a phone field either. ?>
+						<?php if ( '' === (string) $send4_on_form['phone'] ) : ?>
 							<p class="send4-xs send4-muted">
 								<strong><?php esc_html_e( 'No phone field is mapped, so these checks have nothing to run on.', 'send4' ); ?></strong>
 							</p>

@@ -470,6 +470,28 @@ class Send4_Flow_Reach_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * The mapping screen's note about the phone checks goes by the fields the
+	 * form has now. A mapped phone field that was since deleted from the form
+	 * left the checks with nothing to run on and the note unsaid.
+	 *
+	 * @return void
+	 */
+	public function test_the_mapping_screen_says_when_the_mapped_phone_field_is_gone() {
+		$this->enableForm(
+			$this->form_key,
+			array(
+				'phone' => 'a-deleted-field',
+				'email' => 'your-email',
+			)
+		);
+		$this->cache( array() );
+
+		$_GET['form'] = $this->form_key;
+
+		$this->assertStringContainsString( 'No phone field is mapped, so these checks have nothing to run on.', $this->render() );
+	}
+
+	/**
 	 * One handshake row, as Send4 sends it.
 	 *
 	 * @param string      $name     Flow name.
