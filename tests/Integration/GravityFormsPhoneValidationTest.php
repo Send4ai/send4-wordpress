@@ -248,4 +248,60 @@ class Send4_Gravity_Forms_Phone_Validation_Test extends Send4_Test_Case {
 
 		$this->assertFalse( apply_filters( 'gform_field_validation', $valid, self::BAD_PHONE, $form, $as_object ? (object) $field : $field )['is_valid'] );
 	}
+
+	/**
+	 * The same deadlock from a Single Line Text field with an Input Mask: a
+	 * mask such as (999) 999-9999 drops the + as it is typed, so with Send4's
+	 * check on as well no number could pass. The mask wins and the log says
+	 * so once; a mask that opens with + is still checked.
+	 *
+	 * @dataProvider fieldShapeProvider
+	 *
+	 * @param bool $as_object Pass the field as an object.
+	 * @return void
+	 */
+	public function test_a_field_whose_mask_cannot_hold_a_country_code_is_left_to_gravity_forms( $as_object ) {
+		$this->enableChecking();
+		Send4_Logger::clear();
+
+		$form  = $this->fixture( 'gravityforms/form.php' );
+		$field = array(
+			'id'             => 2,
+			'label'          => 'Phone',
+			'type'           => 'text',
+			'inputMask'      => true,
+			'inputMaskValue' => '(999) 999-9999',
+		);
+
+		$valid = array(
+			'is_valid' => true,
+			'message'  => '',
+		);
+
+		$this->assertSame( $valid, apply_filters( 'gform_field_validation', $valid, '(415) 555-0132', $form, $as_object ? (object) $field : $field ) );
+		$this->assertSame( $valid, apply_filters( 'gform_field_validation', $valid, '(415) 555-0133', $form, $as_object ? (object) $field : $field ) );
+
+		$warnings = array_values(
+			array_filter(
+				Send4_Logger::entries(),
+				static function ( $entry ) {
+					return 'warning' === $entry['level'];
+				}
+			)
+		);
+
+		$this->assertCount( 1, $warnings, 'The warning is logged once, not per submission.' );
+		$this->assertStringContainsString( 'Input Mask', $warnings[0]['message'] );
+		$this->assertSame( '2', $warnings[0]['context']['field'] );
+
+		// A mask that opens with +, and a mask that is filled in but switched off.
+		foreach ( array(
+			array( 'inputMaskValue' => '+999 999 99999' ),
+			array( 'inputMask' => false ),
+		) as $change ) {
+			$checked = array_merge( $field, $change );
+
+			$this->assertFalse( apply_filters( 'gform_field_validation', $valid, self::BAD_PHONE, $form, $as_object ? (object) $checked : $checked )['is_valid'] );
+		}
+	}
 }

@@ -220,6 +220,112 @@ class Send4_Phone_Field_Enqueue_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * A WPForms text field with an Input Mask keeps the mask and gets no
+	 * picker: the mask's script rewrites or refuses the number the picker
+	 * writes. Said in the log once, not on every page view.
+	 *
+	 * @return void
+	 */
+	public function test_a_masked_wpforms_field_gets_no_picker() {
+		$post_id = self::factory()->post->create(
+			array(
+				'post_type'   => 'wpforms',
+				'post_status' => 'publish',
+			)
+		);
+
+		wp_update_post(
+			array(
+				'ID'           => $post_id,
+				'post_content' => wpforms_encode(
+					array(
+						'id'       => (string) $post_id,
+						'fields'   => array(
+							'1' => array(
+								'id'         => '1',
+								'type'       => 'text',
+								'label'      => 'Phone',
+								'input_mask' => '(999) 999-9999',
+							),
+						),
+						'settings' => array( 'form_title' => 'Roof quote' ),
+					)
+				),
+			)
+		);
+
+		$this->enableForm( 'wpforms:' . $post_id, array( 'phone' => '1' ) );
+		Send4_Settings::update_form( 'wpforms:' . $post_id, array( 'phone_field' => array( 'picker' => true ) ) );
+		Send4_Logger::clear();
+
+		foreach ( array( 1, 2 ) as $view ) {
+			ob_start();
+			wpforms_display( $post_id );
+			ob_end_clean();
+		}
+
+		$this->assertNull( Send4_Phone_Field::config(), 'No target: the mask and the picker would fight over the field.' );
+		$this->assertFalse( wp_script_is( Send4_Phone_Field::HANDLE, 'enqueued' ) );
+
+		$warnings = array_values(
+			array_filter(
+				Send4_Logger::entries(),
+				static function ( $entry ) {
+					return 'warning' === $entry['level'];
+				}
+			)
+		);
+
+		$this->assertCount( 1, $warnings, 'Said once a day, not on every page view.' );
+		$this->assertStringContainsString( 'picker', $warnings[0]['message'] );
+		$this->assertSame( 'wpforms:' . $post_id, $warnings[0]['context']['form'] );
+	}
+
+	/**
+	 * And a Gravity Forms text field with an Input Mask, for the same reason.
+	 *
+	 * @dataProvider fieldShapeProvider
+	 *
+	 * @param bool $as_object Pass the fields as objects.
+	 * @return void
+	 */
+	public function test_a_masked_gravity_forms_field_gets_no_picker( $as_object ) {
+		$this->enableForm( 'gravityforms:7', array( 'phone' => '2' ) );
+		Send4_Settings::update_form( 'gravityforms:7', array( 'phone_field' => array( 'picker' => true ) ) );
+		Send4_Logger::clear();
+
+		$form = $this->fixture( 'gravityforms/form.php' );
+
+		foreach ( $form['fields'] as $index => $field ) {
+			if ( 2 === $field['id'] ) {
+				$field['type']           = 'text';
+				$field['inputMask']      = true;
+				$field['inputMaskValue'] = '(999) 999-9999';
+			}
+
+			$form['fields'][ $index ] = $as_object ? (object) $field : $field;
+		}
+
+		do_action( 'gform_enqueue_scripts', $form, false );
+		do_action( 'gform_enqueue_scripts', $form, false );
+
+		$this->assertNull( Send4_Phone_Field::config() );
+
+		$warnings = array_values(
+			array_filter(
+				Send4_Logger::entries(),
+				static function ( $entry ) {
+					return 'warning' === $entry['level'];
+				}
+			)
+		);
+
+		$this->assertCount( 1, $warnings, 'Said once a day, not on every page view.' );
+		$this->assertStringContainsString( 'Input Mask', $warnings[0]['message'] );
+		$this->assertSame( '2', $warnings[0]['context']['field'] );
+	}
+
+	/**
 	 * Gravity Forms and Elementor Pro, through their documented render hooks.
 	 *
 	 * @return void

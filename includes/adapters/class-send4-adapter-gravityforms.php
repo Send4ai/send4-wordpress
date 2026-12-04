@@ -29,6 +29,11 @@ class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating
 	const US_FORMAT_NOTICE = 'send4_gf_us_phone_';
 
 	/**
+	 * The same for a field with an input mask.
+	 */
+	const MASK_NOTICE = 'send4_gf_mask_';
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function slug(): string {
@@ -158,6 +163,17 @@ class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating
 			return $result;
 		}
 
+		// The same deadlock from a Single Line Text field with an Input Mask
+		// that cannot begin with +: the mask drops the country code as it is
+		// typed, and Send4 would then refuse every number.
+		$mask = $this->mask_of( $field );
+
+		if ( '' !== $mask && '+' !== $mask[0] ) {
+			$this->report_mask( $form_key, $field_id );
+
+			return $result;
+		}
+
 		$message = $guard->reject( $form_key, $value );
 
 		if ( '' === $message ) {
@@ -232,6 +248,79 @@ class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating
 			$picker
 				? 'The country picker is off for this field: its Gravity Forms phone format is "standard", which only accepts US numbers written (###) ###-#### and would refuse the number the picker sends. Switch the field to "international" to use the picker.'
 				: 'Phone validation is off for this field: its Gravity Forms phone format is "standard", which only accepts US numbers without a country code. Switch the field to "international" to let Send4 check numbers.',
+			array(
+				'form'  => $form_key,
+				'field' => $field_id,
+			)
+		);
+	}
+
+	/**
+	 * The input mask Gravity Forms holds this field to, or '' for none.
+	 *
+	 * A Single Line Text field's "Input Mask" setting: `inputMask` switches it
+	 * on and `inputMaskValue` is the pattern, where 9, a and * stand for what
+	 * may be typed and every other character is a literal. Gravity Forms
+	 * applies none to a field shown as a password input.
+	 *
+	 * @param mixed $field GF_Field, or an array in older releases.
+	 * @return string
+	 */
+	private function mask_of( $field ): string {
+		$mask = $this->read( $field, 'inputMaskValue' );
+
+		if ( empty( $this->read( $field, 'inputMask' ) ) || ! is_scalar( $mask ) || ! empty( $this->read( $field, 'enablePasswordInput' ) ) ) {
+			return '';
+		}
+
+		return trim( (string) $mask );
+	}
+
+	/**
+	 * Does one of a form's fields, by id, have an input mask?
+	 *
+	 * @param array  $form     The form definition.
+	 * @param string $field_id Field id.
+	 * @return bool False as well when the form has no such field.
+	 */
+	public function field_is_masked( array $form, $field_id ): bool {
+		if ( '' === (string) $field_id || empty( $form['fields'] ) || ! is_array( $form['fields'] ) ) {
+			return false;
+		}
+
+		foreach ( $form['fields'] as $field ) {
+			if ( (string) $this->read( $field, 'id' ) === (string) $field_id ) {
+				return '' !== $this->mask_of( $field );
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Say, once a day per field, that one of the phone checks is off for it
+	 * because of its input mask.
+	 *
+	 * @param string $form_key Form key.
+	 * @param string $field_id Field id.
+	 * @param string $check    `validation`, or `picker` for the country picker.
+	 * @return void
+	 */
+	public function report_mask( $form_key, $field_id, $check = 'validation' ): void {
+		$picker = 'picker' === $check;
+		$flag   = self::MASK_NOTICE . md5( $form_key . '|' . $field_id . ( $picker ? '|picker' : '' ) );
+
+		if ( get_transient( $flag ) ) {
+			return;
+		}
+
+		set_transient( $flag, 1, DAY_IN_SECONDS );
+
+		Send4_Logger::log(
+			'warning',
+			$picker
+				? 'The country picker is off for this field: it has a Gravity Forms Input Mask, which would rewrite or refuse the number the picker sends. Turn the field\'s Input Mask off to use the picker.'
+				: 'Phone validation is off for this field: its Gravity Forms Input Mask does not begin with +, so it cannot hold a country code and every number would be refused. Turn the field\'s Input Mask off to let Send4 check numbers.',
 			array(
 				'form'  => $form_key,
 				'field' => $field_id,

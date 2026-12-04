@@ -61,6 +61,12 @@ class Send4_Adapter_Wpforms implements Send4_Form_Adapter, Send4_Validating_Adap
 	private array $entries = array();
 
 	/**
+	 * Transient that remembers a masked phone field was already reported, so
+	 * the warning lands in the log once a day rather than on every submission.
+	 */
+	const MASK_NOTICE = 'send4_wpf_mask_';
+
+	/**
 	 * The post statuses a form has while it exists: WPForms publishes a form
 	 * when it is saved, and a draft is one that was imported or set aside.
 	 * Trashed forms are not forms, in the list or when looked up by id.
@@ -281,6 +287,18 @@ class Send4_Adapter_Wpforms implements Send4_Form_Adapter, Send4_Validating_Adap
 			return $errors;
 		}
 
+		// An input mask that cannot begin with + keeps the country code out of
+		// the field as it is typed, and Send4 accepts only numbers that have
+		// one: with both on no number could pass, and the form would refuse
+		// every visitor over a field they cannot fix. The owner chose the mask
+		// on the field, so it wins, as it does for Fluent Forms and Ninja
+		// Forms, and the log says why Send4 is not checking.
+		if ( $this->mask_refuses_plus( $this->field_mask( $form_data, $field_id ) ) ) {
+			$this->report_mask( $form_key, $field_id );
+
+			return $errors;
+		}
+
 		$message = $guard->reject( $form_key, isset( $fields[ $field_id ] ) ? $fields[ $field_id ] : '' );
 
 		if ( '' !== $message ) {
@@ -288,6 +306,81 @@ class Send4_Adapter_Wpforms implements Send4_Form_Adapter, Send4_Validating_Adap
 		}
 
 		return $errors;
+	}
+
+	/**
+	 * The input mask on one of a form's fields, or '' when it has none.
+	 *
+	 * WPForms Lite has no Phone field, so a Lite site collects numbers in a
+	 * Single Line Text field, and that field's Advanced tab offers an Input
+	 * Mask: stored as `input_mask`, drawn with the Inputmask library.
+	 *
+	 * @param mixed  $form_data The form definition.
+	 * @param string $field_id  Field id.
+	 * @return string
+	 */
+	public function field_mask( $form_data, $field_id ): string {
+		if ( ! is_array( $form_data ) || empty( $form_data['fields'] ) || ! is_array( $form_data['fields'] ) ) {
+			return '';
+		}
+
+		$field = isset( $form_data['fields'][ $field_id ] ) ? $form_data['fields'][ $field_id ] : null;
+
+		if ( ! is_array( $field ) || ! isset( $field['input_mask'] ) || ! is_scalar( $field['input_mask'] ) ) {
+			return '';
+		}
+
+		return trim( (string) $field['input_mask'] );
+	}
+
+	/**
+	 * Does this mask keep a country code out of the field?
+	 *
+	 * In an Inputmask pattern 9, a and * stand for what may be typed and any
+	 * other character is a literal the library puts in itself, so a pattern
+	 * that opens with + always yields a number that opens with one. Any other
+	 * pattern does not, and neither does one of WPForms' prefixed kinds
+	 * (alias:, date:, regex:), whose answer cannot be read off the pattern:
+	 * standing aside there costs a check, never a lead.
+	 *
+	 * @param string $mask The field's mask.
+	 * @return bool
+	 */
+	private function mask_refuses_plus( $mask ): bool {
+		return '' !== $mask && '+' !== $mask[0];
+	}
+
+	/**
+	 * Say, once a day per field, that one of the phone checks is off for it.
+	 *
+	 * @param string $form_key Form key.
+	 * @param string $field_id Field id.
+	 * @param string $check    `validation`, or `picker` for the country picker.
+	 * @return void
+	 */
+	public function report_mask( $form_key, $field_id, $check = 'validation' ): void {
+		$picker = 'picker' === $check;
+
+		// The two are reported apart: a field can have either check on, and one
+		// warning a day must not swallow the other.
+		$flag = self::MASK_NOTICE . md5( $form_key . '|' . $field_id . ( $picker ? '|picker' : '' ) );
+
+		if ( get_transient( $flag ) ) {
+			return;
+		}
+
+		set_transient( $flag, 1, DAY_IN_SECONDS );
+
+		Send4_Logger::log(
+			'warning',
+			$picker
+				? 'The country picker is off for this field: it has a WPForms Input Mask, which would rewrite or refuse the number the picker sends. Clear the field\'s Input Mask to use the picker.'
+				: 'Phone validation is off for this field: its WPForms Input Mask does not begin with +, so it cannot hold a country code and every number would be refused. Clear the field\'s Input Mask to let Send4 check numbers.',
+			array(
+				'form'  => $form_key,
+				'field' => $field_id,
+			)
+		);
 	}
 
 	/**
