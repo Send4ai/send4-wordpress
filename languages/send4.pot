@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T14:26:48+00:00\n"
+"POT-Creation-Date: 2026-12-04T11:02:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: send4\n"
@@ -92,7 +92,7 @@ msgstr ""
 
 #. translators: %s: Send4 account name.
 #: admin/views/connection.php:99
-#: includes/class-send4-admin.php:443
+#: includes/class-send4-admin.php:445
 #, php-format
 msgid "Connected to %s."
 msgstr ""
@@ -184,47 +184,69 @@ msgstr ""
 msgid "Listening for"
 msgstr ""
 
-#: admin/views/connection.php:231
+#: admin/views/connection.php:217
+msgid "Reaches the lead by"
+msgstr ""
+
+#: admin/views/connection.php:232
 msgid "Every form on this site"
 msgstr ""
 
-#: admin/views/connection.php:242
-msgid "Choose which forms to send →"
+#: admin/views/connection.php:245
+msgid "Text"
+msgstr ""
+
+#: admin/views/connection.php:247
+#: admin/views/mapping.php:125
+#: includes/class-send4-privacy.php:122
+msgid "Email"
 msgstr ""
 
 #: admin/views/connection.php:250
-msgid "Sending to"
+msgid "Neither: this flow starts no conversation"
 msgstr ""
 
-#: admin/views/connection.php:252
-msgid "submissions and credentials only ever go to Send4."
-msgstr ""
-
-#: admin/views/connection.php:258
-msgid "What you'll unlock"
-msgstr ""
-
-#: admin/views/connection.php:260
-msgid "Every form submission handed straight to a flow"
-msgstr ""
-
-#: admin/views/connection.php:261
-msgid "Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms"
+#: admin/views/connection.php:253
+msgid "Not known"
 msgstr ""
 
 #: admin/views/connection.php:262
+msgid "Choose which forms to send →"
+msgstr ""
+
+#: admin/views/connection.php:270
+msgid "Sending to"
+msgstr ""
+
+#: admin/views/connection.php:272
+msgid "submissions and credentials only ever go to Send4."
+msgstr ""
+
+#: admin/views/connection.php:278
+msgid "What you'll unlock"
+msgstr ""
+
+#: admin/views/connection.php:280
+msgid "Every form submission handed straight to a flow"
+msgstr ""
+
+#: admin/views/connection.php:281
+msgid "Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms"
+msgstr ""
+
+#: admin/views/connection.php:282
 msgid "AI replies that qualify the lead over SMS, and email from the same flow"
 msgstr ""
 
-#: admin/views/connection.php:263
+#: admin/views/connection.php:283
 msgid "Nothing lost when Send4 is briefly unreachable"
 msgstr ""
 
-#: admin/views/connection.php:273
+#: admin/views/connection.php:293
 msgid "New to Send4?"
 msgstr ""
 
-#: admin/views/connection.php:275
+#: admin/views/connection.php:295
 msgid "Read the setup guide →"
 msgstr ""
 
@@ -424,7 +446,7 @@ msgstr ""
 
 #: admin/views/dashboard.php:342
 #: includes/class-send4-admin-dashboard.php:99
-#: includes/class-send4-admin.php:945
+#: includes/class-send4-admin.php:965
 msgid "Failed"
 msgstr ""
 
@@ -466,17 +488,17 @@ msgid "No form plugins detected."
 msgstr ""
 
 #: admin/views/dashboard.php:455
-#: admin/views/forms.php:143
+#: admin/views/forms.php:145
 msgid "On"
 msgstr ""
 
 #: admin/views/dashboard.php:458
-#: admin/views/forms.php:173
+#: admin/views/forms.php:197
 msgid "Set up"
 msgstr ""
 
 #: admin/views/dashboard.php:461
-#: admin/views/forms.php:155
+#: admin/views/forms.php:179
 msgid "Off"
 msgstr ""
 
@@ -519,7 +541,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: admin/views/forms.php:19
-#: admin/views/mapping.php:36
+#: admin/views/mapping.php:43
 #: includes/class-send4-admin.php:94
 #: includes/class-send4-admin.php:95
 msgid "Forms & Triggers"
@@ -534,7 +556,7 @@ msgid "Connect Send4"
 msgstr ""
 
 #: admin/views/forms.php:52
-#: admin/views/mapping.php:51
+#: admin/views/mapping.php:58
 msgid "Forms & triggers"
 msgstr ""
 
@@ -586,42 +608,56 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: admin/views/forms.php:126
+#: admin/views/forms.php:127
+#: admin/views/forms.php:128
+#: includes/class-send4-connection.php:368
 msgid "(untitled)"
 msgstr ""
 
 #. translators: %s: form title.
-#: admin/views/forms.php:131
+#: admin/views/forms.php:133
 #, php-format
 msgid "“%s”"
 msgstr ""
 
-#: admin/views/forms.php:145
+#: admin/views/forms.php:147
 msgid "Checks phone"
 msgstr ""
 
-#: admin/views/forms.php:148
+#: admin/views/forms.php:150
 msgid "Email only"
 msgstr ""
 
-#: admin/views/forms.php:149
-msgid "No phone field is mapped: its flow has to email the lead."
+#. translators: %s: name of the flow in Send4.
+#: admin/views/forms.php:157
+#, php-format
+msgid "“%s” texts its leads, and no phone field is mapped."
 msgstr ""
 
-#: admin/views/forms.php:152
-msgid "No flow is listening for this form."
-msgstr ""
-
-#: admin/views/forms.php:160
-#: includes/class-send4-admin.php:947
-msgid "No submissions yet"
+#. translators: %s: name of the flow in Send4.
+#: admin/views/forms.php:167
+#, php-format
+msgid "“%s” emails its leads, and no email field is mapped."
 msgstr ""
 
 #: admin/views/forms.php:173
+msgid "No phone field is mapped: its flow has to reach the lead by email."
+msgstr ""
+
+#: admin/views/forms.php:176
+msgid "No flow is listening for this form."
+msgstr ""
+
+#: admin/views/forms.php:184
+#: includes/class-send4-admin.php:967
+msgid "No submissions yet"
+msgstr ""
+
+#: admin/views/forms.php:197
 msgid "Edit fields"
 msgstr ""
 
-#: admin/views/forms.php:181
+#: admin/views/forms.php:205
 msgid "Turn off"
 msgstr ""
 
@@ -629,127 +665,118 @@ msgstr ""
 msgid "(untitled form)"
 msgstr ""
 
-#: admin/views/mapping.php:66
+#: admin/views/mapping.php:73
 msgid "This form has no fields Send4 can read yet. Add a field and reload."
 msgstr ""
 
-#: admin/views/mapping.php:79
+#: admin/views/mapping.php:86
 msgid "Who is this lead?"
 msgstr ""
 
-#: admin/views/mapping.php:81
-msgid "Send4 texts a phone number and emails an address, so map at least one of them. With both mapped, your flow decides which it uses."
+#: admin/views/mapping.php:88
+msgid "Send4 texts a phone number and emails an address, so map at least one of them. Which one it uses is set in the flow's WordPress trigger in Send4."
 msgstr ""
 
-#: admin/views/mapping.php:86
-msgid "No phone field is mapped, so Send4 has only an email address for these leads. A flow that starts by texting them reaches nobody: check that the flow for this form sends an email."
-msgstr ""
-
-#: admin/views/mapping.php:91
+#: admin/views/mapping.php:98
 msgid "Phone number"
 msgstr ""
 
-#: admin/views/mapping.php:93
-#: admin/views/mapping.php:109
-#: admin/views/mapping.php:120
+#: admin/views/mapping.php:100
+#: admin/views/mapping.php:116
+#: admin/views/mapping.php:127
 msgid "— not mapped —"
 msgstr ""
 
-#: admin/views/mapping.php:101
+#: admin/views/mapping.php:108
 msgid "The number Send4 texts. Leave it unmapped when the form only asks for an email address."
 msgstr ""
 
-#: admin/views/mapping.php:107
+#: admin/views/mapping.php:114
 #: includes/class-send4-privacy.php:121
 msgid "Name"
 msgstr ""
 
-#: admin/views/mapping.php:118
-#: includes/class-send4-privacy.php:122
-msgid "Email"
-msgstr ""
-
-#: admin/views/mapping.php:127
-msgid "The address Send4 emails."
-msgstr ""
-
-#: admin/views/mapping.php:133
-msgid "Check the phone number"
-msgstr ""
-
-#: admin/views/mapping.php:135
-msgid "Send4 can only text a number that includes its country code. These checks ask the visitor to fix the number while they are still on the form. Both are off until you turn them on."
+#: admin/views/mapping.php:134
+msgid "The address Send4 emails, from a mailbox you connect in Send4."
 msgstr ""
 
 #: admin/views/mapping.php:140
+msgid "Check the phone number"
+msgstr ""
+
+#: admin/views/mapping.php:142
+msgid "Send4 can only text a number that includes its country code. These checks ask the visitor to fix the number while they are still on the form. Both are off until you turn them on."
+msgstr ""
+
+#: admin/views/mapping.php:147
 msgid "No phone field is mapped, so these checks have nothing to run on."
 msgstr ""
 
-#: admin/views/mapping.php:146
+#: admin/views/mapping.php:153
 msgid "This phone field uses the Gravity Forms \"Standard\" format, which only accepts US numbers written (###) ###-####. Neither check below runs on it: Gravity Forms would refuse every number they let through. To use them, set the field's Phone Format to International in Gravity Forms."
 msgstr ""
 
-#: admin/views/mapping.php:153
+#: admin/views/mapping.php:160
 msgid "Add a country picker to the phone field"
 msgstr ""
 
-#: admin/views/mapping.php:156
+#: admin/views/mapping.php:163
 msgid "The visitor chooses their country from a list, and the number is sent with its country code already on it."
 msgstr ""
 
-#: admin/views/mapping.php:161
+#: admin/views/mapping.php:168
 msgid "Country selected to start with"
 msgstr ""
 
-#: admin/views/mapping.php:163
+#: admin/views/mapping.php:170
 msgid "— none: the visitor chooses —"
 msgstr ""
 
-#: admin/views/mapping.php:171
+#: admin/views/mapping.php:178
 msgid "Pick the country most of your visitors call from. Left empty, the site language's country is used when it has one. A wrong guess is worse than none: the picker limits the number to that country's length."
 msgstr ""
 
-#: admin/views/mapping.php:178
+#: admin/views/mapping.php:185
 msgid "Refuse a submission whose phone number has no country code"
 msgstr ""
 
-#: admin/views/mapping.php:181
+#: admin/views/mapping.php:188
 msgid "The visitor sees a message and cannot send the form until the number starts with + and a country code. Turn this on knowing the trade: a refused visitor who gives up is a lead you never see, and it is not counted anywhere except the activity log. Visitors whose browser runs no JavaScript get no picker, so they will be asked to type the country code themselves. An empty, optional phone field is never refused."
 msgstr ""
 
-#: admin/views/mapping.php:186
+#: admin/views/mapping.php:193
 msgid "If your site uses a page cache, clear it after changing these, or cached pages keep the old setting."
 msgstr ""
 
-#: admin/views/mapping.php:191
+#: admin/views/mapping.php:198
 msgid "Turn it on"
 msgstr ""
 
-#: admin/views/mapping.php:194
+#: admin/views/mapping.php:201
 msgid "Send submissions from this form to Send4"
 msgstr ""
 
-#: admin/views/mapping.php:197
+#: admin/views/mapping.php:204
 msgid "Discard"
 msgstr ""
 
-#: admin/views/mapping.php:198
+#: admin/views/mapping.php:205
 msgid "Save changes"
 msgstr ""
 
-#: admin/views/mapping.php:205
+#: admin/views/mapping.php:212
 msgid "Everything else"
 msgstr ""
 
-#: admin/views/mapping.php:207
+#: admin/views/mapping.php:214
 msgid "Every other field the visitor fills in is sent as context for the AI assistant, so it can answer questions about what the person asked for. Password and card-payment fields are left out."
 msgstr ""
 
-#: admin/views/mapping.php:223
+#: admin/views/mapping.php:230
 msgid "Bind a flow"
 msgstr ""
 
-#: admin/views/mapping.php:225
+#: admin/views/mapping.php:232
 msgid "Paste this form key into the flow's WordPress trigger in Send4 to bind it to this form. Leave the trigger blank to catch every form on the site."
 msgstr ""
 
@@ -780,12 +807,12 @@ msgid "Elementor form"
 msgstr ""
 
 #: includes/class-send4-admin-dashboard.php:84
-#: includes/class-send4-admin.php:937
+#: includes/class-send4-admin.php:957
 msgid "Delivered"
 msgstr ""
 
 #: includes/class-send4-admin-dashboard.php:89
-#: includes/class-send4-admin.php:939
+#: includes/class-send4-admin.php:959
 msgid "Already received"
 msgstr ""
 
@@ -840,8 +867,8 @@ msgid "Settings"
 msgstr ""
 
 #: includes/class-send4-admin.php:345
-#: includes/class-send4-admin.php:601
-#: includes/class-send4-admin.php:697
+#: includes/class-send4-admin.php:603
+#: includes/class-send4-admin.php:706
 msgid "That form no longer exists."
 msgstr ""
 
@@ -849,136 +876,133 @@ msgstr ""
 msgid "Back to forms"
 msgstr ""
 
-#: includes/class-send4-admin.php:369
-#: includes/class-send4-admin.php:847
+#: includes/class-send4-admin.php:371
+#: includes/class-send4-admin.php:856
 msgid "You do not have permission to configure Send4."
 msgstr ""
 
-#: includes/class-send4-admin.php:400
+#: includes/class-send4-admin.php:402
 msgid "That is not a Send4 client secret. Copy it again from your API key in Send4."
 msgstr ""
 
-#: includes/class-send4-admin.php:408
+#: includes/class-send4-admin.php:410
 msgid "Both the client ID and the client secret are required."
-msgstr ""
-
-#. translators: %s: why Send4 refused, e.g. "Send4 rejected these credentials."
-#: includes/class-send4-admin.php:432
-#, php-format
-msgid "%s The new credentials were not saved; this site is still using the ones it had."
 msgstr ""
 
 #. translators: %s: why Send4 refused, e.g. "Send4 rejected these credentials."
 #: includes/class-send4-admin.php:434
 #, php-format
+msgid "%s The new credentials were not saved; this site is still using the ones it had."
+msgstr ""
+
+#. translators: %s: why Send4 refused, e.g. "Send4 rejected these credentials."
+#: includes/class-send4-admin.php:436
+#, php-format
 msgid "%s The credentials were not saved."
 msgstr ""
 
-#: includes/class-send4-admin.php:499
+#: includes/class-send4-admin.php:501
 msgid "That connection did not start here. Try connecting again."
 msgstr ""
 
 #. translators: 1: Send4 account name, 2: number of flows.
-#: includes/class-send4-admin.php:544
+#: includes/class-send4-admin.php:546
 #, php-format
 msgid "Connected to %1$s. %2$d flow is listening for WordPress forms."
 msgid_plural "Connected to %1$s. %2$d flows are listening for WordPress forms."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-send4-admin.php:582
+#: includes/class-send4-admin.php:584
 msgid "Disconnected from Send4. Your field mappings were kept."
 msgstr ""
 
-#: includes/class-send4-admin.php:646
+#: includes/class-send4-admin.php:648
 msgid "Pick the field that holds the phone number or the email address before enabling this form. Send4 texts a number and emails an address, so a submission with neither has nobody to reach."
 msgstr ""
 
-#: includes/class-send4-admin.php:669
+#: includes/class-send4-admin.php:671
 msgid "Form saved. It is not sending to Send4."
 msgstr ""
 
-#: includes/class-send4-admin.php:673
-msgid "Form saved and enabled. No phone field is mapped, so Send4 can only email these leads: check that this form's flow sends an email."
-msgstr ""
-
-#: includes/class-send4-admin.php:675
+#: includes/class-send4-admin.php:684
+#: includes/class-send4-admin.php:687
 msgid "Form saved and enabled."
 msgstr ""
 
-#: includes/class-send4-admin.php:703
+#: includes/class-send4-admin.php:712
 msgid "Form disabled."
 msgstr ""
 
-#: includes/class-send4-admin.php:748
+#: includes/class-send4-admin.php:757
 msgid "Connect this site to Send4 before syncing its forms."
 msgstr ""
 
-#: includes/class-send4-admin.php:756
+#: includes/class-send4-admin.php:765
 msgid "Your forms were sent to Send4. They are now selectable on a WordPress trigger."
 msgstr ""
 
 #. translators: 1: attempted count, 2: delivered count.
-#: includes/class-send4-admin.php:777
+#: includes/class-send4-admin.php:786
 #, php-format
 msgid "Retried %1$s queued submission; %2$s delivered."
 msgid_plural "Retried %1$s queued submissions; %2$s delivered."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-send4-admin.php:800
+#: includes/class-send4-admin.php:809
 msgid "Activity log cleared."
 msgstr ""
 
-#: includes/class-send4-admin.php:816
+#: includes/class-send4-admin.php:825
 msgid "Connect this site to Send4 before resending failed submissions."
 msgstr ""
 
-#: includes/class-send4-admin.php:822
+#: includes/class-send4-admin.php:831
 msgid "There were no failed submissions for this Send4 account to resend."
 msgstr ""
 
 #. translators: %d: number of submissions.
-#: includes/class-send4-admin.php:829
+#: includes/class-send4-admin.php:838
 #, php-format
 msgid "%d failed submission will be resent within a minute."
 msgid_plural "%d failed submissions will be resent within a minute."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-send4-admin.php:941
+#: includes/class-send4-admin.php:961
 msgid "Not connected to a flow"
 msgstr ""
 
-#: includes/class-send4-admin.php:943
+#: includes/class-send4-admin.php:963
 msgid "Queued for retry"
 msgstr ""
 
-#: includes/class-send4-admin.php:985
+#: includes/class-send4-admin.php:1005
 msgid "Unknown"
 msgstr ""
 
-#: includes/class-send4-admin.php:987
+#: includes/class-send4-admin.php:1007
 msgctxt "flow status"
 msgid "Active"
 msgstr ""
 
-#: includes/class-send4-admin.php:989
+#: includes/class-send4-admin.php:1009
 msgctxt "flow status"
 msgid "Inactive"
 msgstr ""
 
-#: includes/class-send4-admin.php:991
+#: includes/class-send4-admin.php:1011
 msgctxt "flow status"
 msgid "Draft"
 msgstr ""
 
-#: includes/class-send4-admin.php:993
+#: includes/class-send4-admin.php:1013
 msgctxt "flow status"
 msgid "Paused"
 msgstr ""
 
-#: includes/class-send4-admin.php:995
+#: includes/class-send4-admin.php:1015
 msgctxt "flow status"
 msgid "Archived"
 msgstr ""
@@ -1097,12 +1121,28 @@ msgstr ""
 msgid "The request could not be written as JSON, so it was not sent."
 msgstr ""
 
-#: includes/class-send4-connection.php:192
+#: includes/class-send4-connection.php:198
 msgid "Send4 could not be reached just now. Form submissions are being queued and will be sent automatically once it answers again."
 msgstr ""
 
-#: includes/class-send4-connection.php:196
+#: includes/class-send4-connection.php:202
 msgid "Send4 refused this site's connection. Form submissions are not being delivered until it is fixed: test the connection again, or reconnect."
+msgstr ""
+
+#. translators: %s: name of the flow in Send4.
+#: includes/class-send4-connection.php:373
+#, php-format
+msgid "The flow “%s” texts its leads, and this form has no phone field mapped, so nobody who sends it hears back. Map the phone field, or set the flow's WordPress trigger in Send4 to reach the lead by email."
+msgstr ""
+
+#. translators: %s: name of the flow in Send4.
+#: includes/class-send4-connection.php:381
+#, php-format
+msgid "The flow “%s” emails its leads, and this form has no email field mapped, so nobody who sends it hears back. Map the email field, or set the flow's WordPress trigger in Send4 to reach the lead by text."
+msgstr ""
+
+#: includes/class-send4-connection.php:390
+msgid "No phone field is mapped, so Send4 can only email these leads: this form's flow has to reach the lead by email, from a mailbox you connect in Send4."
 msgstr ""
 
 #: includes/class-send4-cron.php:47
