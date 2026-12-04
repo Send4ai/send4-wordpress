@@ -378,6 +378,44 @@ class Send4_Flow_Reach_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * A flow nobody named yet is a row with a name to read, as on the forms
+	 * list, not a row that starts with an empty cell.
+	 *
+	 * @return void
+	 */
+	public function test_the_connection_screen_names_a_flow_that_has_no_name() {
+		$this->cache( array( $this->flow( '', null, 'sms' ) ) );
+
+		ob_start();
+
+		try {
+			( new Send4_Admin() )->render_connection();
+		} finally {
+			$html = (string) ob_get_clean();
+		}
+
+		$this->assertStringContainsString( '<td class="send4-strong">(untitled)</td>', $html );
+	}
+
+	/**
+	 * Every reader of the flow list indexes into its rows, so a row that is
+	 * not a map never leaves the API client: on the connection screen one
+	 * stray string in the list was a fatal error.
+	 *
+	 * @return void
+	 */
+	public function test_a_flow_row_that_is_not_a_map_is_dropped() {
+		$this->http->queueToken();
+		$this->http->queueHandshake( array( 'not a flow', $this->flow( 'Texting flow', null, 'sms' ), null, 7 ) );
+
+		$handshake = ( new Send4_Api_Client() )->handshake();
+
+		$this->assertIsArray( $handshake );
+		$this->assertSame( array( 'Texting flow' ), wp_list_pluck( $handshake['flows'], 'flow_name' ) );
+		$this->assertSame( array( 0 ), array_keys( $handshake['flows'] ) );
+	}
+
+	/**
 	 * One handshake row, as Send4 sends it.
 	 *
 	 * @param string      $name     Flow name.

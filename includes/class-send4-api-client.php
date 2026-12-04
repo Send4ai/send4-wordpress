@@ -562,7 +562,9 @@ class Send4_Api_Client {
 
 		return array(
 			'client'    => isset( $data['client'] ) && is_array( $data['client'] ) ? $data['client'] : array(),
-			'flows'     => isset( $data['flows'] ) && is_array( $data['flows'] ) ? $data['flows'] : array(),
+			// Each flow is a map, and anything else in the list is dropped here:
+			// every reader of the list indexes into its entries.
+			'flows'     => isset( $data['flows'] ) && is_array( $data['flows'] ) ? array_values( array_filter( $data['flows'], 'is_array' ) ) : array(),
 			'plugin'    => isset( $data['plugin'] ) && is_array( $data['plugin'] ) ? $data['plugin'] : null,
 			'readiness' => isset( $data['readiness'] ) && is_array( $data['readiness'] ) ? array_values( $data['readiness'] ) : null,
 		);
