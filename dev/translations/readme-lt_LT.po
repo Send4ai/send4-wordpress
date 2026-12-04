@@ -401,6 +401,34 @@ msgid "Analytics in Send4: conversations, replies, details collected and calls b
 msgstr "Analitika Send4: pokalbiai, atsakymai, surinkti duomenys ir rezervuoti skambučiai bei kortelė, ties kuria pokalbiai nutrūksta. Skaičiai – iliustracija."
 
 #. Found in changelog list item.
+msgid "A form with an email field and no phone field can now be switched on. Send4 emails those leads from your own mailbox, connected in Send4 (any SMTP and IMAP mailbox, or Microsoft 365), when the flow's WordPress trigger is set to reach the lead by email; not every plan lets your mailbox write first. A submission is left unsent only when it has neither a phone number nor an email address."
+msgstr "Dabar galima įjungti formą, kurioje yra el. pašto laukas, bet nėra telefono lauko. Tokiems potencialiems klientams Send4 rašo el. laiškus iš Jūsų pašto dėžutės, prijungtos prie Send4 (bet kurios pašto dėžutės, palaikančios SMTP ir IMAP, arba Microsoft 365), kai srauto WordPress paleidiklyje nustatyta susisiekti el. paštu. Pirmąjį laišką iš Jūsų pašto dėžutės galima siųsti tik su kai kuriais planais. Užklausa lieka neišsiųsta tik tada, kai joje nėra nei telefono numerio, nei el. pašto adreso."
+
+#. Found in changelog list item.
+msgid "A warning when a form's flow cannot reach its leads: a flow that texts a form with no phone field, or emails a form with no email field. The mapping screen, the forms list, the save notice and <code>wp send4 enable</code> name the flow and the two ways to fix it."
+msgstr "Įspėjimas, kai formos srautas negali susisiekti su potencialiais klientais: srautas rašo SMS, o formoje nėra telefono lauko, arba rašo el. laiškus, o formoje nėra el. pašto lauko. Laukų susiejimo ekrane, formų sąraše, pranešime išsaugojus ir komandos <code>wp send4 enable</code> išvestyje nurodomas srautas ir du būdai tai ištaisyti."
+
+#. Found in changelog list item.
+msgid "The Connection screen and <code>wp send4 handshake</code> show whether each flow reaches the lead by text or by email."
+msgstr "Ekranas „Prijungimas“ ir komanda <code>wp send4 handshake</code> rodo, ar kiekvienas srautas su potencialiu klientu susisiekia SMS žinute, ar el. laišku."
+
+#. Found in changelog list item.
+msgid "The plugin says text or email where it said SMS: the dashboard card is now \"Before Send4 can reach your leads\", and the Connection screen, Site Health and the plugin's description say a lead is texted or emailed."
+msgstr "Ten, kur įskiepis minėjo tik SMS, dabar minimas ir el. paštas: skydelio kortelė dabar vadinasi „Kad Send4 galėtų susisiekti su potencialiais klientais“, o ekrane „Prijungimas“, Tinklalapio būklėje ir įskiepio aprašyme nurodoma, kad potencialiam klientui siunčiama SMS žinutė arba el. laiškas."
+
+#. Found in changelog list item.
+msgid "On this update, a form that an older version left switched on with only an email field, which sent nothing then, is switched off once, and the Send4 log names it. Switch it on again when its flow and its consent wording are ready to email those leads."
+msgstr "Atnaujinus įskiepį, forma, kurią senesnė versija paliko įjungtą tik su el. pašto lauku ir kuri tada nieko nesiuntė, vieną kartą išjungiama, o Send4 žurnale nurodoma, kuri tai forma. Vėl ją įjunkite, kai jos srautas ir sutikimo tekstas bus paruošti rašyti tokiems potencialiems klientams el. laiškus."
+
+#. Found in changelog list item.
+msgid "Fixed: <code>wp send4 connect</code> printed fourteen \"invalid synopsis part\" warnings, one for each word of an option's description. The command itself worked."
+msgstr "Pataisyta: komanda <code>wp send4 connect</code> išvesdavo keturiolika įspėjimų „invalid synopsis part“, po vieną kiekvienam parametro aprašymo žodžiui. Pati komanda veikė."
+
+#. Found in changelog list item.
+msgid "The FAQ links the setup guide video."
+msgstr "DUK skiltyje pateikta nuoroda į diegimo vadovo vaizdo įrašą."
+
+#. Found in changelog list item.
 msgid "Works with four more form plugins: Fluent Forms (5.0 or later), Forminator (1.45 or later), Ninja Forms (3.4 or later) and Formidable Forms. Their forms are listed under Send4 → Forms &amp; Triggers and are set up like any other: pick the field that holds the phone number and enable the form."
 msgstr "Veikia su dar keturiais formų įskiepiais: Fluent Forms (5.0 ar naujesne versija), Forminator (1.45 ar naujesne), Ninja Forms (3.4 ar naujesne) ir Formidable Forms. Jų formos išvardytos skiltyje Send4 → Formos ir paleidikliai ir nustatomos kaip bet kurios kitos: pasirinkite lauką su telefono numeriu ir įjunkite formą."
 
@@ -419,46 +447,6 @@ msgstr "Forminator formoje pasirinkti variantai perduodami jų pavadinimais, o p
 #. Found in changelog list item.
 msgid "The plugin directory listing has a video."
 msgstr "Įskiepių katalogo puslapyje yra vaizdo įrašas."
-
-#. Found in changelog list item.
-msgid "The plugin is now called \"AI SMS &amp; Email Lead Follow-up for Contact Forms by Send4\" in the directory and on the Plugins screen."
-msgstr "Įskiepis kataloge ir ekrane „Įskiepiai“ dabar vadinasi „AI SMS ir el. pašto asistentas kontaktinių formų užklausoms – Send4“."
-
-#. Found in changelog list item.
-msgid "Tools → Site Health now reports on Send4. Two tests say whether this site is connected, and whether form submissions are stuck on their way to Send4: waiting with nothing sending them, which usually means WP-Cron is not running, or never delivered. Nothing is sent to Send4 to produce them."
-msgstr "Įrankiai → Tinklalapio būklė dabar rodo ir Send4. Du testai parodo, ar šis tinklalapis prijungtas ir ar formų užklausos neužstrigo pakeliui į Send4: laukia, bet niekas jų nesiunčia (dažniausiai tai reiškia, kad neveikia WP-Cron), arba taip ir nebuvo pristatytos. Testams atlikti į Send4 niekas nesiunčiama."
-
-#. Found in changelog list item.
-msgid "Site Health's Info tab has a Send4 section with what a support request needs: the plugin version, the connection, the retry queue and which form plugins are active. Copying the site info leaves out your account name and client ID."
-msgstr "Tinklalapio būklės skirtuke „Informacija“ yra Send4 skiltis su tuo, ko reikia kreipiantis pagalbos: įskiepio versija, prijungimas, pakartotinio siuntimo eilė ir kurie formų įskiepiai įjungti. Kopijuojant tinklalapio informaciją, paskyros pavadinimas ir kliento ID neįtraukiami."
-
-#. Found in changelog list item.
-msgid "The Send4 screens are tidier: checkboxes line up with their labels, cards are evenly spaced, and the Flows listening card on the dashboard no longer runs to its border."
-msgstr "Send4 ekranai tvarkingesni: žymimieji langeliai išsilygiuoja su etiketėmis, kortelės išdėstytos tolygiai, o skydelio kortelės „Priimantys srautai“ turinys nebesiekia jos krašto."
-
-#. Found in changelog list item.
-msgid "Fixed: when the phone field sits inside its label, the way Contact Form 7's default form writes its fields, choosing a country in the picker opened the list of countries again, and a click on the label opened the list instead of the field."
-msgstr "Pataisyta: kai telefono laukas yra savo etiketės viduje (taip laukus rašo numatytoji Contact Form 7 forma), pasirinkus šalį šalių sąrašas atsidarydavo iš naujo, o spustelėjus etiketę atsidarydavo sąrašas, o ne laukas."
-
-#. Found in changelog list item.
-msgid "The plugin directory has a new description and banner, an animated icon, and nine new screenshots. Four are animated: the text conversation, setting up a form, a visitor sending one, and your own AI assistant building a flow. Four are about Send4 itself: the flow builder, an email conversation, a campaign and its analytics."
-msgstr "Įskiepių kataloge – naujas aprašymas ir reklamjuostė, animuota piktograma ir devynios naujos ekrano nuotraukos. Keturios animuotos: SMS pokalbis, formos nustatymas, lankytojas, siunčiantis formą, ir Jūsų AI asistentas, kuriantis srautą. Keturios – apie patį Send4: srautų kūrimo įrankis, el. pašto pokalbis, kampanija ir jos analitika."
-
-#. Found in changelog list item.
-msgid "Fixed: a password field added to a Contact Form 7 form by an add-on was sent with the other fields. It is left out now, as password fields of the other form plugins already were, and the mapping screen says which fields are never sent."
-msgstr "Pataisyta: slaptažodžio laukas, kurį prie Contact Form 7 formos pridėjo priedas, buvo siunčiamas kartu su kitais laukais. Dabar jis nesiunčiamas, kaip ir kitų formų įskiepių slaptažodžio laukai, o susiejimo ekrane nurodoma, kurie laukai niekada nesiunčiami."
-
-#. Found in changelog list item.
-msgid "Fixed: a submission that cannot be written as JSON is reported as a failure on this site, and is neither sent nor put on the retry queue, where it could never succeed."
-msgstr "Pataisyta: užklausa, kurios negalima užrašyti JSON formatu, šiame tinklalapyje pažymima kaip nepavykusi ir nei siunčiama, nei dedama į pakartotinio siuntimo eilę, kur ji niekada nepavyktų."
-
-#. Found in changelog list item.
-msgid "Fixed: connection details saved in an unexpected shape no longer break the Connection screen, and a response that repeats the Retry-After header no longer raises a PHP warning."
-msgstr "Pataisyta: netikėto formato prijungimo duomenys nebesugadina ekrano „Prijungimas“, o atsakymas, kuriame antraštė Retry-After pasikartoja, nebesukelia PHP įspėjimo."
-
-#. Found in changelog list item.
-msgid "Site Health's copy of the Send4 address leaves out a username and password, if the address has them."
-msgstr "Tinklalapio būklės kopijoje Send4 adresas pateikiamas be vartotojo vardo ir slaptažodžio, jei adrese jie yra."
 
 #. Found in changelog paragraph.
 msgid "Older releases are listed in <code>changelog.txt</code> in the plugin folder."
