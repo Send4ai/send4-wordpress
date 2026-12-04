@@ -655,6 +655,39 @@ class Send4_Queue_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * A lead queued by another request while this one is removing the event
+	 * still has an event afterwards. That request found the event scheduled
+	 * and added none; without a second look here its lead waited for the daily
+	 * sweep, up to a day, instead of a minute.
+	 *
+	 * @return void
+	 */
+	public function test_a_lead_queued_while_the_event_is_removed_keeps_an_event() {
+		$this->queueDue( 1 );
+		Send4_Cron::ensure_scheduled();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		// The other request, at the worst moment: after this run has seen an
+		// empty queue, before the event is gone.
+		$meanwhile = function ( $pre, $hook ) {
+			if ( Send4_Cron::HOOK === $hook ) {
+				Send4_Queue::enqueue( $this->envelope( 'meanwhile' ), self::FORM_KEY, 'Send4 returned status 500.' );
+			}
+
+			return $pre;
+		};
+
+		add_filter( 'pre_clear_scheduled_hook', $meanwhile, 10, 2 );
+		Send4_Delivery::process_queue();
+		remove_filter( 'pre_clear_scheduled_hook', $meanwhile, 10 );
+
+		$this->assertCount( 1, $this->queueRows(), 'The first lead was delivered and the second is waiting.' );
+		$this->assertNotFalse( wp_next_scheduled( Send4_Cron::HOOK ) );
+	}
+
+	/**
 	 * A disconnected site sends nothing, and must keep its pending leads'
 	 * event for the moment it is reconnected.
 	 *
