@@ -83,6 +83,31 @@
 	}
 
 	/**
+	 * The locale the country names are written in: the site's, cut back to
+	 * the longest tag this browser accepts.
+	 *
+	 * WordPress names some locales in a way that is not a language tag.
+	 * pt_PT_ao90 arrives as "pt-PT-ao90", Intl.DisplayNames throws on it, and
+	 * the library then lists every country with no name at all. "pt-PT" names
+	 * them in Portuguese.
+	 *
+	 * @return {string}
+	 */
+	function nameLocale() {
+		var parts = String( config.locale || '' ).split( '-' );
+
+		while ( parts.length > 0 && parts[ 0 ] !== '' ) {
+			try {
+				return Intl.getCanonicalLocales( parts.join( '-' ) )[ 0 ];
+			} catch ( error ) {
+				parts.pop();
+			}
+		}
+
+		return 'en';
+	}
+
+	/**
 	 * @return {boolean}
 	 */
 	function reducedMotion() {
@@ -169,7 +194,7 @@
 			countrySearch: true,
 			// Leave a placeholder the site owner wrote alone.
 			placeholderNumberPolicy: 'POLITE',
-			countryNameLocale: config.locale || 'en',
+			countryNameLocale: nameLocale(),
 			strictRejectAnimation: ! reducedMotion(),
 			containerClass: 'send4-iti',
 			uiTranslations: translations()
