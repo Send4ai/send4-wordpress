@@ -199,6 +199,41 @@ class Send4_Email_Only_Form_Test extends Send4_Test_Case {
 
 		$this->assertIsArray( $notice );
 		$this->assertStringContainsString( 'the phone number or the email address', $notice['message'] );
+		$this->assertSame( 'your-name', Send4_Settings::form( $this->form_key )['mapping']['name'], 'A form that was not sending keeps what was picked, to carry on from.' );
+	}
+
+	/**
+	 * A refused save changes nothing about a form that is sending. It used to
+	 * store the empty mapping under its error, which stopped a working form
+	 * while the screen still showed its switch on: leaving the page then left
+	 * the form off, with nothing to say so.
+	 *
+	 * @return void
+	 */
+	public function test_a_refused_save_leaves_a_working_form_working() {
+		$this->enableForm(
+			$this->form_key,
+			array(
+				'phone' => 'your-phone',
+				'name'  => 'your-name',
+			)
+		);
+
+		$location = $this->save(
+			array(
+				'map_name'       => 'your-name',
+				'enabled'        => '1',
+				'validate_phone' => '1',
+			)
+		);
+
+		$this->assertStringContainsString( 'send4_notice=error', $location );
+
+		$form = Send4_Settings::form( $this->form_key );
+
+		$this->assertSame( 'your-phone', $form['mapping']['phone'] );
+		$this->assertTrue( Send4_Settings::form_is_active( $this->form_key ) );
+		$this->assertTrue( $form['validate_phone'], 'The phone checks ticked on that screen are still kept.' );
 	}
 
 	/**

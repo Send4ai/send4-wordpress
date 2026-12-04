@@ -632,16 +632,16 @@ class Send4_Admin {
 		);
 
 		if ( $enable && ! Send4_Settings::mapping_reaches_lead( $mapping ) ) {
-			Send4_Settings::update_form(
-				$form_key,
-				array_merge(
-					array(
-						'mapping' => $mapping,
-						'name'    => $descriptor['title'],
-					),
-					$phone_checks
-				)
-			);
+			$kept = array_merge( array( 'name' => $descriptor['title'] ), $phone_checks );
+
+			// A form that is sending keeps the mapping it sends with. The answer
+			// below reads as "not saved", and storing the empty mapping under
+			// it stopped a working form while its switch still showed on.
+			if ( ! Send4_Settings::form_is_active( $form_key ) ) {
+				$kept['mapping'] = $mapping;
+			}
+
+			Send4_Settings::update_form( $form_key, $kept );
 
 			$this->redirect_with_notice(
 				'error',
