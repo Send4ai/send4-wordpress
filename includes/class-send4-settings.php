@@ -418,6 +418,30 @@ class Send4_Settings {
 	}
 
 	/**
+	 * A mapping with every field id the form no longer has blanked out.
+	 *
+	 * A field deleted or renamed in the form plugin after it was mapped stays
+	 * in the stored mapping, and the submission then carries no value for it.
+	 * Whatever judges what a form's leads can be reached by asks this, so a
+	 * mapped email field that is gone is not counted as an address.
+	 *
+	 * @param array $mapping phone/name/email field ids.
+	 * @param array $fields  The form's fields as detected, each with an `id`.
+	 * @return array
+	 */
+	public static function mapping_on_form( array $mapping, array $fields ): array {
+		$ids = array_map( 'strval', wp_list_pluck( $fields, 'id' ) );
+
+		foreach ( $mapping as $slot => $field_id ) {
+			if ( '' !== (string) $field_id && ! in_array( (string) $field_id, $ids, true ) ) {
+				$mapping[ $slot ] = '';
+			}
+		}
+
+		return $mapping;
+	}
+
+	/**
 	 * True when the form is sending with an email field mapped and no phone
 	 * field: Send4 can email these leads and cannot text them.
 	 *

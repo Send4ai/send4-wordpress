@@ -143,14 +143,16 @@ class Send4_Email_Only_Form_Test extends Send4_Test_Case {
 			)
 		);
 
-		$this->assertStringContainsString( 'send4_notice=success', $location );
+		$this->assertStringContainsString( 'send4_notice=warn', $location );
 		$this->assertTrue( Send4_Settings::form_is_active( $this->form_key ) );
 
-		$_GET['send4_notice'] = 'success';
+		$_GET['send4_notice'] = 'warn';
 		$notice               = ( new Send4_Admin() )->current_notice();
 
 		$this->assertIsArray( $notice );
+		$this->assertSame( 'warn', $notice['type'] );
 		$this->assertStringContainsString( 'can only email these leads', $notice['message'] );
+		$this->assertStringContainsString( 'from a mailbox you connect in Send4', $notice['message'] );
 	}
 
 	/**
@@ -212,7 +214,7 @@ class Send4_Email_Only_Form_Test extends Send4_Test_Case {
 
 		$html = $this->render();
 
-		$this->assertStringContainsString( 'has only an email address for these leads', $html );
+		$this->assertStringContainsString( 'can only email these leads', $html );
 		$this->assertStringContainsString( 'these checks have nothing to run on', $html );
 		$this->assertStringNotContainsString( 'Required', $html, 'Neither field is required on its own any more.' );
 
@@ -226,7 +228,7 @@ class Send4_Email_Only_Form_Test extends Send4_Test_Case {
 
 		$html = $this->render();
 
-		$this->assertStringNotContainsString( 'has only an email address for these leads', $html );
+		$this->assertStringNotContainsString( 'can only email these leads', $html );
 		$this->assertStringNotContainsString( 'these checks have nothing to run on', $html );
 	}
 

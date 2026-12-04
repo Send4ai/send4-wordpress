@@ -129,7 +129,7 @@ class Send4_Cli {
 		}
 
 		foreach ( Send4_Readiness::failing( $result ) as $check ) {
-			WP_CLI::warning( 'Not ready to text leads: ' . $check['message'] . ( '' !== $check['action_url'] ? ' ' . $check['action_url'] : '' ) );
+			WP_CLI::warning( 'Not ready to reach leads: ' . $check['message'] . ( '' !== $check['action_url'] ? ' ' . $check['action_url'] : '' ) );
 		}
 
 		if ( empty( $result['flows'] ) ) {
@@ -146,10 +146,11 @@ class Send4_Cli {
 				'status'   => isset( $flow['flow_status'] ) ? $flow['flow_status'] : '',
 				'form_key' => empty( $flow['form_key'] ) ? '(every form)' : $flow['form_key'],
 				'active'   => empty( $flow['is_active'] ) ? 'no' : 'yes',
+				'reach_by' => isset( $flow['reach_by'] ) && is_string( $flow['reach_by'] ) ? $flow['reach_by'] : '',
 			);
 		}
 
-		WP_CLI\Utils\format_items( 'table', $rows, array( 'flow', 'status', 'form_key', 'active' ) );
+		WP_CLI\Utils\format_items( 'table', $rows, array( 'flow', 'status', 'form_key', 'active', 'reach_by' ) );
 	}
 
 	/**
@@ -262,8 +263,28 @@ class Send4_Cli {
 		// sees as `lead.*`, and the form now reports as on.
 		Send4_Forms_Sync::maybe_push();
 
-		if ( '' === $mapping['phone'] ) {
-			WP_CLI::warning( 'No phone field is mapped, so Send4 can only email these leads. Check that the flow for this form sends an email.' );
+		// As the admin screen says on save: a flow that texts has nobody to
+		// text without a phone field, and one that emails nobody to email
+		// without an email field. Asked rather than only read from the cache,
+		// because a shell has no forms list that just filled it; a failed
+		// handshake leaves the question open and the form is enabled anyway.
+		$handshake = Send4_Settings::has_credentials() ? Send4_Connection::handshake() : null;
+		$check     = Send4_Connection::reach_check( $handshake, $form_key, $mapping );
+
+		if ( 'mismatch' === $check['status'] ) {
+			$sms = Send4_Connection::REACH_SMS === $check['reach_by'];
+
+			WP_CLI::warning(
+				sprintf(
+					'The flow "%1$s" %2$s its leads, and this form has no %3$s field mapped, so nobody who sends it hears back. Map the %3$s field with --%3$s, or set the flow\'s WordPress trigger in Send4 to reach the lead by %4$s.',
+					'' !== $check['flow_name'] ? $check['flow_name'] : '(untitled)',
+					$sms ? 'texts' : 'emails',
+					$sms ? 'phone' : 'email',
+					$sms ? 'email' : 'text'
+				)
+			);
+		} elseif ( 'unknown' === $check['status'] && '' === $mapping['phone'] ) {
+			WP_CLI::warning( 'No phone field is mapped, so Send4 can only email these leads: this form\'s flow has to reach the lead by email, from a mailbox you connect in Send4.' );
 		}
 
 		WP_CLI::success( sprintf( '%s is now sending to Send4.', $form_key ) );
