@@ -111,6 +111,84 @@ class Send4_Installer_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * Up to 0.3.0 a form needed a phone field to send, and a refused attempt
+	 * to enable one with only an email field kept its "on" switch. The update
+	 * must not start sending those forms: they are switched off, and nothing
+	 * else is touched.
+	 *
+	 * @return void
+	 */
+	public function test_an_upgrade_switches_off_forms_left_on_without_a_phone_field() {
+		update_option( Send4_Installer::DB_VERSION_OPTION, 3, true );
+		update_option( Send4_Settings::FORMS_OPTION, $this->storedForms(), false );
+
+		Send4_Installer::maybe_upgrade();
+
+		$forms = Send4_Settings::forms();
+
+		$this->assertFalse( $forms['contact-form-7:1']['enabled'], 'Email field only: it was not sending, and still is not.' );
+		$this->assertSame( 'your-email', $forms['contact-form-7:1']['mapping']['email'], 'Only the switch changes.' );
+		$this->assertTrue( $forms['contact-form-7:2']['enabled'] );
+		$this->assertFalse( $forms['contact-form-7:3']['enabled'] );
+		$this->assertTrue( $forms['contact-form-7:4']['enabled'], 'Nothing mapped: it cannot send either way, so it is left as stored.' );
+		$this->assertSame( Send4_Installer::DB_VERSION, (int) get_option( Send4_Installer::DB_VERSION_OPTION ) );
+
+		$entry = Send4_Logger::entries()[0];
+
+		$this->assertSame( 'info', $entry['level'] );
+		$this->assertSame( 'contact-form-7:1', $entry['context']['forms'] );
+	}
+
+	/**
+	 * It runs once, on the upgrade from an older schema: not on a fresh
+	 * install, not on a reactivation, and not again once recorded, so a form
+	 * switched on with only an email field since stays on.
+	 *
+	 * @return void
+	 */
+	public function test_forms_switched_on_since_are_left_alone() {
+		update_option( Send4_Settings::FORMS_OPTION, $this->storedForms(), false );
+
+		Send4_Installer::maybe_upgrade();
+		Send4_Installer::install();
+
+		$this->assertTrue( Send4_Settings::forms()['contact-form-7:1']['enabled'] );
+
+		delete_option( Send4_Installer::DB_VERSION_OPTION );
+
+		Send4_Installer::install();
+
+		$this->assertTrue( Send4_Settings::forms()['contact-form-7:1']['enabled'], 'A first install has nothing from an older version to undo.' );
+		$this->assertSame( array(), Send4_Logger::entries() );
+	}
+
+	/**
+	 * Forms as an older version stored them.
+	 *
+	 * @return array<string,array>
+	 */
+	private function storedForms() {
+		$form = static function ( $enabled, $phone, $email ) {
+			return array(
+				'enabled' => $enabled,
+				'name'    => 'Roof quote',
+				'mapping' => array(
+					'phone' => $phone,
+					'name'  => 'your-name',
+					'email' => $email,
+				),
+			);
+		};
+
+		return array(
+			'contact-form-7:1' => $form( true, '', 'your-email' ),
+			'contact-form-7:2' => $form( true, 'your-phone', 'your-email' ),
+			'contact-form-7:3' => $form( false, '', 'your-email' ),
+			'contact-form-7:4' => $form( true, '', '' ),
+		);
+	}
+
+	/**
 	 * A row is unique per submission and client, and schema 2's key on the
 	 * submission alone is gone: it would refuse the new account's row.
 	 *
