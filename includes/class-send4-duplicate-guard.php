@@ -63,6 +63,20 @@ class Send4_Duplicate_Guard {
 	}
 
 	/**
+	 * Give a claim back, so an identical submission is not taken for a repeat.
+	 *
+	 * For a submission that was claimed and then neither reached Send4 nor
+	 * made it onto the queue: the visitor who tries again is the only copy
+	 * left, and the guard must not turn them away.
+	 *
+	 * @param array $envelope The envelope that was claimed.
+	 * @return void
+	 */
+	public static function release( array $envelope ): void {
+		delete_option( self::OPTION_PREFIX . self::fingerprint( $envelope ) );
+	}
+
+	/**
 	 * Forget every claim. Used on uninstall.
 	 *
 	 * @return void

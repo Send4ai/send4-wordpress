@@ -81,11 +81,14 @@ class Send4_Delivery_Test extends Send4_Test_Case {
 	}
 
 	/**
-	 * A 403 with nothing useful in it still has to say something actionable.
+	 * A 403 Send4 did not explain is not Send4 refusing the lead. It is what
+	 * a firewall or a proxy in front of Send4 answers, and the next attempt
+	 * gets through; parked as permanent, every lead of the outage needed
+	 * Resend.
 	 *
 	 * @return void
 	 */
-	public function test_a_403_without_a_message_falls_back_to_the_ability_hint() {
+	public function test_a_403_without_a_message_is_retried() {
 		$submission = $this->captureFixture();
 
 		$this->http->queueToken();
@@ -93,8 +96,43 @@ class Send4_Delivery_Test extends Send4_Test_Case {
 
 		$result = Send4_Delivery::capture( $submission );
 
+		$this->assertSame( Send4_Api_Result::TRANSIENT, $result->outcome );
+		$this->assertStringContainsString( '403', $result->message );
+		$this->assertSame( Send4_Queue::STATUS_PENDING, $this->onlyQueueRow()->status );
+	}
+
+	/**
+	 * The same from a firewall's HTML page.
+	 *
+	 * @return void
+	 */
+	public function test_a_403_page_from_a_firewall_is_retried() {
+		$submission = $this->captureFixture();
+
+		$this->http->queueToken();
+		$this->http->queueNonJson( 403, '<!DOCTYPE html><title>Attention Required!</title>' );
+
+		$result = Send4_Delivery::capture( $submission );
+
+		$this->assertSame( Send4_Api_Result::TRANSIENT, $result->outcome );
+		$this->assertSame( Send4_Queue::STATUS_PENDING, $this->onlyQueueRow()->status );
+	}
+
+	/**
+	 * A 403 Send4 explains is still final: that is Send4 saying no.
+	 *
+	 * @return void
+	 */
+	public function test_a_403_with_send4s_message_is_permanent() {
+		$submission = $this->captureFixture();
+
+		$this->http->queueToken();
+		$this->http->queue( Send4_Http_Recorder::response( 403, array( 'message' => 'This key may not submit leads.' ) ) );
+
+		$result = Send4_Delivery::capture( $submission );
+
 		$this->assertSame( Send4_Api_Result::PERMANENT, $result->outcome );
-		$this->assertStringContainsString( 'WordPress plugin', $result->message );
+		$this->assertSame( 'This key may not submit leads.', $result->message );
 	}
 
 	/**
@@ -421,5 +459,72 @@ class Send4_Delivery_Test extends Send4_Test_Case {
 		$this->assertNull( Send4_Delivery::capture( $submission ) );
 		$this->assertSame( 0, $this->http->requestCount() );
 		$this->assertSame( 'warning', $this->lastLogEntry()['level'] );
+	}
+
+	/**
+	 * After Send4 times out on one visitor, the next visitors of the minute
+	 * are queued without a request instead of each waiting out the timeout.
+	 *
+	 * @return void
+	 */
+	public function test_after_a_timeout_the_next_visitors_are_queued_without_waiting() {
+		$this->http->queueToken();
+		$this->http->queueTimeout();
+
+		$first = Send4_Delivery::capture( $this->captureFixture() );
+
+		$this->assertSame( Send4_Api_Result::TRANSIENT, $first->outcome );
+
+		$requests = $this->http->requestCount();
+		$entry    = $this->fixture( 'gravityforms/entry.php' );
+		$entry['3'] = 'someone-else@example.com';
+		$entry['id'] = '513';
+
+		$second = Send4_Delivery::capture(
+			( new Send4_Adapter_Gravityforms() )->capture( $entry, $this->fixture( 'gravityforms/form.php' ) )
+		);
+
+		$this->assertSame( Send4_Api_Result::TRANSIENT, $second->outcome );
+		$this->assertSame( $requests, $this->http->requestCount(), 'No request while Send4 is known not to answer.' );
+		$this->assertCount( 2, $this->queueRows() );
+	}
+
+	/**
+	 * The same after a 5xx, and not after a 4xx: a refusal says Send4 is up.
+	 *
+	 * @return void
+	 */
+	public function test_only_an_outage_holds_the_next_visitors_back() {
+		$this->http->queueToken();
+		$this->http->queue500();
+		Send4_Delivery::capture( $this->captureFixture() );
+
+		$this->assertNotFalse( get_transient( Send4_Delivery::UNREACHABLE ) );
+
+		delete_transient( Send4_Delivery::UNREACHABLE );
+
+		$this->http->queue( Send4_Http_Recorder::response( 409, array() ) );
+		$entry      = $this->fixture( 'gravityforms/entry.php' );
+		$entry['3'] = 'another@example.com';
+		Send4_Delivery::capture( ( new Send4_Adapter_Gravityforms() )->capture( $entry, $this->fixture( 'gravityforms/form.php' ) ) );
+
+		$this->assertFalse( get_transient( Send4_Delivery::UNREACHABLE ) );
+	}
+
+	/**
+	 * The queue delivering again lifts the hold at once.
+	 *
+	 * @return void
+	 */
+	public function test_a_delivery_from_the_queue_lifts_the_hold() {
+		$this->http->queueToken();
+		$this->http->queueTimeout();
+		Send4_Delivery::capture( $this->captureFixture() );
+
+		$this->makeDue( $this->onlyQueueRow() );
+		$this->http->queue202();
+
+		$this->assertSame( 1, Send4_Delivery::process_queue()['delivered'] );
+		$this->assertFalse( get_transient( Send4_Delivery::UNREACHABLE ) );
 	}
 }

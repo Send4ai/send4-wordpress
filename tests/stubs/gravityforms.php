@@ -50,3 +50,50 @@ class GFAPI {
 	 */
 	public static function get_entry( $entry_id ) {}
 }
+
+/**
+ * The model behind GFAPI.
+ */
+class GFFormsModel {
+
+	/**
+	 * Form ids, without loading the forms.
+	 *
+	 * @param bool|null $active      Only active (true) or inactive (false) forms; null for both.
+	 * @param bool|null $trash       Only trashed (true) or untrashed (false) forms; null for both.
+	 * @param string    $sort_column Column to sort on.
+	 * @param string    $sort_dir    ASC or DESC.
+	 * @return array<int,string>
+	 */
+	public static function get_form_ids( $active = true, $trash = false, $sort_column = 'id', $sort_dir = 'ASC' ) {}
+}
+
+/**
+ * Read an entry's meta.
+ *
+ * @param int    $entry_id Entry id.
+ * @param string $meta_key Meta key.
+ * @param int    $form_id  Form id.
+ * @return mixed
+ */
+function gform_get_meta( $entry_id, $meta_key, $form_id = null ) {}
+
+/**
+ * Write an entry's meta.
+ *
+ * @param int    $entry_id   Entry id.
+ * @param string $meta_key   Meta key.
+ * @param mixed  $meta_value Value.
+ * @param int    $form_id    Form id.
+ * @return void
+ */
+function gform_update_meta( $entry_id, $meta_key, $meta_value, $form_id = null ) {}
+
+/**
+ * Delete an entry's meta.
+ *
+ * @param int    $entry_id Entry id.
+ * @param string $meta_key Meta key.
+ * @return void
+ */
+function gform_delete_meta( $entry_id, $meta_key = '' ) {}

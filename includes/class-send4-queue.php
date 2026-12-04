@@ -349,6 +349,13 @@ class Send4_Queue {
 	 * SELECTed wins. A worker that dies mid-send needs no cleanup — once the
 	 * lease runs out the row is simply due again.
 	 *
+	 * The claim is also where the attempt is counted. Counted only once an
+	 * attempt had failed, a row whose send killed the worker (memory, a fatal
+	 * in a filter) never used one up: it was claimed again at every lease,
+	 * for days, without a line in the log. record_failure() writes the same
+	 * number again, worked out from the row as it was SELECTed, and
+	 * fail_abandoned() sets aside a row whose attempts ran out this way.
+	 *
 	 * @param object $row Row as returned by due().
 	 * @return bool True when this worker now owns the row.
 	 * @phpstan-param Send4QueueRow $row
@@ -361,7 +368,7 @@ class Send4_Queue {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$claimed = $wpdb->query(
 			$wpdb->prepare(
-				'UPDATE %i SET next_attempt_at = %s WHERE id = %d AND status = %s AND next_attempt_at = %s',
+				'UPDATE %i SET next_attempt_at = %s, attempts = attempts + 1 WHERE id = %d AND status = %s AND next_attempt_at = %s',
 				$table,
 				gmdate( 'Y-m-d H:i:s', time() + self::LEASE_SECONDS ),
 				(int) $row->id,
@@ -539,6 +546,39 @@ class Send4_Queue {
 				(string) $client_id
 			)
 		);
+	}
+
+	/**
+	 * Give up on rows whose every attempt ended with the worker gone.
+	 *
+	 * The claim counts an attempt before the send. A pending row whose lease
+	 * has run out with no attempts left was never answered at all: whatever
+	 * sends it stops the request first. It goes to failed, where Resend can
+	 * reach it once the cause is fixed, rather than being claimed for ever.
+	 *
+	 * @param string $error Reason shown on the dashboard.
+	 * @return int Rows set aside.
+	 */
+	public static function fail_abandoned( $error ): int {
+		global $wpdb;
+
+		$now = gmdate( 'Y-m-d H:i:s' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$failed = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET status = %s, last_error = %s, updated_at = %s WHERE status = %s AND attempts >= %d AND next_attempt_at <= %s',
+				self::table(),
+				self::STATUS_FAILED,
+				(string) $error,
+				$now,
+				self::STATUS_PENDING,
+				self::MAX_ATTEMPTS,
+				$now
+			)
+		);
+
+		return (int) $failed;
 	}
 
 	/**
@@ -735,16 +775,16 @@ class Send4_Queue {
 	}
 
 	/**
-	 * Remove a row that has been delivered.
+	 * Remove a row: delivered, or erased on request.
 	 *
 	 * @param int $id Row id.
-	 * @return void
+	 * @return bool False when the database refused the delete.
 	 */
-	public static function delete( $id ): void {
+	public static function delete( $id ): bool {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$wpdb->delete( self::table(), array( 'id' => (int) $id ), array( '%d' ) );
+		return false !== $wpdb->delete( self::table(), array( 'id' => (int) $id ), array( '%d' ) );
 	}
 
 	/**

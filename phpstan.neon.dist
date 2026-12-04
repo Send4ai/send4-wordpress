@@ -53,6 +53,9 @@ parameters:
         - tests/plugins/contact-form-7/includes/contact-form.php
         - tests/plugins/contact-form-7/includes/submission.php
         - tests/plugins/contact-form-7/includes/pipe.php
+        # WPForms Lite is a dev dependency too; the adapter writes to its
+        # processor's errors once Pro has decided a field's visibility.
+        - tests/plugins/wpforms-lite/includes/class-process.php
 
     # Set per site, in wp-config.php or by the hosting container. Without this
     # PHPStan folds the constant to the empty-string default send4.php declares

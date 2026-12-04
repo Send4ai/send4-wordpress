@@ -139,4 +139,94 @@ class Send4_Duplicate_Guard_Test extends Send4_Test_Case {
 		$this->assertMatchesRegularExpression( '/^[0-9a-f]{40}$/', $fingerprint );
 		$this->assertStringNotContainsString( '37060012345', $fingerprint );
 	}
+
+	/**
+	 * A request that dies between the claim and the answer — a time limit, a
+	 * fatal error in another plugin's filter — gives the claim back at
+	 * shutdown, so the visitor's second try is sent, not skipped as a repeat
+	 * of a submission nobody has.
+	 *
+	 * @return void
+	 */
+	public function test_a_request_that_dies_mid_send_gives_the_claim_back() {
+		$dies = static function () {
+			throw new RuntimeException( 'The request died here.' );
+		};
+
+		add_filter( 'pre_http_request', $dies, 1 );
+
+		try {
+			Send4_Delivery::capture( $this->submission() );
+			$this->fail( 'The send was meant to die.' );
+		} catch ( RuntimeException $e ) {
+			$this->assertSame( 'The request died here.', $e->getMessage() );
+		}
+
+		remove_filter( 'pre_http_request', $dies, 1 );
+
+		// What PHP runs at shutdown, even after a fatal error.
+		Send4_Delivery::release_open_claim();
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		$second = Send4_Delivery::capture( $this->submission() );
+
+		$this->assertInstanceOf( 'Send4_Api_Result', $second );
+		$this->assertSame( Send4_Api_Result::DELIVERED, $second->outcome );
+	}
+
+	/**
+	 * A request that got its answer keeps the claim: the shutdown hook does
+	 * nothing once the submission is settled.
+	 *
+	 * @return void
+	 */
+	public function test_a_settled_request_keeps_the_claim_at_shutdown() {
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		Send4_Delivery::capture( $this->submission() );
+		Send4_Delivery::release_open_claim();
+
+		$this->assertNull( Send4_Delivery::capture( $this->submission() ) );
+	}
+
+	/**
+	 * Answered but neither delivered nor queued — the queue table refused the
+	 * row — is the same: nothing of the lead was kept, so the visitor's
+	 * second try has to go through.
+	 *
+	 * @return void
+	 */
+	public function test_a_submission_the_queue_could_not_keep_is_not_a_duplicate() {
+		global $wpdb;
+
+		$refuse = static function ( $query ) {
+			return 0 === stripos( ltrim( $query ), 'INSERT INTO `' . Send4_Queue::table() . '`' ) ? 'SELECT * FROM send4_no_such_table' : $query;
+		};
+
+		// A failure that does not hold the next visitors back, so the second
+		// try below is really sent.
+		$this->http->queueToken();
+		$this->http->queue( Send4_Http_Recorder::response( 409, array() ) );
+
+		add_filter( 'query', $refuse );
+		$suppressed = $wpdb->suppress_errors( true );
+
+		$first = Send4_Delivery::capture( $this->submission() );
+
+		$wpdb->suppress_errors( $suppressed );
+		remove_filter( 'query', $refuse );
+
+		$this->assertSame( Send4_Api_Result::TRANSIENT, $first->outcome );
+		$this->assertSame( array(), $this->queueRows() );
+
+		$this->http->queue202();
+
+		$second = Send4_Delivery::capture( $this->submission() );
+
+		$this->assertInstanceOf( 'Send4_Api_Result', $second );
+		$this->assertSame( Send4_Api_Result::DELIVERED, $second->outcome );
+	}
 }

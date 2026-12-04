@@ -289,6 +289,7 @@ class Send4_Api_Client {
 				array(
 					'status'      => $code,
 					'retry_after' => $retry_after,
+					'error'       => isset( $body['error'] ) && is_string( $body['error'] ) ? $body['error'] : '',
 				)
 			);
 		}
@@ -747,7 +748,16 @@ class Send4_Api_Client {
 			return new Send4_Api_Result( Send4_Api_Result::DELIVERED, $code, '', $run_id );
 		}
 
-		if ( 422 === $code ) {
+		// A refusal only counts as Send4's when Send4 wrote it. Every refusal
+		// the API makes is JSON with a `message` (Laravel's shape, and the
+		// site-mismatch answer adds `status`); a Cloudflare challenge page, a
+		// load balancer's 404 during a deploy or an empty 413 from a proxy is
+		// not, and says nothing about the lead. Parked as permanent, those
+		// leads waited for someone to press Resend and were deleted after a
+		// week. Retried, they go out once the edge lets them through.
+		$refusal = self::api_refusal( $body );
+
+		if ( 422 === $code && null !== $refusal ) {
 			return new Send4_Api_Result(
 				Send4_Api_Result::PERMANENT,
 				$code,
@@ -755,22 +765,14 @@ class Send4_Api_Client {
 			);
 		}
 
-		if ( 403 === $code ) {
+		if ( 403 === $code && null !== $refusal ) {
 			// Two different refusals share this status: the credential lacks the
 			// ability, or it belongs to a different site (Send4 binds a
 			// credential to the site_url it was minted for and answers
 			// {status:'rejected'} with a message saying so). They need opposite
-			// fixes — tick an ability, versus reconnect this site — so prefer
-			// what the server said over guessing.
-			$message = isset( $body['message'] ) ? trim( (string) $body['message'] ) : '';
-
-			return new Send4_Api_Result(
-				Send4_Api_Result::PERMANENT,
-				$code,
-				'' !== $message
-					? $message
-					: __( 'This API client is missing the "WordPress plugin" permission.', 'send4' )
-			);
+			// fixes — tick an ability, versus reconnect this site — so what the
+			// server said is shown rather than a guess.
+			return new Send4_Api_Result( Send4_Api_Result::PERMANENT, $code, $refusal );
 		}
 
 		if ( 401 === $code ) {
@@ -800,18 +802,13 @@ class Send4_Api_Client {
 		}
 
 		// Timeout and "too early" are the only other 4xx a later attempt can fix.
-		// Every other client error (400, 404, 405, 410, 413, ...) will get the
-		// very same answer next time, and retrying it ten times over a day and
-		// a half only delays the moment an operator is shown the problem.
-		if ( $code >= 400 && $code < 500 && ! in_array( $code, array( 408, 425 ), true ) ) {
-			$message = isset( $body['message'] ) && is_string( $body['message'] ) ? trim( $body['message'] ) : '';
-
-			if ( '' === $message ) {
-				/* translators: %d: HTTP status code. */
-				$message = sprintf( __( 'Send4 refused the submission (status %d).', 'send4' ), $code );
-			}
-
-			return new Send4_Api_Result( Send4_Api_Result::PERMANENT, $code, $message );
+		// Every other client error (400, 404, 405, 410, 413, ...) that Send4
+		// itself sends will get the very same answer next time, and retrying
+		// it ten times over a day and a half only delays the moment an
+		// operator is shown the problem. One that Send4 did not write falls
+		// through to a retry, like any other answer from something in between.
+		if ( $code >= 400 && $code < 500 && ! in_array( $code, array( 408, 425 ), true ) && null !== $refusal ) {
+			return new Send4_Api_Result( Send4_Api_Result::PERMANENT, $code, $refusal );
 		}
 
 		return new Send4_Api_Result(
@@ -820,6 +817,19 @@ class Send4_Api_Client {
 			/* translators: %d: HTTP status code. */
 			sprintf( __( 'Send4 returned status %d.', 'send4' ), $code )
 		);
+	}
+
+	/**
+	 * What Send4 said when it refused a request, or null when the body is not
+	 * Send4's.
+	 *
+	 * @param array $body Decoded response body.
+	 * @return string|null
+	 */
+	private static function api_refusal( array $body ) {
+		$message = isset( $body['message'] ) && is_string( $body['message'] ) ? trim( $body['message'] ) : '';
+
+		return '' !== $message ? $message : null;
 	}
 
 	/**
@@ -879,7 +889,21 @@ class Send4_Api_Client {
 	}
 
 	/**
-	 * A token failure is permanent when the credentials themselves are wrong.
+	 * What a failed sign-in means for the lead that was waiting on it.
+	 *
+	 * Permanent only when the site's own configuration rules sending out:
+	 * no credentials at all, or a destination outside the allow-list. No
+	 * amount of waiting fixes either, and both are parked where the
+	 * dashboard can say why.
+	 *
+	 * Everything else is a retry, a refused sign-in included. That is about
+	 * the connection, never about the lead: a key switched off in Send4, a
+	 * secret rotated, a sign-in endpoint answering 400 or 401 for a moment
+	 * during a deploy. Parked as permanent, every lead submitted while it
+	 * lasted needed Resend, and one refused sign-in at the start of a queue
+	 * run parked the whole batch without a request being made. Left pending,
+	 * they go out once the connection works again; the queue worker does not
+	 * spend their attempts meanwhile (see Send4_Delivery::process_queue()).
 	 *
 	 * Public because the queue worker exchanges the token once, before its
 	 * batch, and has to classify a failure the same way submit() would.
@@ -888,27 +912,36 @@ class Send4_Api_Client {
 	 * @return Send4_Api_Result
 	 */
 	public function result_from_token_error( WP_Error $error ): Send4_Api_Result {
-		// Neither of these can come right on a retry: one means no credentials
-		// were entered, the other means the destination is not Send4 at all.
 		$permanent = in_array(
 			$error->get_error_code(),
 			array( 'send4_not_connected', 'send4_bad_destination' ),
 			true
 		);
 		$data      = $error->get_error_data();
-		$status    = (int) ( $data['status'] ?? 0 );
-
-		if ( 400 === $status || 401 === $status ) {
-			$permanent = true;
-		}
 
 		return new Send4_Api_Result(
 			$permanent ? Send4_Api_Result::PERMANENT : Send4_Api_Result::TRANSIENT,
-			$status,
+			(int) ( $data['status'] ?? 0 ),
 			$error->get_error_message(),
 			null,
 			(int) ( $data['retry_after'] ?? 0 )
 		);
+	}
+
+	/**
+	 * Did Send4 itself refuse these credentials?
+	 *
+	 * Only when its sign-in answered `invalid_client`, which is what it says
+	 * for an unknown, wrong or switched-off key. Used for how loudly the
+	 * queue worker logs, never for what happens to a lead.
+	 *
+	 * @param WP_Error $error Token error.
+	 * @return bool
+	 */
+	public static function credentials_refused( WP_Error $error ): bool {
+		$data = $error->get_error_data();
+
+		return is_array( $data ) && isset( $data['error'] ) && 'invalid_client' === $data['error'];
 	}
 
 	/**

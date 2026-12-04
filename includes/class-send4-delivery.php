@@ -20,6 +20,28 @@ class Send4_Delivery {
 	const TIME_BUDGET = 20;
 
 	/**
+	 * Transient set when a visitor's submission found Send4 not answering,
+	 * and for how long the submissions after it are queued without trying.
+	 */
+	const UNREACHABLE   = 'send4_unreachable';
+	const UNREACHABLE_S = 60;
+
+	/**
+	 * The envelope of a submission claimed and not yet answered for, which
+	 * release_open_claim() gives back if the request dies first.
+	 *
+	 * @var array|null
+	 */
+	private static ?array $open_claim = null;
+
+	/**
+	 * Whether release_open_claim() is registered for this request.
+	 *
+	 * @var bool
+	 */
+	private static bool $watching_claims = false;
+
+	/**
 	 * Handle a submission an adapter just captured.
 	 *
 	 * Runs inside the visitor's request, so it must be fast and must never
@@ -82,7 +104,85 @@ class Send4_Delivery {
 			return null;
 		}
 
-		return self::send( $envelope, $submission->form_key, Send4_Api_Client::for_visitor() );
+		// The claim is made before anything is sent or stored. A request that
+		// dies in between — a PHP time limit, a fatal error in somebody's
+		// filter — left it standing, and the visitor's second try within the
+		// minute was skipped as a repeat of a submission nobody has. Given
+		// back at shutdown unless the request got as far as an answer.
+		self::$open_claim = $envelope;
+
+		if ( ! self::$watching_claims ) {
+			register_shutdown_function( array( __CLASS__, 'release_open_claim' ) );
+			self::$watching_claims = true;
+		}
+
+		$result           = self::send_for_visitor( $envelope, $submission->form_key );
+		self::$open_claim = null;
+
+		// Answered, but neither delivered nor kept: the queue could not take
+		// it. The same goes for the visitor's second try.
+		if ( ! $result->is_final() && null === Send4_Queue::find_by_submission_id( $submission_id ) ) {
+			Send4_Duplicate_Guard::release( $envelope );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Give back a duplicate-guard claim whose request ended before an answer.
+	 *
+	 * Registered as a shutdown function, which PHP still runs after a fatal
+	 * error or a time limit.
+	 *
+	 * @return void
+	 */
+	public static function release_open_claim(): void {
+		if ( null === self::$open_claim ) {
+			return;
+		}
+
+		$envelope         = self::$open_claim;
+		self::$open_claim = null;
+
+		Send4_Duplicate_Guard::release( $envelope );
+	}
+
+	/**
+	 * Send a visitor's submission, or queue it straight away while Send4 is
+	 * known not to be answering.
+	 *
+	 * The visitor waits for this. When Send4 is slow rather than refusing,
+	 * every submission spent the whole timeout before it was queued — longer
+	 * when the token had to be exchanged first — and a visitor watching a
+	 * spinner clicks again. After one timeout or 5xx, the submissions of the
+	 * next UNREACHABLE_S seconds go to the queue without a request, and the
+	 * queue sends them once Send4 answers.
+	 *
+	 * @param array  $envelope The envelope.
+	 * @param string $form_key Routing key.
+	 * @return Send4_Api_Result
+	 */
+	private static function send_for_visitor( array $envelope, $form_key ): Send4_Api_Result {
+		if ( false !== get_transient( self::UNREACHABLE ) ) {
+			return self::send(
+				$envelope,
+				$form_key,
+				null,
+				new Send4_Api_Result(
+					Send4_Api_Result::TRANSIENT,
+					0,
+					__( 'Send4 did not answer a moment ago, so this submission was queued without waiting for it.', 'send4' )
+				)
+			);
+		}
+
+		$result = self::send( $envelope, $form_key, Send4_Api_Client::for_visitor() );
+
+		if ( Send4_Api_Result::TRANSIENT === $result->outcome && ( 0 === $result->code || $result->code >= 500 ) ) {
+			set_transient( self::UNREACHABLE, 1, self::UNREACHABLE_S );
+		}
+
+		return $result;
 	}
 
 	/**
@@ -91,9 +191,11 @@ class Send4_Delivery {
 	 * @param array                 $envelope The envelope.
 	 * @param string                $form_key Routing key.
 	 * @param Send4_Api_Client|null $client   API client, defaults to the interactive one.
+	 * @param Send4_Api_Result|null $known    An outcome already known, to be handled as if
+	 *                                        Send4 had answered it, without a request.
 	 * @return Send4_Api_Result
 	 */
-	public static function send( array $envelope, $form_key, $client = null ) {
+	public static function send( array $envelope, $form_key, $client = null, $known = null ) {
 		// What JSON cannot write now, it cannot write on a retry either, and the
 		// queue would store an empty body. Nothing is sent and nothing is kept:
 		// the failure is this site's, and the log says so.
@@ -115,8 +217,12 @@ class Send4_Delivery {
 			return new Send4_Api_Result( Send4_Api_Result::PERMANENT, 0, $message );
 		}
 
-		$client = $client instanceof Send4_Api_Client ? $client : new Send4_Api_Client();
-		$result = $client->submit( $envelope );
+		if ( $known instanceof Send4_Api_Result ) {
+			$result = $known;
+		} else {
+			$client = $client instanceof Send4_Api_Client ? $client : new Send4_Api_Client();
+			$result = $client->submit( $envelope );
+		}
 
 		$context = array(
 			'form'          => $form_key,
@@ -262,6 +368,18 @@ class Send4_Delivery {
 			);
 		}
 
+		$abandoned = Send4_Queue::fail_abandoned(
+			__( 'Every attempt to send this submission was cut off before Send4 answered, so it was set aside.', 'send4' )
+		);
+
+		if ( $abandoned > 0 ) {
+			Send4_Logger::log(
+				'error',
+				'Queued submissions whose every attempt was cut off were set aside.',
+				array( 'count' => $abandoned )
+			);
+		}
+
 		$rows = Send4_Queue::due( $limit );
 
 		if ( empty( $rows ) ) {
@@ -278,18 +396,25 @@ class Send4_Delivery {
 			$failure = $client->result_from_token_error( $token );
 
 			if ( $failure->is_retryable() ) {
-				// Send4 is down or rate limiting sign-in. Every row would fail
-				// the same way, and each one would cost an exchange and an
-				// attempt; leave them exactly as they are for the next run.
-				// While a Retry-After runs no request was made at all, and
-				// that was logged when Send4 asked for it.
+				// Send4 is down, rate limiting sign-in, or refusing this key.
+				// Every row would fail the same way, and each one would cost
+				// an exchange and an attempt; leave them exactly as they are
+				// for the next run. A refused key is the connection's fault,
+				// not any lead's, so nothing is parked: they go out once it
+				// works again, or retention removes them. While a Retry-After
+				// runs no request was made at all, and that was logged when
+				// Send4 asked for it.
 				if ( 'send4_sign_in_cooldown' === $token->get_error_code() ) {
 					return $summary;
 				}
 
+				$refused = Send4_Api_Client::credentials_refused( $token );
+
 				Send4_Logger::log(
-					'warning',
-					'Could not sign in to Send4; queued submissions left for the next run.',
+					$refused ? 'error' : 'warning',
+					$refused
+						? 'Send4 refused this site\'s credentials; queued submissions are kept until the connection works again.'
+						: 'Could not sign in to Send4; queued submissions left for the next run.',
 					array(
 						'code'  => $failure->code,
 						'error' => $failure->message,
@@ -330,8 +455,9 @@ class Send4_Delivery {
 				continue;
 			}
 
-			// A credential that can never work is the same answer for every
-			// row, and it is already known: no request needed to learn it.
+			// A destination this site's configuration rules out is the same
+			// answer for every row, and it is already known: no request
+			// needed to learn it.
 			$result  = null !== $failure ? $failure : $client->submit( $envelope );
 			$context = array(
 				'form'          => $row->form_key,
@@ -342,6 +468,12 @@ class Send4_Delivery {
 
 			if ( $result->is_final() ) {
 				$status = Send4_Api_Result::UNROUTED === $result->outcome ? 'unrouted' : 'delivered';
+
+				// Send4 is answering again: visitors stop being queued
+				// without a try.
+				if ( 0 === $summary['delivered'] ) {
+					delete_transient( self::UNREACHABLE );
+				}
 
 				Send4_Queue::delete( (int) $row->id );
 				Send4_Settings::record_delivery( $row->form_key, $status, $result->message );
@@ -378,9 +510,10 @@ class Send4_Delivery {
 				Send4_Logger::log( 'warning', 'Queued submission still failing; rescheduled.', $context );
 			}
 
-			// Unreachable, down, or telling us to slow down: the rows behind
+			// Unreachable, down, telling us to slow down, refusing the key, or
+			// something in front of Send4 answering for it: the rows behind
 			// this one would get the same answer, each after its own timeout.
-			if ( 0 === $result->code || 429 === $result->code || $result->code >= 500 ) {
+			if ( 0 === $result->code || $result->code >= 400 ) {
 				break;
 			}
 		}

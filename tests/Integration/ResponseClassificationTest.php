@@ -151,15 +151,30 @@ class Send4_Response_Classification_Test extends Send4_Test_Case {
 	}
 
 	/**
-	 * Without a message the status is named instead.
+	 * Without Send4's message it is not Send4's answer: a proxy, a firewall
+	 * or a host's error page. Retried, with the status named.
+	 *
+	 * @dataProvider permanentClientErrorProvider
+	 *
+	 * @param int $code HTTP status.
+	 * @return void
+	 */
+	public function test_a_client_error_without_send4s_message_is_retried( $code ) {
+		$result = $this->classify( Send4_Http_Recorder::response( $code, '' ) );
+
+		$this->assertSame( Send4_Api_Result::TRANSIENT, $result->outcome );
+		$this->assertStringContainsString( (string) $code, $result->message );
+	}
+
+	/**
+	 * A 422 without Send4's validation message is the same: retried.
 	 *
 	 * @return void
 	 */
-	public function test_a_hopeless_client_error_without_a_message_names_the_status() {
-		$result = $this->classify( Send4_Http_Recorder::response( 404, '' ) );
+	public function test_a_422_without_a_message_is_retried() {
+		$result = $this->classify( Send4_Http_Recorder::response( 422, '<html>Unprocessable</html>' ) );
 
-		$this->assertSame( Send4_Api_Result::PERMANENT, $result->outcome );
-		$this->assertStringContainsString( '404', $result->message );
+		$this->assertSame( Send4_Api_Result::TRANSIENT, $result->outcome );
 	}
 
 	/**

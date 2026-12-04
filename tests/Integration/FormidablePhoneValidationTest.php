@@ -461,4 +461,56 @@ class Send4_Formidable_Phone_Validation_Test extends Send4_Test_Case {
 		$this->assertSame( array(), apply_filters( 'frm_validate_entry', array(), 'nonsense', array() ) );
 		$this->assertSame( array(), apply_filters( 'frm_validate_entry', array(), array( 'form_id' => array( 7 ) ), array() ) );
 	}
+
+	/**
+	 * An admin editing an entry that was already submitted — or a visitor
+	 * editing their own, with Pro — is not a new lead, and nothing is sent
+	 * for it. Refused, a national number someone typed months ago blocked
+	 * fixing a typo in the address, over a field that changes nothing.
+	 *
+	 * @return void
+	 */
+	public function test_editing_a_submitted_entry_is_not_refused() {
+		$this->enableChecking();
+
+		$entry_id = Send4_Formidable_Double::insert(
+			'frm_items',
+			array(
+				'item_key' => 'edited1',
+				'form_id'  => 7,
+				'is_draft' => 0,
+			)
+		);
+
+		$posted = array(
+			'frm_action' => 'update',
+			'id'         => (string) $entry_id,
+		);
+
+		$this->assertSame( array(), $this->validate( array( '22' => self::BAD_PHONE ), array(), null, '7', $posted ) );
+		$this->assertArrayNotHasKey( self::FORM_KEY, Send4_Stats::by_form( '30d' ) );
+	}
+
+	/**
+	 * Finishing a saved draft carries the draft's id too, and is the moment
+	 * it becomes a lead: that is checked.
+	 *
+	 * @return void
+	 */
+	public function test_finishing_a_draft_is_still_checked() {
+		$this->enableChecking();
+
+		$entry_id = Send4_Formidable_Double::insert(
+			'frm_items',
+			array(
+				'item_key' => 'draft1',
+				'form_id'  => 7,
+				'is_draft' => 1,
+			)
+		);
+
+		$errors = $this->validate( array( '22' => self::BAD_PHONE ), array(), null, '7', array( 'id' => (string) $entry_id ) );
+
+		$this->assertArrayHasKey( 'field22', $errors );
+	}
 }

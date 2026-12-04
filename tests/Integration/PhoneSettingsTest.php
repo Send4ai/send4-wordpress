@@ -150,6 +150,34 @@ class Send4_Phone_Settings_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * Disconnected, the site sends nothing, so the phone check has nothing to
+	 * protect. It went on refusing visitors' numbers all the same, for a
+	 * plugin the owner may have disconnected to stop it doing anything. The
+	 * flags are kept for the reconnect.
+	 *
+	 * @return void
+	 */
+	public function test_a_disconnected_site_neither_checks_nor_adds_the_picker() {
+		Send4_Settings::update_form(
+			$this->form_key,
+			array(
+				'enabled'        => true,
+				'mapping'        => array( 'phone' => 'your-phone' ),
+				'validate_phone' => true,
+				'phone_field'    => array( 'picker' => true ),
+			)
+		);
+
+		$this->assertTrue( Send4_Settings::form_validates_phone( $this->form_key ) );
+
+		Send4_Settings::disconnect();
+
+		$this->assertFalse( Send4_Settings::form_validates_phone( $this->form_key ) );
+		$this->assertFalse( Send4_Settings::form_uses_phone_picker( $this->form_key ) );
+		$this->assertTrue( Send4_Settings::form( $this->form_key )['validate_phone'], 'The setting itself is kept.' );
+	}
+
+	/**
 	 * Ticking the boxes on the mapping screen stores them.
 	 *
 	 * @return void

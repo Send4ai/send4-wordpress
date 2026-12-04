@@ -121,6 +121,7 @@ class Send4_Connection {
 		if ( ! is_wp_error( $result ) ) {
 			set_transient( self::HANDSHAKE_CACHE, $result, self::HANDSHAKE_CACHE_S );
 			Send4_Minimum_Version::remember( $result );
+			self::fill_client_name( $result );
 
 			return;
 		}
@@ -138,6 +139,28 @@ class Send4_Connection {
 			),
 			self::HANDSHAKE_FAILURE_S
 		);
+	}
+
+	/**
+	 * Name the account from a handshake, when the connection was saved
+	 * without one.
+	 *
+	 * A credential the Connect button minted is saved even when the handshake
+	 * after it fails (adopt_minted_credentials()), and then has no name until
+	 * one answers.
+	 *
+	 * @param array $result A successful handshake.
+	 * @return void
+	 */
+	private static function fill_client_name( array $result ): void {
+		$name       = isset( $result['client']['name'] ) && is_scalar( $result['client']['name'] ) ? (string) $result['client']['name'] : '';
+		$connection = Send4_Settings::connection();
+
+		if ( '' === $name || '' !== $connection['client_name'] || ! Send4_Settings::has_credentials() ) {
+			return;
+		}
+
+		Send4_Settings::update_connection( array( 'client_name' => $name ) );
 	}
 
 	/**
@@ -466,6 +489,54 @@ class Send4_Connection {
 			return $result;
 		}
 
+		self::store_credentials( $client_id, $client_secret, $base_url, $result );
+
+		return $result;
+	}
+
+	/**
+	 * Put in place a credential Send4 has just minted for this site, whether
+	 * or not the handshake after it answers.
+	 *
+	 * The Connect button's return is not a candidate to be tried. Redeeming
+	 * the one-time code is what creates the credential, and on a reconnect to
+	 * the same workspace it is also what revokes the one the site had. A
+	 * handshake that then timed out or met a 5xx used to discard the new
+	 * credential and keep the revoked one, with a notice saying the site was
+	 * "still using the ones it had": from then on every lead was refused,
+	 * and connecting again was the only way out. So the new one is saved
+	 * either way, and a failed handshake is reported as something to check
+	 * rather than as a connection that did not happen.
+	 *
+	 * @param string $client_id     The minted client ID.
+	 * @param string $client_secret The minted client secret.
+	 * @return array|WP_Error The handshake, or why it failed. The credential is saved in both cases.
+	 */
+	public static function adopt_minted_credentials( $client_id, $client_secret ) {
+		$result = Send4_Api_Client::with_credentials( $client_id, $client_secret, Send4_Api_Client::TIMEOUT_INTERACTIVE )->handshake();
+
+		self::store_credentials( $client_id, $client_secret, '', is_wp_error( $result ) ? null : $result );
+
+		if ( is_wp_error( $result ) ) {
+			// So the screens say what the handshake said rather than asking
+			// again straight away, and the account name is filled in by the
+			// first handshake that does answer (see remember_handshake()).
+			self::remember_handshake( $result );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Save a credential and everything that goes with replacing one.
+	 *
+	 * @param string     $client_id     Client ID.
+	 * @param string     $client_secret Client secret.
+	 * @param string     $base_url      API root to save with it, '' to keep the configured one.
+	 * @param array|null $result        The handshake it passed, or null when it has not passed one yet.
+	 * @return void
+	 */
+	private static function store_credentials( $client_id, $client_secret, $base_url, $result ): void {
 		// Before the credentials go, exactly as on Disconnect: a row queued
 		// before rows carried a client id belongs to the connection this one
 		// replaces. Every way of connecting comes through here, and all of them
@@ -491,16 +562,21 @@ class Send4_Connection {
 		// The cached token belongs to whatever credential was stored before;
 		// sending it on behalf of this one would be wrong either way.
 		Send4_Api_Client::forget_token();
-		self::remember_handshake( $result );
 
 		// Tell the workspace what forms this site has, so its flow builder can
 		// offer them straight away rather than after the first submission.
 		// Forgotten and forced, because a reconnect may be a different
 		// workspace that has never been told anything about this site. A
 		// failure here does not undo the connection — the daily sweep retries.
+		// Not pushed when Send4 has just failed to answer: that would only
+		// make the administrator wait out a second timeout.
 		Send4_Forms_Sync::forget();
-		Send4_Forms_Sync::maybe_push( true );
 
-		return $result;
+		if ( null === $result ) {
+			return;
+		}
+
+		self::remember_handshake( $result );
+		Send4_Forms_Sync::maybe_push( true );
 	}
 }

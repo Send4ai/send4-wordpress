@@ -59,25 +59,55 @@ class Send4_Phone_Guard {
 			return '';
 		}
 
-		$shape = self::shape( $value );
+		if ( self::first_refusal_this_hour( $form_key, $reason ) ) {
+			$shape = self::shape( $value );
 
-		Send4_Logger::log(
-			'info',
-			sprintf(
-				'Phone check refused %1$s: %2$s. The visitor was asked to fix the number.',
-				$shape,
-				self::reason_text( $reason )
-			),
-			array(
-				'form'   => $form_key,
-				'reason' => $reason,
-				'shape'  => $shape,
-			)
-		);
+			Send4_Logger::log(
+				'info',
+				sprintf(
+					'Phone check refused %1$s: %2$s. The visitor was asked to fix the number. Repeats within the hour are counted, not logged.',
+					$shape,
+					self::reason_text( $reason )
+				),
+				array(
+					'form'   => $form_key,
+					'reason' => $reason,
+					'shape'  => $shape,
+				)
+			);
+		}
 
 		Send4_Stats::record( 'refused', (string) $form_key );
 
 		return self::message( $reason, $form_key );
+	}
+
+	/**
+	 * Is this the first refusal for this form and reason in the last hour?
+	 *
+	 * The check runs before most form plugins' own spam checks (Contact Form 7
+	 * validates first, WPForms runs its honeypot after the errors filter), so
+	 * a bot posting junk to a form is refused once per post. Each refusal
+	 * logged was a write of the whole activity log, and within minutes the
+	 * 50 entries it keeps were all refusals: the failed deliveries an admin
+	 * opens the log to find had been pushed out. One line an hour per form
+	 * and reason still shows what visitors type; the dashboard keeps the
+	 * count.
+	 *
+	 * @param string $form_key Form key.
+	 * @param string $reason   Validator reason code.
+	 * @return bool
+	 */
+	private static function first_refusal_this_hour( $form_key, $reason ): bool {
+		$key = 'send4_refused_' . md5( (string) $form_key . '|' . (string) $reason );
+
+		if ( false !== get_transient( $key ) ) {
+			return false;
+		}
+
+		set_transient( $key, 1, HOUR_IN_SECONDS );
+
+		return true;
 	}
 
 	/**

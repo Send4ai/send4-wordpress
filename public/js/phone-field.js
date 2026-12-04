@@ -25,6 +25,10 @@
 	var MARKER         = 'data-send4-phone';
 	var TRIGGER_MARKER = 'data-send4-phone-triggered';
 
+	// Calling codes whose numbers keep their leading 0 from abroad, as
+	// Send4_Normalizer::ZERO_KEEPING_CODES.
+	var ZERO_KEEPING_CODES = [ '39', '378', '379', '225', '241', '242' ];
+
 	var config    = null;
 	var lib       = null;
 	var states    = [];
@@ -416,14 +420,13 @@
 			return real;
 		}
 
-		// No other copy on this page, yet the snippet may still run: a theme
-		// that loads its library on some pages and its inline script on all of
-		// them. For our inputs it gets our picker; for any other it fails the
-		// way it did before we were here.
+		// No other copy on this page: left as it is. A stand-in here would
+		// make `if ( window.intlTelInput )` true, and a script that loads its
+		// own copy only when none is present would skip loading it and then
+		// have its own field refused. The setter still wraps the real one if
+		// it arrives later.
 		if ( typeof real !== 'function' ) {
-			real = function () {
-				throw new TypeError( 'intlTelInput is not loaded on this page.' );
-			};
+			return real;
 		}
 
 		return new Proxy( real, {
@@ -597,11 +600,39 @@
 	 * @return {string} The number to send, or '' to leave the input alone.
 	 */
 	function byHand( raw ) {
-		raw = asciiDigits( raw );
+		raw = withoutTrunkZero( withoutExtension( asciiDigits( raw ) ) );
 
 		var digits = raw.replace( /\D/g, '' );
 
 		return digits !== '' && /^[^0-9]*\+/.test( raw ) ? '+' + digits : '';
+	}
+
+	/**
+	 * The number without an extension after it ("ext 45", "x45", "#45",
+	 * ";ext=45"): its digits glued on make somebody else's number. As
+	 * Send4_Normalizer::without_extension() does on the server.
+	 *
+	 * @param {string} raw Input value, ASCII digits.
+	 * @return {string}
+	 */
+	function withoutExtension( raw ) {
+		var stripped = raw.replace( /\s*(?:;\s*ext\s*=|,?\s*(?:ext(?:ension)?\.?:?|x|#))\s*[0-9]+\s*$/i, '' );
+
+		return stripped !== '' ? stripped : raw;
+	}
+
+	/**
+	 * "+44 (0) 20 …" without the "(0)", which is dropped when dialling from
+	 * abroad, except where the 0 belongs to the number. As
+	 * Send4_Normalizer::without_bracketed_trunk_zero() does on the server.
+	 *
+	 * @param {string} raw Input value, ASCII digits.
+	 * @return {string}
+	 */
+	function withoutTrunkZero( raw ) {
+		return raw.replace( /^([^0-9]*\+\s*)([0-9]{1,3})\s*\(\s*0\s*\)/, function ( match, lead, code ) {
+			return callingCodes()[ code ] === true && ZERO_KEEPING_CODES.indexOf( code ) === -1 ? lead + code + ' ' : match;
+		} );
 	}
 
 	/**

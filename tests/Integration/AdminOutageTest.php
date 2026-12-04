@@ -448,12 +448,16 @@ class Send4_Admin_Outage_Test extends Send4_Test_Case {
 	}
 
 	/**
-	 * The Connect button's return leg goes through the same routine, so the
-	 * one-shot pair is still dropped when the new credential fails.
+	 * The Connect button's return leg keeps the key it was just given, even
+	 * when the handshake after it times out. Send4 switches the site's old
+	 * key off as it mints the new one, so keeping the old one left a site
+	 * whose every submission was refused until someone connected again.
+	 * The one-shot pair is dropped all the same, and the owner is told to
+	 * test the connection.
 	 *
 	 * @return void
 	 */
-	public function test_a_failed_return_leg_keeps_the_old_credential_and_drops_the_one_shot_pair() {
+	public function test_a_return_leg_whose_handshake_times_out_keeps_the_new_credential() {
 		global $pagenow;
 
 		Send4_Settings::update_connection(
@@ -486,12 +490,22 @@ class Send4_Admin_Outage_Test extends Send4_Test_Case {
 			}
 		);
 
-		$this->assertStringContainsString( 'send4_notice=error', $destination );
+		$this->assertStringContainsString( 'send4_notice=warn', $destination );
 		$this->assertSame( Send4_Admin::CONNECTION_SLUG, $this->pageOf( $destination ) );
 
 		$connection = Send4_Settings::connection();
-		$this->assertSame( 'test-client-id', $connection['client_id'] );
+		$this->assertSame( 'minted-id', $connection['client_id'] );
+		$this->assertSame( 'minted-secret', $connection['client_secret'] );
 		$this->assertSame( '', $connection['connect_id'] );
+		$this->assertSame( '', $connection['connect_secret'] );
+
+		// The workspace name the handshake did not bring is filled in by the
+		// next one that works.
+		$this->http->queueToken();
+		$this->http->queueHandshake( array(), 'Stogas UAB' );
+
+		$this->assertIsArray( Send4_Connection::handshake( true ) );
+		$this->assertSame( 'Stogas UAB', Send4_Settings::connection()['client_name'] );
 	}
 
 	// ── Where the Connection screen's buttons land ──────────────────────────

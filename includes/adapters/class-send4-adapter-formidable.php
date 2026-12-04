@@ -475,6 +475,16 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 			return $errors;
 		}
 
+		// Nor is an edit of an entry that was submitted long ago, from the
+		// entries screen or a Pro front-end edit link. It is never sent to
+		// Send4 (only a submission or a finished draft is), and checking it
+		// meant an entry stored with a national number before the check was
+		// switched on could not be saved again, for a note or a status, until
+		// someone rewrote the phone.
+		if ( $this->is_edit_of_submitted_entry( $values ) ) {
+			return $errors;
+		}
+
 		// Already refused by Formidable itself: one message per field.
 		if ( ! empty( $errors[ 'field' . $field_id ] ) ) {
 			return $errors;
@@ -557,6 +567,29 @@ class Send4_Adapter_Formidable implements Send4_Form_Adapter, Send4_Validating_A
 	 */
 	private function is_saving_draft( array $values ): bool {
 		return isset( $values['frm_saving_draft'] ) && is_scalar( $values['frm_saving_draft'] ) && self::DRAFT === (int) $values['frm_saving_draft'];
+	}
+
+	/**
+	 * Is this request saving changes to an entry already submitted?
+	 *
+	 * Formidable sends the entry's id with an edit and none with a new
+	 * submission (FrmEntryValidate::is_new_submission() asks the same). A
+	 * draft being finished has an id too, and is checked: that is the moment
+	 * it becomes a lead.
+	 *
+	 * @param array $values The values Formidable is validating.
+	 * @return bool
+	 */
+	private function is_edit_of_submitted_entry( array $values ): bool {
+		$entry_id = isset( $values['id'] ) && is_scalar( $values['id'] ) ? absint( $values['id'] ) : 0;
+
+		if ( 0 === $entry_id || ! $this->installed() ) {
+			return false;
+		}
+
+		$entry = $this->entry_row( $entry_id );
+
+		return null !== $entry && self::SUBMITTED === (int) $entry->is_draft;
 	}
 
 	/**

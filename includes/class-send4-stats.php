@@ -57,12 +57,6 @@ class Send4_Stats {
 	const FORM_HOURS = 25;
 
 	/**
-	 * Times record() reads the counters again after losing a write to a
-	 * concurrent request, before it gives the count up.
-	 */
-	const WRITE_ATTEMPTS = 10;
-
-	/**
 	 * The ranges the dashboard offers, as hours.
 	 *
 	 * @var array<string,int>
@@ -96,14 +90,12 @@ class Send4_Stats {
 		// submitting at once each read it, add one and write it back: the later
 		// write erased the earlier count. So the write only lands if the option
 		// still holds what was read, and a write that lost the race reads again.
-		for ( $try = 0; $try < self::WRITE_ATTEMPTS; $try++ ) {
-			$stored = self::read_raw();
-			$stats  = self::count( self::normalize( $stored ), $status, $form_key, time() );
-
-			if ( self::swap( $stored, $stats ) ) {
-				return;
+		Send4_Option_Swap::update(
+			self::OPTION,
+			static function ( $stored ) use ( $status, $form_key ) {
+				return self::count( self::normalize( $stored ), $status, $form_key, time() );
 			}
-		}
+		);
 	}
 
 	/**
@@ -445,85 +437,6 @@ class Send4_Stats {
 	 */
 	private static function read(): array {
 		return self::normalize( get_option( self::OPTION, array() ) );
-	}
-
-	/**
-	 * The option's serialized value as the database holds it now, or null
-	 * when there is no such row.
-	 *
-	 * Straight from the table: the object cache may hold an older copy, and
-	 * the swap has to compare against exactly what is stored.
-	 *
-	 * @return string|null
-	 */
-	private static function read_raw(): ?string {
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s LIMIT 1", self::OPTION ) );
-
-		return null === $value ? null : (string) $value;
-	}
-
-	/**
-	 * Write new counters, only if the option still holds what was read.
-	 *
-	 * @param string|null $expected The serialized value read, null for no row.
-	 * @param array       $stats    The counters to write.
-	 * @return bool False when another request wrote in between.
-	 */
-	private static function swap( $expected, array $stats ): bool {
-		global $wpdb;
-
-		if ( null === $expected ) {
-			// add_option() is an INSERT ... ON DUPLICATE KEY UPDATE, which
-			// would overwrite a row a concurrent request just added. INSERT
-			// IGNORE loses to it instead, and the retry counts on top.
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$written = $wpdb->query(
-				$wpdb->prepare(
-					"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, %s)",
-					self::OPTION,
-					maybe_serialize( $stats ),
-					self::autoload_off()
-				)
-			);
-		} else {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$written = $wpdb->query(
-				$wpdb->prepare(
-					"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
-					maybe_serialize( $stats ),
-					self::OPTION,
-					$expected
-				)
-			);
-		}
-
-		if ( 1 !== (int) $written ) {
-			return false;
-		}
-
-		// What get_option() would otherwise answer from, until the next request.
-		wp_cache_delete( self::OPTION, 'options' );
-
-		$notoptions = wp_cache_get( 'notoptions', 'options' );
-
-		if ( is_array( $notoptions ) && isset( $notoptions[ self::OPTION ] ) ) {
-			unset( $notoptions[ self::OPTION ] );
-			wp_cache_set( 'notoptions', $notoptions, 'options' );
-		}
-
-		return true;
-	}
-
-	/**
-	 * The autoload value WordPress stores for an option that is not autoloaded.
-	 *
-	 * @return string
-	 */
-	private static function autoload_off(): string {
-		return function_exists( 'wp_determine_option_autoload_value' ) ? 'off' : 'no';
 	}
 
 	/**

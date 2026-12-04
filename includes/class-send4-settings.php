@@ -523,13 +523,19 @@ class Send4_Settings {
 	}
 
 	/**
-	 * True when the form is sending AND a phone field is mapped.
+	 * True when the form is sending AND a phone field is mapped AND the site
+	 * is connected.
+	 *
+	 * Disconnecting keeps every form's settings, so a reconnect picks up where
+	 * it left off. Without the last condition the picker stayed on those forms
+	 * and the phone check went on refusing national numbers, for a Send4 that
+	 * was no longer being sent anything.
 	 *
 	 * @param string $form_key Form key.
 	 * @return bool
 	 */
 	private static function form_has_phone_field( $form_key ): bool {
-		return self::form_is_active( $form_key ) && '' !== (string) self::form( $form_key )['mapping']['phone'];
+		return self::form_is_active( $form_key ) && '' !== (string) self::form( $form_key )['mapping']['phone'] && self::has_credentials();
 	}
 
 	/**
