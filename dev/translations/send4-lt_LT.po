@@ -1195,8 +1195,8 @@ msgid "Please enter your phone number with its country code, starting with + —
 msgstr "Įveskite telefono numerį su šalies kodu. Numerį pradėkite ženklu „+“, kitaip negalėsime Jums atsakyti SMS žinute."
 
 #: includes/class-send4-privacy.php:58
-msgid "When you submit a form on this site that is connected to Send4, the phone number, name and email address you entered, together with your other answers and this site's address, are sent to Send4 (send4.ai) so that we can follow up with you by text message. If Send4 cannot be reached at that moment, the submission is stored on this site and retried for up to about a day and a half; undeliverable submissions are deleted after seven days."
-msgstr "Kai pateikiate šio tinklalapio formą, prijungtą prie Send4, Jūsų įvestas telefono numeris, vardas ir el. pašto adresas kartu su kitais Jūsų atsakymais ir šio tinklalapio adresu siunčiami į Send4 (send4.ai), kad galėtume su Jumis susisiekti SMS žinute. Jei tuo metu Send4 nepasiekiamas, užklausa saugoma šiame tinklalapyje ir siunčiama pakartotinai iki maždaug pusantros paros; nepristatytos užklausos ištrinamos po septynių dienų."
+msgid "When you submit a form on this site that is connected to Send4, the phone number, name and email address you entered, together with your other answers and this site's address, are sent to Send4 (send4.ai) so that we can follow up with you by text message or email. If Send4 cannot be reached at that moment, the submission is stored on this site and retried for up to about a day and a half; undeliverable submissions are deleted after seven days."
+msgstr "Kai pateikiate šio tinklalapio formą, prijungtą prie Send4, Jūsų įvestas telefono numeris, vardas ir el. pašto adresas kartu su kitais Jūsų atsakymais ir šio tinklalapio adresu siunčiami į Send4 (send4.ai), kad galėtume su Jumis susisiekti SMS žinute arba el. paštu. Jei tuo metu Send4 nepasiekiamas, užklausa saugoma šiame tinklalapyje ir siunčiama pakartotinai iki maždaug pusantros paros; nepristatytos užklausos ištrinamos po septynių dienų."
 
 #: includes/class-send4-privacy.php:71 includes/class-send4-privacy.php:86
 msgid "Send4 form submissions"
