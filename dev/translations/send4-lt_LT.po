@@ -1,0 +1,1423 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Send4 for WordPress\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/send4\n"
+"POT-Creation-Date: 2026-12-04T11:02:42+00:00\n"
+"Language-Team: Lithuanian\n"
+"Language: lt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n % 10 == 1 && (n % 100 < 11 || n % 100 > 19)) ? 0 : ((n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 11 || n % 100 > 19)) ? 1 : 2);\n"
+"X-Domain: send4\n"
+
+#. Plugin Name of the plugin
+#: send4.php
+msgid "AI SMS & Email Lead Follow-up for Contact Forms by Send4"
+msgstr "DI susisiekimas su potencialiais klientais SMS ir el. paštu iš kontaktų formų – Send4"
+
+#. Plugin URI of the plugin
+#: send4.php
+msgid "https://send4.ai/integrations/wordpress"
+msgstr "https://send4.ai/integrations/wordpress"
+
+#. Description of the plugin
+#: send4.php
+msgid "SMS and email lead follow-up for your forms. Sends each submission to Send4, which follows up with the lead by text or email. Works with Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms."
+msgstr "Susisiekimas su potencialiais klientais iš Jūsų formų SMS žinutėmis ir el. laiškais. Kiekvieną užklausą perduoda į Send4, o Send4 susisiekia su potencialiu klientu SMS žinute arba el. laišku. Veikia su Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ir Formidable Forms."
+
+#. Author of the plugin
+#: send4.php admin/views/dashboard.php:412 admin/views/partials/app-bar.php:20
+#: includes/class-send4-admin.php:74 includes/class-send4-admin.php:75
+#: includes/class-send4-admin.php:344
+#: includes/class-send4-minimum-version.php:256
+#: includes/class-send4-privacy.php:60 includes/class-send4-site-health.php:382
+#: includes/class-send4-site-health.php:454
+msgid "Send4"
+msgstr "Send4"
+
+#. Author URI of the plugin
+#: send4.php
+msgid "https://send4.ai"
+msgstr "https://send4.ai"
+
+#: admin/views/connection.php:22 admin/views/dashboard.php:134
+#: includes/class-send4-admin.php:103 includes/class-send4-admin.php:104
+#: includes/class-send4-site-health.php:302
+msgid "Connection"
+msgstr "Prijungimas"
+
+#. translators: %s: the configured URL.
+#: admin/views/connection.php:42 admin/views/dashboard.php:43
+#, php-format
+msgid "Send4 is configured to send to %s, which is not a Send4 address. Nothing will be sent until that is corrected."
+msgstr "Send4 nustatytas siųsti adresu %s, kuris nėra Send4 adresas. Kol tai nebus pataisyta, niekas nebus siunčiama."
+
+#: admin/views/connection.php:53 admin/views/dashboard.php:54
+msgid "Send4 is installed but not active yet."
+msgstr "Send4 įdiegtas, bet dar neveikia."
+
+#: admin/views/connection.php:54
+msgid "Connect your account below to start handing form submissions to a flow."
+msgstr "Prijunkite savo paskyrą žemiau, kad formų užklausos būtų perduodamos srautui."
+
+#: admin/views/connection.php:61
+msgid "Connect Send4 to your site"
+msgstr "Prijunkite Send4 prie savo tinklalapio"
+
+#. translators: %s: site name.
+#: admin/views/connection.php:66
+#, php-format
+msgid "Two steps to send form submissions from %s to Send4."
+msgstr "Du žingsniai, ir formų užklausos iš %s bus siunčiamos į Send4."
+
+#: admin/views/connection.php:84
+msgid "Step 1, done"
+msgstr "1 žingsnis atliktas"
+
+#: admin/views/connection.php:92
+msgid "Connect your Send4 account"
+msgstr "Prijunkite savo Send4 paskyrą"
+
+#. translators: %s: Send4 account name.
+#: admin/views/connection.php:99 includes/class-send4-admin.php:445
+#, php-format
+msgid "Connected to %s."
+msgstr "Prijungta prie %s."
+
+#. translators: %s: date and time the site was connected, in the site's own format.
+#: admin/views/connection.php:109
+#, php-format
+msgid "Since %s"
+msgstr "Nuo %s"
+
+#: admin/views/connection.php:132
+msgid "Test connection"
+msgstr "Patikrinti ryšį"
+
+#: admin/views/connection.php:137
+msgid "Disconnect"
+msgstr "Atjungti"
+
+#: admin/views/connection.php:144
+msgid "If this site's key was revoked or replaced in Send4, connect again. The current credentials are kept until new ones are proven to work."
+msgstr "Jei šio tinklalapio raktas Send4 buvo atšauktas ar pakeistas, prijunkite iš naujo. Dabartiniai prisijungimo duomenys išlieka, kol neįsitikinama, kad nauji veikia."
+
+#: admin/views/connection.php:146
+msgid "You will approve this on Send4 and come straight back. Nothing to copy."
+msgstr "Patvirtinsite Send4 ir iškart grįšite čia. Nieko kopijuoti nereikia."
+
+#: admin/views/connection.php:151
+msgid "Connect with Send4"
+msgstr "Prijungti prie Send4"
+
+#: admin/views/connection.php:155
+msgid "Connect manually — for self-hosted, local or password-protected sites"
+msgstr "Prijungti rankiniu būdu – savarankiškai talpinamiems, vietiniams ar slaptažodžiu apsaugotiems tinklalapiams"
+
+#: admin/views/connection.php:157
+msgid "The button above needs Send4 to be able to send your browser back here. If this site is behind a password, on your own machine, or otherwise unreachable, create an API key in Send4 with the \"WordPress plugin\" permission and paste it instead."
+msgstr "Kad mygtukas aukščiau veiktų, Send4 turi galėti grąžinti Jūsų naršyklę čia. Jei šis tinklalapis apsaugotas slaptažodžiu, veikia Jūsų kompiuteryje ar yra kitaip nepasiekiamas, Send4 sukurkite API raktą su leidimu „WordPress plugin“ ir įklijuokite jį čia."
+
+#: admin/views/connection.php:163 includes/class-send4-site-health.php:312
+msgid "Client ID"
+msgstr "Kliento ID"
+
+#: admin/views/connection.php:168
+msgid "Client secret"
+msgstr "Kliento slaptasis raktas"
+
+#: admin/views/connection.php:174
+msgid "Shown only once when you create the key in Send4."
+msgstr "Rodomas tik vieną kartą, kai sukuriate raktą Send4."
+
+#: admin/views/connection.php:175
+msgid "A secret is already stored. Leave this blank to keep it."
+msgstr "Slaptasis raktas jau išsaugotas. Palikite lauką tuščią, kad jį išlaikytumėte."
+
+#: admin/views/connection.php:179
+msgid "Save credentials"
+msgstr "Išsaugoti prisijungimo duomenis"
+
+#: admin/views/connection.php:192
+msgid "Confirm what is listening"
+msgstr "Patikrinkite, kas priima užklausas"
+
+#: admin/views/connection.php:193
+msgid "A Send4 flow with a \"WordPress form\" trigger is what picks the lead up and follows up by text or email."
+msgstr "Užklausą priima ir su potencialiu klientu SMS žinute ar el. laišku susisiekia Send4 srautas su paleidikliu „WordPress form“."
+
+#: admin/views/connection.php:200
+msgid "Available once Send4 accepts the connection again"
+msgstr "Bus prieinama, kai Send4 vėl priims prijungimą"
+
+#: admin/views/connection.php:201
+msgid "Available once your account is connected"
+msgstr "Bus prieinama, kai prijungsite paskyrą"
+
+#: admin/views/connection.php:207
+msgid "No Send4 flow is listening for WordPress forms yet. Create one in your Send4 dashboard with a \"WordPress form\" trigger, then test the connection again."
+msgstr "Kol kas joks Send4 srautas nepriima WordPress formų užklausų. Savo Send4 skydelyje sukurkite srautą su paleidikliu „WordPress form“, tada dar kartą patikrinkite ryšį."
+
+#: admin/views/connection.php:214
+msgid "Flow"
+msgstr "Srautas"
+
+#: admin/views/connection.php:215
+msgid "Status"
+msgstr "Statusas"
+
+#: admin/views/connection.php:216
+msgid "Listening for"
+msgstr "Priimamos formos"
+
+#: admin/views/connection.php:217
+msgid "Reaches the lead by"
+msgstr "Susisiekimo būdas"
+
+#: admin/views/connection.php:232
+msgid "Every form on this site"
+msgstr "Visos šio tinklalapio formos"
+
+#: admin/views/connection.php:245
+msgid "Text"
+msgstr "SMS"
+
+#: admin/views/connection.php:247 admin/views/mapping.php:125
+#: includes/class-send4-privacy.php:122
+msgid "Email"
+msgstr "El. paštas"
+
+#: admin/views/connection.php:250
+msgid "Neither: this flow starts no conversation"
+msgstr "Nėra: šis srautas pokalbio nepradeda"
+
+#: admin/views/connection.php:253
+msgid "Not known"
+msgstr "Nežinoma"
+
+#: admin/views/connection.php:262
+msgid "Choose which forms to send →"
+msgstr "Pasirinkite, kurias formas siųsti →"
+
+#: admin/views/connection.php:270
+msgid "Sending to"
+msgstr "Siunčiama į"
+
+#: admin/views/connection.php:272
+msgid "submissions and credentials only ever go to Send4."
+msgstr "užklausos ir prisijungimo duomenys siunčiami tik į Send4."
+
+#: admin/views/connection.php:278
+msgid "What you'll unlock"
+msgstr "Ką gausite"
+
+#: admin/views/connection.php:280
+msgid "Every form submission handed straight to a flow"
+msgstr "Kiekviena formos užklausa iškart perduodama srautui"
+
+#: admin/views/connection.php:281
+msgid "Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms"
+msgstr "Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ir Formidable Forms"
+
+#: admin/views/connection.php:282
+msgid "AI replies that qualify the lead over SMS, and email from the same flow"
+msgstr "DI atsakymai, kurie kvalifikuoja potencialų klientą SMS žinutėmis, ir el. laiškai iš to paties srauto"
+
+#: admin/views/connection.php:283
+msgid "Nothing lost when Send4 is briefly unreachable"
+msgstr "Niekas neprarandama, kai Send4 trumpam nepasiekiamas"
+
+#: admin/views/connection.php:293
+msgid "New to Send4?"
+msgstr "Pirmą kartą naudojate Send4?"
+
+#: admin/views/connection.php:295
+msgid "Read the setup guide →"
+msgstr "Skaityti nustatymo vadovą →"
+
+#: admin/views/dashboard.php:23 includes/class-send4-admin.php:86
+msgid "Dashboard"
+msgstr "Skydelis"
+
+#: admin/views/dashboard.php:55
+msgid "Connect your account to start sending form submissions."
+msgstr "Prijunkite paskyrą, kad pradėtumėte siųsti formų užklausas."
+
+#: admin/views/dashboard.php:56
+msgid "Connect now"
+msgstr "Prijungti dabar"
+
+#: admin/views/dashboard.php:69 admin/views/forms.php:45
+msgid "Check the connection"
+msgstr "Patikrinti ryšį"
+
+#: admin/views/dashboard.php:84
+msgid "Before Send4 can reach your leads"
+msgstr "Kad Send4 galėtų susisiekti su potencialiais klientais"
+
+#: admin/views/dashboard.php:85
+msgid "Forms keep sending to Send4 meanwhile, but a lead may not hear back until these are done."
+msgstr "Formos tuo metu ir toliau siunčia užklausas į Send4, bet kol šie žingsniai neatlikti, potencialus klientas gali nesulaukti atsakymo."
+
+#: admin/views/dashboard.php:94
+msgid "Fix in Send4"
+msgstr "Pataisyti Send4"
+
+#: admin/views/dashboard.php:95
+msgid "(opens in a new tab)"
+msgstr "(atsidaro naujame skirtuke)"
+
+#: admin/views/dashboard.php:106
+msgid "Overview"
+msgstr "Apžvalga"
+
+#. translators: 1: site name, 2: the selected range, e.g. "last 30 days".
+#: admin/views/dashboard.php:111
+#, php-format
+msgid "%1$s · %2$s"
+msgstr "%1$s · %2$s"
+
+#: admin/views/dashboard.php:118
+msgid "Time range"
+msgstr "Laikotarpis"
+
+#: admin/views/dashboard.php:139 admin/views/partials/app-bar.php:31
+#: includes/class-send4-site-health.php:415
+msgid "Connected"
+msgstr "Prijungta"
+
+#: admin/views/dashboard.php:140
+msgid "Unreachable"
+msgstr "Nepasiekiamas"
+
+#: admin/views/dashboard.php:140
+msgid "Submissions are queued for retry"
+msgstr "Užklausos laukia eilėje pakartotiniam siuntimui"
+
+#: admin/views/dashboard.php:141
+msgid "Refused"
+msgstr "Atmesta"
+
+#: admin/views/dashboard.php:141
+msgid "Submissions are not being delivered"
+msgstr "Užklausos nepristatomos"
+
+#: admin/views/dashboard.php:142
+msgid "Not checked"
+msgstr "Nepatikrinta"
+
+#: admin/views/dashboard.php:143 admin/views/partials/app-bar.php:59
+#: includes/class-send4-site-health.php:413
+msgid "Not connected"
+msgstr "Neprijungta"
+
+#: admin/views/dashboard.php:143
+msgid "Nothing is being sent"
+msgstr "Niekas nesiunčiama"
+
+#. translators: 1: number of flows listening, 2: number of those that are active.
+#: admin/views/dashboard.php:156
+#, php-format
+msgid "%1$s flow listening · %2$s active"
+msgid_plural "%1$s flows listening · %2$s active"
+msgstr[0] "Priimančių srautų: %1$s · veikia: %2$s"
+msgstr[1] "Priimančių srautų: %1$s · veikia: %2$s"
+msgstr[2] "Priimančių srautų: %1$s · veikia: %2$s"
+
+#: admin/views/dashboard.php:170
+msgid "Submissions sent"
+msgstr "Išsiųsta užklausų"
+
+#. translators: %s: a percentage, without its sign.
+#: admin/views/dashboard.php:195 admin/views/dashboard.php:269
+#, php-format
+msgid "%s%%"
+msgstr "%s %%"
+
+#: admin/views/dashboard.php:206
+msgid "Accepted by Send4"
+msgstr "Priėmė Send4"
+
+#: admin/views/dashboard.php:207
+msgid "vs the window before"
+msgstr "palyginti su ankstesniu laikotarpiu"
+
+#: admin/views/dashboard.php:215 includes/class-send4-site-health.php:347
+msgid "Retry queue"
+msgstr "Pakartotinio siuntimo eilė"
+
+#. translators: 1: gave-up count, 2: rejected count.
+#: admin/views/dashboard.php:222
+#, php-format
+msgid "Gave up: %1$s · Rejected: %2$s"
+msgstr "Nebebandoma: %1$s · Atmesta: %2$s"
+
+#: admin/views/dashboard.php:233
+msgid "Last delivery"
+msgstr "Paskutinis pristatymas"
+
+#: admin/views/dashboard.php:236
+msgid "Nothing yet"
+msgstr "Kol kas nieko"
+
+#: admin/views/dashboard.php:237
+msgid "No form has submitted since you installed Send4"
+msgstr "Nuo Send4 įdiegimo nė viena forma nebuvo pateikta"
+
+#: admin/views/dashboard.php:249
+msgid "What happened to submissions"
+msgstr "Kas nutiko užklausoms"
+
+#. translators: %s: the selected range, e.g. "last 30 days".
+#: admin/views/dashboard.php:253
+#, php-format
+msgid "Every submission that reached an ending in the %s"
+msgstr "Visos užklausos, kurių kelias baigėsi %s"
+
+#: admin/views/dashboard.php:260
+msgid "No submissions in this range."
+msgstr "Šiuo laikotarpiu užklausų nėra."
+
+#: admin/views/dashboard.php:261
+msgid "Delivered, unrouted and failed submissions are broken down here once there are some."
+msgstr "Kai atsiras užklausų, čia matysite, kiek jų pristatyta, kiek nepateko į srautą ir kiek nepavyko."
+
+#: admin/views/dashboard.php:272
+msgid "accepted by Send4"
+msgstr "priėmė Send4"
+
+#: admin/views/dashboard.php:311
+msgid "submission reached Send4 but no flow was listening for its form, so nobody was messaged. Add a flow for that form in Send4."
+msgid_plural "submissions reached Send4 but no flow was listening for their form, so nobody was messaged. Add a flow for those forms in Send4."
+msgstr[0] "užklausa pasiekė Send4, bet joks srautas nepriėmė tos formos užklausų, todėl niekam nebuvo parašyta. Sukurkite tai formai srautą Send4."
+msgstr[1] "užklausos pasiekė Send4, bet joks srautas nepriėmė tų formų užklausų, todėl niekam nebuvo parašyta. Sukurkite toms formoms srautą Send4."
+msgstr[2] "užklausų pasiekė Send4, bet joks srautas nepriėmė tų formų užklausų, todėl niekam nebuvo parašyta. Sukurkite toms formoms srautą Send4."
+
+#: admin/views/dashboard.php:317
+msgid "visitor was stopped by the phone check and asked to add a country code. Counted on the server only: numbers the picker catches in the browser never get this far."
+msgid_plural "visitors were stopped by the phone check and asked to add a country code. Counted on the server only: numbers the picker catches in the browser never get this far."
+msgstr[0] "lankytoją sustabdė telefono numerio patikra ir paprašė pridėti šalies kodą. Skaičiuojama tik serveryje: numeriai, kuriuos šalies pasirinkimas sulaiko naršyklėje, čia nepatenka."
+msgstr[1] "lankytojus sustabdė telefono numerio patikra ir paprašė pridėti šalies kodą. Skaičiuojama tik serveryje: numeriai, kuriuos šalies pasirinkimas sulaiko naršyklėje, čia nepatenka."
+msgstr[2] "lankytojų sustabdė telefono numerio patikra ir paprašė pridėti šalies kodą. Skaičiuojama tik serveryje: numeriai, kuriuos šalies pasirinkimas sulaiko naršyklėje, čia nepatenka."
+
+#: admin/views/dashboard.php:326
+msgid "By form"
+msgstr "Pagal formą"
+
+#: admin/views/dashboard.php:327
+msgid "Where the leads come from, busiest first"
+msgstr "Iš kur ateina potencialūs klientai, aktyviausios formos viršuje"
+
+#: admin/views/dashboard.php:332
+msgid "No form has been submitted in this range."
+msgstr "Šiuo laikotarpiu nė viena forma nebuvo pateikta."
+
+#: admin/views/dashboard.php:339 admin/views/forms.php:112
+#: includes/class-send4-privacy.php:111
+msgid "Form"
+msgstr "Forma"
+
+#: admin/views/dashboard.php:340
+msgid "Sent"
+msgstr "Išsiųsta"
+
+#: admin/views/dashboard.php:341
+msgid "No flow"
+msgstr "Be srauto"
+
+#: admin/views/dashboard.php:342 includes/class-send4-admin-dashboard.php:99
+#: includes/class-send4-admin.php:965
+msgid "Failed"
+msgstr "Nepavyko"
+
+#: admin/views/dashboard.php:343
+msgid "Phone check"
+msgstr "Tel. patikra"
+
+#: admin/views/dashboard.php:344 admin/views/forms.php:115
+msgid "Last submission"
+msgstr "Paskutinė užklausa"
+
+#: admin/views/dashboard.php:390
+msgid "Recent activity"
+msgstr "Naujausia veikla"
+
+#: admin/views/dashboard.php:395
+msgid "Clear"
+msgstr "Išvalyti"
+
+#: admin/views/dashboard.php:402
+msgid "Nothing has happened yet."
+msgstr "Kol kas nieko neįvyko."
+
+#: admin/views/dashboard.php:403
+msgid "Once a form you have turned on is submitted, every delivery shows up here."
+msgstr "Kai bus pateikta Jūsų įjungta forma, kiekvienas pristatymas atsiras čia."
+
+#: admin/views/dashboard.php:435
+msgid "WordPress triggers"
+msgstr "WordPress paleidikliai"
+
+#: admin/views/dashboard.php:436
+msgid "Forms that hand a lead to Send4"
+msgstr "Formos, kurios perduoda potencialius klientus į Send4"
+
+#: admin/views/dashboard.php:441
+msgid "No form plugins detected."
+msgstr "Formų įskiepių nerasta."
+
+#: admin/views/dashboard.php:455 admin/views/forms.php:145
+msgid "On"
+msgstr "Įjungta"
+
+#: admin/views/dashboard.php:458 admin/views/forms.php:197
+msgid "Set up"
+msgstr "Nustatyti"
+
+#: admin/views/dashboard.php:461 admin/views/forms.php:179
+msgid "Off"
+msgstr "Išjungta"
+
+#: admin/views/dashboard.php:470
+msgid "Manage forms & triggers"
+msgstr "Tvarkyti formas ir paleidiklius"
+
+#: admin/views/dashboard.php:477
+msgid "Flows listening"
+msgstr "Priimantys srautai"
+
+#: admin/views/dashboard.php:483
+msgid "Total"
+msgstr "Iš viso"
+
+#: admin/views/dashboard.php:487 admin/views/forms.php:92
+#: includes/class-send4-site-health.php:376
+msgid "Active"
+msgstr "Veikia"
+
+#: admin/views/dashboard.php:491
+msgid "Every form"
+msgstr "Visoms formoms"
+
+#: admin/views/dashboard.php:495
+msgid "If Send4 is unreachable when someone submits, the submission is queued and retried for about a day and a half. Nothing is lost."
+msgstr "Jei pateikimo metu Send4 nepasiekiamas, užklausa dedama į eilę ir siunčiama pakartotinai maždaug pusantros paros. Niekas neprarandama."
+
+#: admin/views/dashboard.php:502
+msgid "Retry queued now"
+msgstr "Išsiųsti eilę dabar"
+
+#. translators: %s: number of failed submissions.
+#: admin/views/dashboard.php:514
+#, php-format
+msgid "Resend %s failed submission"
+msgid_plural "Resend %s failed submissions"
+msgstr[0] "Pakartotinai išsiųsti %s nepavykusią užklausą"
+msgstr[1] "Pakartotinai išsiųsti %s nepavykusias užklausas"
+msgstr[2] "Pakartotinai išsiųsti %s nepavykusių užklausų"
+
+#: admin/views/forms.php:19 admin/views/mapping.php:43
+#: includes/class-send4-admin.php:94 includes/class-send4-admin.php:95
+msgid "Forms & Triggers"
+msgstr "Formos ir paleidikliai"
+
+#: admin/views/forms.php:36
+msgid "You can map fields now, but nothing is sent until the site is connected."
+msgstr "Laukus galite susieti jau dabar, bet kol tinklalapis neprijungtas, niekas nesiunčiama."
+
+#: admin/views/forms.php:37
+msgid "Connect Send4"
+msgstr "Prijungti Send4"
+
+#: admin/views/forms.php:52 admin/views/mapping.php:58
+msgid "Forms & triggers"
+msgstr "Formos ir paleidikliai"
+
+#: admin/views/forms.php:53
+msgid "Choose which forms hand their submissions to Send4, and which fields hold the phone number and the email address."
+msgstr "Pasirinkite, kurios formos perduoda užklausas į Send4 ir kuriuose laukuose yra telefono numeris ir el. pašto adresas."
+
+#: admin/views/forms.php:66
+msgid "Sync forms to Send4"
+msgstr "Sinchronizuoti formas su Send4"
+
+#. translators: %s: human readable time difference, e.g. "5 mins".
+#: admin/views/forms.php:73
+#, php-format
+msgid "Last sent %s ago"
+msgstr "Nuo paskutinio siuntimo praėjo %s"
+
+#: admin/views/forms.php:77
+msgid "Not sent yet"
+msgstr "Dar nesiųsta"
+
+#: admin/views/forms.php:86
+msgid "Form plugins"
+msgstr "Formų įskiepiai"
+
+#: admin/views/forms.php:94 includes/class-send4-admin-dashboard.php:287
+#: includes/class-send4-site-health.php:376
+msgid "Not installed"
+msgstr "Neįdiegta"
+
+#: admin/views/forms.php:103
+msgid "No forms found yet."
+msgstr "Formų kol kas nerasta."
+
+#: admin/views/forms.php:104
+msgid "Create a form in any of the plugins above and it will show up here."
+msgstr "Sukurkite formą bet kuriame iš aukščiau esančių įskiepių, ir ji atsiras čia."
+
+#: admin/views/forms.php:113
+msgid "Form key"
+msgstr "Formos raktas"
+
+#: admin/views/forms.php:114
+msgid "Sending to Send4"
+msgstr "Siunčia į Send4"
+
+#: admin/views/forms.php:116
+msgid "Actions"
+msgstr "Veiksmai"
+
+#: admin/views/forms.php:127 admin/views/forms.php:128
+#: includes/class-send4-connection.php:368
+msgid "(untitled)"
+msgstr "(be pavadinimo)"
+
+#. translators: %s: form title.
+#: admin/views/forms.php:133
+#, php-format
+msgid "“%s”"
+msgstr "„%s“"
+
+#: admin/views/forms.php:147
+msgid "Checks phone"
+msgstr "Tikrina telefoną"
+
+#: admin/views/forms.php:150
+msgid "Email only"
+msgstr "Tik el. paštas"
+
+#. translators: %s: name of the flow in Send4.
+#: admin/views/forms.php:157
+#, php-format
+msgid "“%s” texts its leads, and no phone field is mapped."
+msgstr "„%s“ rašo potencialiems klientams SMS, bet telefono laukas nesusietas."
+
+#. translators: %s: name of the flow in Send4.
+#: admin/views/forms.php:167
+#, php-format
+msgid "“%s” emails its leads, and no email field is mapped."
+msgstr "„%s“ rašo potencialiems klientams el. laiškus, bet el. pašto laukas nesusietas."
+
+#: admin/views/forms.php:173
+msgid "No phone field is mapped: its flow has to reach the lead by email."
+msgstr "Telefono laukas nesusietas: šios formos srautas turi susisiekti su potencialiu klientu el. paštu."
+
+#: admin/views/forms.php:176
+msgid "No flow is listening for this form."
+msgstr "Šios formos užklausų nepriima joks srautas."
+
+#: admin/views/forms.php:184 includes/class-send4-admin.php:967
+msgid "No submissions yet"
+msgstr "Užklausų dar nėra"
+
+#: admin/views/forms.php:197
+msgid "Edit fields"
+msgstr "Redaguoti laukus"
+
+#: admin/views/forms.php:205
+msgid "Turn off"
+msgstr "Išjungti"
+
+#: admin/views/mapping.php:19
+msgid "(untitled form)"
+msgstr "(forma be pavadinimo)"
+
+#: admin/views/mapping.php:73
+msgid "This form has no fields Send4 can read yet. Add a field and reload."
+msgstr "Šioje formoje dar nėra laukų, kuriuos Send4 galėtų nuskaityti. Pridėkite lauką ir perkraukite puslapį."
+
+#: admin/views/mapping.php:86
+msgid "Who is this lead?"
+msgstr "Kas šis potencialus klientas?"
+
+#: admin/views/mapping.php:88
+msgid "Send4 texts a phone number and emails an address, so map at least one of them. Which one it uses is set in the flow's WordPress trigger in Send4."
+msgstr "Send4 rašo SMS telefono numeriu ir el. laiškus el. pašto adresu, todėl susiekite bent vieną iš jų. Kurį naudoti, nustatoma srauto WordPress paleidiklyje Send4."
+
+#: admin/views/mapping.php:98
+msgid "Phone number"
+msgstr "Telefono numeris"
+
+#: admin/views/mapping.php:100 admin/views/mapping.php:116
+#: admin/views/mapping.php:127
+msgid "— not mapped —"
+msgstr "– nesusieta –"
+
+#: admin/views/mapping.php:108
+msgid "The number Send4 texts. Leave it unmapped when the form only asks for an email address."
+msgstr "Numeris, kuriuo Send4 rašo SMS. Palikite nesusietą, jei forma prašo tik el. pašto adreso."
+
+#: admin/views/mapping.php:114 includes/class-send4-privacy.php:121
+msgid "Name"
+msgstr "Vardas"
+
+#: admin/views/mapping.php:134
+msgid "The address Send4 emails, from a mailbox you connect in Send4."
+msgstr "Adresas, kuriuo Send4 rašo el. laiškus iš pašto dėžutės, kurią prijungiate Send4."
+
+#: admin/views/mapping.php:140
+msgid "Check the phone number"
+msgstr "Telefono numerio patikra"
+
+#: admin/views/mapping.php:142
+msgid "Send4 can only text a number that includes its country code. These checks ask the visitor to fix the number while they are still on the form. Both are off until you turn them on."
+msgstr "Send4 gali rašyti SMS tik numeriu su šalies kodu. Šios patikros paprašo lankytojo pataisyti numerį, kol jis dar pildo formą. Abi išjungtos, kol jų neįjungsite."
+
+#: admin/views/mapping.php:147
+msgid "No phone field is mapped, so these checks have nothing to run on."
+msgstr "Telefono laukas nesusietas, todėl šioms patikroms nėra ką tikrinti."
+
+#: admin/views/mapping.php:153
+msgid "This phone field uses the Gravity Forms \"Standard\" format, which only accepts US numbers written (###) ###-####. Neither check below runs on it: Gravity Forms would refuse every number they let through. To use them, set the field's Phone Format to International in Gravity Forms."
+msgstr "Šiame telefono lauke naudojamas Gravity Forms formatas „Standard“, kuris priima tik JAV numerius, užrašytus (###) ###-####. Nė viena toliau esanti patikra jame neveikia: Gravity Forms atmestų kiekvieną jų praleistą numerį. Norėdami jas naudoti, Gravity Forms lauko nustatymą „Phone Format“ pakeiskite į „International“."
+
+#: admin/views/mapping.php:160
+msgid "Add a country picker to the phone field"
+msgstr "Pridėti šalies pasirinkimą prie telefono lauko"
+
+#: admin/views/mapping.php:163
+msgid "The visitor chooses their country from a list, and the number is sent with its country code already on it."
+msgstr "Lankytojas pasirenka šalį iš sąrašo, ir numeris išsiunčiamas jau su šalies kodu."
+
+#: admin/views/mapping.php:168
+msgid "Country selected to start with"
+msgstr "Iš anksto pasirinkta šalis"
+
+#: admin/views/mapping.php:170
+msgid "— none: the visitor chooses —"
+msgstr "– jokia: pasirenka lankytojas –"
+
+#: admin/views/mapping.php:178
+msgid "Pick the country most of your visitors call from. Left empty, the site language's country is used when it has one. A wrong guess is worse than none: the picker limits the number to that country's length."
+msgstr "Pasirinkite šalį, iš kurios skambina dauguma Jūsų lankytojų. Jei šalies nepasirinksite, bus naudojama tinklalapio kalbos kode nurodyta šalis, jei tokia yra. Geriau šalies nenurodyti, negu pasirinkti netinkamą, nes nuo pasirinktos šalies priklauso leistinas telefono numerio ilgis."
+
+#: admin/views/mapping.php:185
+msgid "Refuse a submission whose phone number has no country code"
+msgstr "Atmesti užklausą, kurios telefono numeryje nėra šalies kodo"
+
+#: admin/views/mapping.php:188
+msgid "The visitor sees a message and cannot send the form until the number starts with + and a country code. Turn this on knowing the trade: a refused visitor who gives up is a lead you never see, and it is not counted anywhere except the activity log. Visitors whose browser runs no JavaScript get no picker, so they will be asked to type the country code themselves. An empty, optional phone field is never refused."
+msgstr "Lankytojas mato pranešimą ir negali išsiųsti formos, kol numeris neprasideda + ir šalies kodu. Įjunkite tai žinodami kainą: atmestas lankytojas, kuris pasiduoda, yra potencialus klientas, kurio niekada nepamatysite, ir jis niekur neskaičiuojamas, išskyrus veiklos žurnalą. Lankytojai, kurių naršyklė nevykdo JavaScript, šalies pasirinkimo nemato, todėl jų bus paprašyta šalies kodą įvesti patiems. Tuščias neprivalomas telefono laukas niekada neatmetamas."
+
+#: admin/views/mapping.php:193
+msgid "If your site uses a page cache, clear it after changing these, or cached pages keep the old setting."
+msgstr "Jei Jūsų tinklalapis naudoja puslapių podėlį, pakeitę šiuos nustatymus jį išvalykite, kitaip podėlyje esantys puslapiai išlaikys senąjį nustatymą."
+
+#: admin/views/mapping.php:198
+msgid "Turn it on"
+msgstr "Įjungimas"
+
+#: admin/views/mapping.php:201
+msgid "Send submissions from this form to Send4"
+msgstr "Siųsti šios formos užklausas į Send4"
+
+#: admin/views/mapping.php:204
+msgid "Discard"
+msgstr "Atmesti pakeitimus"
+
+#: admin/views/mapping.php:205
+msgid "Save changes"
+msgstr "Išsaugoti pakeitimus"
+
+#: admin/views/mapping.php:212
+msgid "Everything else"
+msgstr "Visa kita"
+
+#: admin/views/mapping.php:214
+msgid "Every other field the visitor fills in is sent as context for the AI assistant, so it can answer questions about what the person asked for. Password and card-payment fields are left out."
+msgstr "Visi kiti lankytojo užpildyti laukai siunčiami kaip kontekstas DI asistentui, kad jis galėtų atsakyti į klausimus apie tai, ko žmogus prašė. Slaptažodžio ir mokėjimo kortele laukai nesiunčiami."
+
+#: admin/views/mapping.php:230
+msgid "Bind a flow"
+msgstr "Susieti srautą"
+
+#: admin/views/mapping.php:232
+msgid "Paste this form key into the flow's WordPress trigger in Send4 to bind it to this form. Leave the trigger blank to catch every form on the site."
+msgstr "Kad susietumėte srautą su šia forma, įklijuokite jos raktą į srauto paleidiklį „WordPress form“ Send4. Jei rakto neįvesite, srautas priims visų tinklalapio formų užklausas."
+
+#. translators: %s: Send4 account name.
+#: admin/views/partials/app-bar.php:35
+#, php-format
+msgid "Connected · %s"
+msgstr "Prijungta · %s"
+
+#: admin/views/partials/app-bar.php:44
+msgid "Send4 unreachable"
+msgstr "Send4 nepasiekiamas"
+
+#: admin/views/partials/app-bar.php:49
+msgid "Connection refused"
+msgstr "Prijungimas atmestas"
+
+#: admin/views/partials/app-bar.php:54
+msgid "Connection not checked"
+msgstr "Ryšys nepatikrintas"
+
+#: admin/views/partials/app-bar.php:64
+msgid "Open web app"
+msgstr "Atidaryti žiniatinklio programą"
+
+#: includes/adapters/class-send4-adapter-elementor.php:163
+msgid "Elementor form"
+msgstr "Elementor forma"
+
+#: includes/class-send4-admin-dashboard.php:84
+#: includes/class-send4-admin.php:957
+msgid "Delivered"
+msgstr "Pristatyta"
+
+#: includes/class-send4-admin-dashboard.php:89
+#: includes/class-send4-admin.php:959
+msgid "Already received"
+msgstr "Jau gauta"
+
+#: includes/class-send4-admin-dashboard.php:94
+msgid "No flow listening"
+msgstr "Nėra priimančio srauto"
+
+#. translators: %s: a date, e.g. "20 September 2026".
+#: includes/class-send4-admin-dashboard.php:209
+#, php-format
+msgid "Counted per form since %s, so earlier submissions are in the totals above but not in this table."
+msgstr "Pagal formas skaičiuojama nuo %s, todėl ankstesnės užklausos įtrauktos į sumas viršuje, bet ne į šią lentelę."
+
+#: includes/class-send4-admin-dashboard.php:269
+msgid "Store events are not supported yet"
+msgstr "Parduotuvės įvykiai kol kas nepalaikomi"
+
+#: includes/class-send4-admin-dashboard.php:291
+msgid "No forms yet"
+msgstr "Formų kol kas nėra"
+
+#. translators: %d: number of forms detected.
+#: includes/class-send4-admin-dashboard.php:297
+#, php-format
+msgid "%d form · none set up"
+msgid_plural "%d forms · none set up"
+msgstr[0] "%d forma · nė viena nenustatyta"
+msgstr[1] "%d formos · nė viena nenustatyta"
+msgstr[2] "%d formų · nė viena nenustatyta"
+
+#. translators: 1: number of forms sending, 2: number of forms detected.
+#: includes/class-send4-admin-dashboard.php:304
+#, php-format
+msgid "%1$d of %2$d forms sending"
+msgstr "Siunčiančių formų: %1$d iš %2$d"
+
+#: includes/class-send4-admin-dashboard.php:587
+msgid "just now"
+msgstr "ką tik"
+
+#. translators: %s: human readable time difference, e.g. "5 mins".
+#: includes/class-send4-admin-dashboard.php:591
+#, php-format
+msgid "%s ago"
+msgstr "praėjo %s"
+
+#: includes/class-send4-admin.php:85
+msgid "Send4 Dashboard"
+msgstr "Send4 skydelis"
+
+#: includes/class-send4-admin.php:210
+msgid "Settings"
+msgstr "Nustatymai"
+
+#: includes/class-send4-admin.php:345 includes/class-send4-admin.php:603
+#: includes/class-send4-admin.php:706
+msgid "That form no longer exists."
+msgstr "Tokios formos nebėra."
+
+#: includes/class-send4-admin.php:346
+msgid "Back to forms"
+msgstr "Atgal į formas"
+
+#: includes/class-send4-admin.php:371 includes/class-send4-admin.php:856
+msgid "You do not have permission to configure Send4."
+msgstr "Neturite teisių keisti Send4 nustatymų."
+
+#: includes/class-send4-admin.php:402
+msgid "That is not a Send4 client secret. Copy it again from your API key in Send4."
+msgstr "Tai nėra Send4 kliento slaptasis raktas. Nukopijuokite jį iš naujo iš savo API rakto Send4."
+
+#: includes/class-send4-admin.php:410
+msgid "Both the client ID and the client secret are required."
+msgstr "Būtini ir kliento ID, ir kliento slaptasis raktas."
+
+#. translators: %s: why Send4 refused, e.g. "Send4 rejected these credentials."
+#: includes/class-send4-admin.php:434
+#, php-format
+msgid "%s The new credentials were not saved; this site is still using the ones it had."
+msgstr "%s Nauji prisijungimo duomenys neišsaugoti; tinklalapis toliau naudoja ankstesnius."
+
+#. translators: %s: why Send4 refused, e.g. "Send4 rejected these credentials."
+#: includes/class-send4-admin.php:436
+#, php-format
+msgid "%s The credentials were not saved."
+msgstr "%s Prisijungimo duomenys neišsaugoti."
+
+#: includes/class-send4-admin.php:501
+msgid "That connection did not start here. Try connecting again."
+msgstr "Šis prijungimas buvo pradėtas ne čia. Bandykite prijungti dar kartą."
+
+#. translators: 1: Send4 account name, 2: number of flows.
+#: includes/class-send4-admin.php:546
+#, php-format
+msgid "Connected to %1$s. %2$d flow is listening for WordPress forms."
+msgid_plural "Connected to %1$s. %2$d flows are listening for WordPress forms."
+msgstr[0] "Prijungta prie %1$s. WordPress formų užklausas priima %2$d srautas."
+msgstr[1] "Prijungta prie %1$s. WordPress formų užklausas priima %2$d srautai."
+msgstr[2] "Prijungta prie %1$s. WordPress formų užklausas priima %2$d srautų."
+
+#: includes/class-send4-admin.php:584
+msgid "Disconnected from Send4. Your field mappings were kept."
+msgstr "Atjungta nuo Send4. Laukų susiejimai išsaugoti."
+
+#: includes/class-send4-admin.php:648
+msgid "Pick the field that holds the phone number or the email address before enabling this form. Send4 texts a number and emails an address, so a submission with neither has nobody to reach."
+msgstr "Prieš įjungdami šią formą, pasirinkite lauką su telefono numeriu arba el. pašto adresu. Send4 rašo SMS numeriu ir el. laiškus adresu, todėl, jei užklausoje nėra nė vieno iš jų, nėra su kuo susisiekti."
+
+#: includes/class-send4-admin.php:671
+msgid "Form saved. It is not sending to Send4."
+msgstr "Forma išsaugota. Ji nesiunčia užklausų į Send4."
+
+#: includes/class-send4-admin.php:684 includes/class-send4-admin.php:687
+msgid "Form saved and enabled."
+msgstr "Forma išsaugota ir įjungta."
+
+#: includes/class-send4-admin.php:712
+msgid "Form disabled."
+msgstr "Forma išjungta."
+
+#: includes/class-send4-admin.php:757
+msgid "Connect this site to Send4 before syncing its forms."
+msgstr "Prieš sinchronizuodami formas, prijunkite šį tinklalapį prie Send4."
+
+#: includes/class-send4-admin.php:765
+msgid "Your forms were sent to Send4. They are now selectable on a WordPress trigger."
+msgstr "Jūsų formos išsiųstos į Send4. Dabar jas galima pasirinkti WordPress paleidiklyje."
+
+#. translators: 1: attempted count, 2: delivered count.
+#: includes/class-send4-admin.php:786
+#, php-format
+msgid "Retried %1$s queued submission; %2$s delivered."
+msgid_plural "Retried %1$s queued submissions; %2$s delivered."
+msgstr[0] "Bandyta dar kartą siųsti eilėje laukusių užklausų: %1$s. Pristatyta: %2$s."
+msgstr[1] "Bandyta dar kartą siųsti eilėje laukusių užklausų: %1$s. Pristatyta: %2$s."
+msgstr[2] "Bandyta dar kartą siųsti eilėje laukusių užklausų: %1$s. Pristatyta: %2$s."
+
+#: includes/class-send4-admin.php:809
+msgid "Activity log cleared."
+msgstr "Veiklos žurnalas išvalytas."
+
+#: includes/class-send4-admin.php:825
+msgid "Connect this site to Send4 before resending failed submissions."
+msgstr "Prieš pakartotinai siųsdami nepavykusias užklausas, prijunkite šį tinklalapį prie Send4."
+
+#: includes/class-send4-admin.php:831
+msgid "There were no failed submissions for this Send4 account to resend."
+msgstr "Šiai Send4 paskyrai nėra nepavykusių užklausų, kurias reikėtų siųsti pakartotinai."
+
+#. translators: %d: number of submissions.
+#: includes/class-send4-admin.php:838
+#, php-format
+msgid "%d failed submission will be resent within a minute."
+msgid_plural "%d failed submissions will be resent within a minute."
+msgstr[0] "%d nepavykusi užklausa bus pakartotinai išsiųsta per minutę."
+msgstr[1] "%d nepavykusios užklausos bus pakartotinai išsiųstos per minutę."
+msgstr[2] "%d nepavykusių užklausų bus pakartotinai išsiųsta per minutę."
+
+#: includes/class-send4-admin.php:961
+msgid "Not connected to a flow"
+msgstr "Nesusieta su srautu"
+
+#: includes/class-send4-admin.php:963
+msgid "Queued for retry"
+msgstr "Laukia pakartotinio siuntimo"
+
+#: includes/class-send4-admin.php:1005
+msgid "Unknown"
+msgstr "Nežinoma"
+
+#: includes/class-send4-admin.php:1007
+msgctxt "flow status"
+msgid "Active"
+msgstr "Aktyvus"
+
+#: includes/class-send4-admin.php:1009
+msgctxt "flow status"
+msgid "Inactive"
+msgstr "Neaktyvus"
+
+#: includes/class-send4-admin.php:1011
+msgctxt "flow status"
+msgid "Draft"
+msgstr "Juodraštis"
+
+#: includes/class-send4-admin.php:1013
+msgctxt "flow status"
+msgid "Paused"
+msgstr "Pristabdytas"
+
+#: includes/class-send4-admin.php:1015
+msgctxt "flow status"
+msgid "Archived"
+msgstr "Archyvuotas"
+
+#: includes/class-send4-api-client.php:226
+msgid "Send4 is not connected: connect your account under Send4 → Connection."
+msgstr "Send4 neprijungtas: prijunkite paskyrą skiltyje Send4 → Prijungimas."
+
+#: includes/class-send4-api-client.php:354
+msgid "Send4 asked this site to wait before signing in again."
+msgstr "Send4 paprašė šio tinklalapio palaukti, prieš vėl jungiantis."
+
+#: includes/class-send4-api-client.php:371
+msgid "Send4 is rate limiting sign-in attempts (10 per minute). Wait a minute and try again."
+msgstr "Send4 riboja prisijungimo bandymų skaičių (10 per minutę). Palaukite minutę ir bandykite dar kartą."
+
+#: includes/class-send4-api-client.php:379
+msgid "Send4 rejected these credentials. Check the client ID and secret, and that the API client is active."
+msgstr "Send4 atmetė šiuos prisijungimo duomenis. Patikrinkite kliento ID ir slaptąjį raktą, taip pat ar API klientas aktyvus."
+
+#. translators: %d: HTTP status code.
+#: includes/class-send4-api-client.php:383
+#, php-format
+msgid "Send4 returned an unexpected status (%d) while signing in."
+msgstr "Jungiantis Send4 grąžino netikėtą atsakymo kodą (%d)."
+
+#. translators: %s: the URL the API answered with.
+#: includes/class-send4-api-client.php:431
+#, php-format
+msgid "Send4 answered with an approval link that is not on Send4 (%s), so the connection was not started."
+msgstr "Send4 atsakė patvirtinimo nuoroda, kuri veda ne į Send4 (%s), todėl prijungimas nepradėtas."
+
+#: includes/class-send4-api-client.php:496
+msgid "Send4 is rate limiting connection attempts. Wait a minute and try again."
+msgstr "Send4 riboja prijungimo bandymų skaičių. Palaukite minutę ir bandykite dar kartą."
+
+#. translators: %d: HTTP status code.
+#: includes/class-send4-api-client.php:500
+#, php-format
+msgid "Send4 returned an unexpected status (%d) while connecting."
+msgstr "Prijungiant Send4 grąžino netikėtą atsakymo kodą (%d)."
+
+#: includes/class-send4-api-client.php:549
+#: includes/class-send4-api-client.php:667
+msgid "This API client is missing the \"WordPress plugin\" permission. Edit the key in your Send4 dashboard and tick that ability."
+msgstr "Šiam API klientui trūksta leidimo „WordPress plugin“. Savo Send4 skydelyje redaguokite raktą ir pažymėkite šį leidimą."
+
+#. translators: %d: HTTP status code.
+#: includes/class-send4-api-client.php:557
+#, php-format
+msgid "Send4 returned an unexpected status (%d) for the connection test."
+msgstr "Tikrinant ryšį Send4 grąžino netikėtą atsakymo kodą (%d)."
+
+#: includes/class-send4-api-client.php:682
+msgid "This API key was not created by connecting this site, so Send4 has nowhere to record its forms. Reconnect from the Connection screen."
+msgstr "Šis API raktas nebuvo sukurtas prijungiant šį tinklalapį, todėl Send4 neturi kur įrašyti jo formų. Prijunkite iš naujo ekrane „Prijungimas“."
+
+#. translators: %d: HTTP status code.
+#: includes/class-send4-api-client.php:689
+#, php-format
+msgid "Send4 returned an unexpected status (%d) while reporting this site's forms."
+msgstr "Siunčiant šio tinklalapio formų sąrašą Send4 grąžino netikėtą atsakymo kodą (%d)."
+
+#: includes/class-send4-api-client.php:722
+msgid "Send4 answered with something that was not a submission response."
+msgstr "Send4 atsakė ne taip, kaip atsakoma į formos užklausą."
+
+#: includes/class-send4-api-client.php:733
+msgid "Send4 had already received this submission."
+msgstr "Send4 šią užklausą jau buvo gavęs."
+
+#: includes/class-send4-api-client.php:741
+msgid "Delivered, but no Send4 flow is listening for this form."
+msgstr "Pristatyta, bet šios formos užklausų nepriima joks Send4 srautas."
+
+#: includes/class-send4-api-client.php:770
+msgid "This API client is missing the \"WordPress plugin\" permission."
+msgstr "Šiam API klientui trūksta leidimo „WordPress plugin“."
+
+#: includes/class-send4-api-client.php:778
+msgid "Send4 rejected the access token."
+msgstr "Send4 atmetė prieigos raktą."
+
+#: includes/class-send4-api-client.php:786
+msgid "Send4 answered with a redirect, which usually means the URL is wrong."
+msgstr "Send4 atsakė peradresavimu – dažniausiai tai reiškia, kad URL neteisingas."
+
+#: includes/class-send4-api-client.php:794
+msgid "Send4 is rate limiting submissions. The lead will be retried."
+msgstr "Send4 riboja užklausų siuntimo dažnį. Užklausą bus bandoma išsiųsti dar kartą."
+
+#. translators: %d: HTTP status code.
+#: includes/class-send4-api-client.php:809
+#, php-format
+msgid "Send4 refused the submission (status %d)."
+msgstr "Send4 atmetė užklausą (kodas %d)."
+
+#. translators: %d: HTTP status code.
+#: includes/class-send4-api-client.php:819
+#, php-format
+msgid "Send4 returned status %d."
+msgstr "Send4 grąžino kodą %d."
+
+#: includes/class-send4-api-client.php:831
+msgid "Send4 rejected the submission as malformed."
+msgstr "Send4 atmetė užklausą kaip netinkamo formato."
+
+#. translators: %s: configured URL.
+#: includes/class-send4-api-client.php:943
+#, php-format
+msgid "Refusing to send: %s is not a Send4 address."
+msgstr "Nesiunčiama: %s nėra Send4 adresas."
+
+#: includes/class-send4-api-client.php:977
+#: includes/class-send4-delivery.php:101
+msgid "The request could not be written as JSON, so it was not sent."
+msgstr "Užklausos nepavyko užrašyti JSON formatu, todėl ji neišsiųsta."
+
+#: includes/class-send4-connection.php:198
+msgid "Send4 could not be reached just now. Form submissions are being queued and will be sent automatically once it answers again."
+msgstr "Šiuo metu Send4 nepasiekiamas. Formų užklausos dedamos į eilę ir bus išsiųstos automatiškai, kai jis vėl atsakys."
+
+#: includes/class-send4-connection.php:202
+msgid "Send4 refused this site's connection. Form submissions are not being delivered until it is fixed: test the connection again, or reconnect."
+msgstr "Send4 atmetė šio tinklalapio prijungimą. Kol tai nebus pataisyta, formų užklausos nepristatomos: dar kartą patikrinkite ryšį arba prijunkite iš naujo."
+
+#. translators: %s: name of the flow in Send4.
+#: includes/class-send4-connection.php:373
+#, php-format
+msgid "The flow “%s” texts its leads, and this form has no phone field mapped, so nobody who sends it hears back. Map the phone field, or set the flow's WordPress trigger in Send4 to reach the lead by email."
+msgstr "Srautas „%s“ rašo potencialiems klientams SMS, o šioje formoje telefono laukas nesusietas, todėl formą išsiuntęs žmogus atsakymo nesulauks. Susiekite telefono lauką arba Send4 nustatykite srauto WordPress paleidiklį susisiekti el. paštu."
+
+#. translators: %s: name of the flow in Send4.
+#: includes/class-send4-connection.php:381
+#, php-format
+msgid "The flow “%s” emails its leads, and this form has no email field mapped, so nobody who sends it hears back. Map the email field, or set the flow's WordPress trigger in Send4 to reach the lead by text."
+msgstr "Srautas „%s“ rašo potencialiems klientams el. laiškus, o šioje formoje el. pašto laukas nesusietas, todėl formą išsiuntęs žmogus atsakymo nesulauks. Susiekite el. pašto lauką arba Send4 nustatykite srauto WordPress paleidiklį susisiekti SMS žinute."
+
+#: includes/class-send4-connection.php:390
+msgid "No phone field is mapped, so Send4 can only email these leads: this form's flow has to reach the lead by email, from a mailbox you connect in Send4."
+msgstr "Telefono laukas nesusietas, todėl Send4 šiems potencialiems klientams gali rašyti tik el. laiškus: šios formos srautas turi susisiekti el. paštu iš pašto dėžutės, kurią prijungiate Send4."
+
+#: includes/class-send4-cron.php:47
+msgid "Every minute (Send4)"
+msgstr "Kas minutę (Send4)"
+
+#: includes/class-send4-delivery.php:53
+msgid "The submission had no phone number and no email address, so there is nobody to follow up with."
+msgstr "Užklausoje nebuvo nei telefono numerio, nei el. pašto adreso, todėl nėra su kuo susisiekti."
+
+#: includes/class-send4-delivery.php:169
+msgid "Send4 was unreachable and the submission could not be queued for a retry: the queue table is missing or not writable."
+msgstr "Send4 buvo nepasiekiamas, o užklausos nepavyko įdėti į pakartotinio siuntimo eilę: eilės lentelės nėra arba į ją negalima rašyti."
+
+#: includes/class-send4-delivery.php:254
+msgid "Queued while this site was connected to a different Send4 account, so it was not sent to this one."
+msgstr "Įdėta į eilę, kai šis tinklalapis buvo prijungtas prie kitos Send4 paskyros, todėl į šią neišsiųsta."
+
+#: includes/class-send4-delivery.php:328
+msgid "The stored envelope could not be read."
+msgstr "Nepavyko nuskaityti išsaugotos užklausos duomenų."
+
+#. translators: %s: the minimum plugin version Send4 asks for, e.g. 0.3.0.
+#: includes/class-send4-minimum-version.php:245
+#: includes/class-send4-site-health.php:131
+#, php-format
+msgid "Send4 needs version %s or newer of this plugin. Update it from Dashboard → Updates. Your forms keep sending in the meantime."
+msgstr "Send4 reikia šio įskiepio %s ar naujesnės versijos. Atnaujinkite jį skiltyje Skydelis → Atnaujinimai. Tuo metu formos ir toliau siunčia užklausas."
+
+#: includes/class-send4-minimum-version.php:259
+#: includes/class-send4-site-health.php:135
+msgid "Go to Updates"
+msgstr "Eiti į atnaujinimus"
+
+#: includes/class-send4-minimum-version.php:260
+msgid "Dismiss"
+msgstr "Paslėpti"
+
+#: includes/class-send4-minimum-version.php:270
+msgid "You do not have permission to update plugins."
+msgstr "Neturite teisių atnaujinti įskiepių."
+
+#. translators: Screen-reader name of the country button. Keep ${countryName} and ${dialCode} exactly as written; the picker fills them in.
+#: includes/class-send4-phone-field.php:693
+msgid "Change the country of the phone number, currently ${countryName} (${dialCode})"
+msgstr "Pakeisti telefono numerio šalį, dabar ${countryName} (${dialCode})"
+
+#: includes/class-send4-phone-field.php:694
+msgid "Choose the country of the phone number"
+msgstr "Pasirinkite telefono numerio šalį"
+
+#: includes/class-send4-phone-field.php:695
+msgid "List of countries"
+msgstr "Šalių sąrašas"
+
+#: includes/class-send4-phone-field.php:696
+msgid "Search countries"
+msgstr "Ieškoti šalies"
+
+#: includes/class-send4-phone-field.php:697
+msgid "Clear search"
+msgstr "Išvalyti paiešką"
+
+#: includes/class-send4-phone-field.php:698
+msgid "No countries found"
+msgstr "Šalių nerasta"
+
+#: includes/class-send4-phone-field.php:699
+msgid "1 country found"
+msgstr "Rasta 1 šalis"
+
+#. translators: %d: number of countries matching the search.
+#: includes/class-send4-phone-field.php:701
+#, php-format
+msgid "%d countries found"
+msgstr "Rasta šalių: %d"
+
+#: includes/class-send4-phone-guard.php:176
+msgid "Please enter your phone number with its country code, starting with + — otherwise we cannot text you back."
+msgstr "Įveskite telefono numerį su šalies kodu. Numerį pradėkite ženklu „+“, kitaip negalėsime Jums atsakyti SMS žinute."
+
+#: includes/class-send4-privacy.php:58
+msgid "When you submit a form on this site that is connected to Send4, the phone number, name and email address you entered, together with your other answers and this site's address, are sent to Send4 (send4.ai) so that we can follow up with you by text message. If Send4 cannot be reached at that moment, the submission is stored on this site and retried for up to about a day and a half; undeliverable submissions are deleted after seven days."
+msgstr "Kai pateikiate šio tinklalapio formą, prijungtą prie Send4, Jūsų įvestas telefono numeris, vardas ir el. pašto adresas kartu su kitais Jūsų atsakymais ir šio tinklalapio adresu siunčiami į Send4 (send4.ai), kad galėtume su Jumis susisiekti SMS žinute. Jei tuo metu Send4 nepasiekiamas, užklausa saugoma šiame tinklalapyje ir siunčiama pakartotinai iki maždaug pusantros paros; nepristatytos užklausos ištrinamos po septynių dienų."
+
+#: includes/class-send4-privacy.php:71 includes/class-send4-privacy.php:86
+msgid "Send4 form submissions"
+msgstr "Send4 formų užklausos"
+
+#: includes/class-send4-privacy.php:115
+msgid "Submitted"
+msgstr "Pateikta"
+
+#: includes/class-send4-privacy.php:123
+msgid "Phone"
+msgstr "Telefonas"
+
+#: includes/class-send4-privacy.php:146
+msgid "Send4 form submissions awaiting delivery"
+msgstr "Send4 formų užklausos, laukiančios pristatymo"
+
+#: includes/class-send4-site-health.php:58
+msgid "Send4 connection"
+msgstr "Send4 prijungimas"
+
+#: includes/class-send4-site-health.php:63
+msgid "Send4 retry queue"
+msgstr "Send4 pakartotinio siuntimo eilė"
+
+#: includes/class-send4-site-health.php:89
+msgid "Send4 is not connected"
+msgstr "Send4 neprijungtas"
+
+#: includes/class-send4-site-health.php:90
+msgid "The Send4 plugin is active but not connected to a Send4 account, so no form submission is sent to Send4 and no lead gets a text or an email."
+msgstr "Send4 įskiepis įjungtas, bet neprijungtas prie Send4 paskyros, todėl formų užklausos į Send4 nesiunčiamos ir joks potencialus klientas negauna nei SMS žinutės, nei el. laiško."
+
+#: includes/class-send4-site-health.php:92
+msgid "Connect to Send4"
+msgstr "Prijungti prie Send4"
+
+#: includes/class-send4-site-health.php:100
+msgid "Send4 refused this site's connection"
+msgstr "Send4 atmetė šio tinklalapio prijungimą"
+
+#: includes/class-send4-site-health.php:103
+#: includes/class-send4-site-health.php:114
+#: includes/class-send4-site-health.php:157
+msgid "Open the Connection screen"
+msgstr "Atidaryti ekraną „Prijungimas“"
+
+#: includes/class-send4-site-health.php:111
+#: includes/class-send4-site-health.php:417
+msgid "Send4 could not be reached"
+msgstr "Send4 nepavyko pasiekti"
+
+#: includes/class-send4-site-health.php:126
+msgid "Send4 asks for a newer version of its plugin"
+msgstr "Send4 reikalauja naujesnės įskiepio versijos"
+
+#. translators: %s: the name of the Send4 account.
+#: includes/class-send4-site-health.php:142
+#, php-format
+msgid "This site is connected to the Send4 account %s."
+msgstr "Šis tinklalapis prijungtas prie Send4 paskyros %s."
+
+#: includes/class-send4-site-health.php:145
+msgid "This site is connected to a Send4 account."
+msgstr "Šis tinklalapis prijungtas prie Send4 paskyros."
+
+#: includes/class-send4-site-health.php:149
+msgid "Site Health does not contact Send4. To check that Send4 answers, press Test connection on the Connection screen."
+msgstr "Tinklalapio būklė nesikreipia į Send4. Norėdami patikrinti, ar Send4 atsako, ekrane „Prijungimas“ spustelėkite „Patikrinti ryšį“."
+
+#: includes/class-send4-site-health.php:154
+msgid "Send4 is connected"
+msgstr "Send4 prijungtas"
+
+#: includes/class-send4-site-health.php:177
+msgid "The Send4 retry queue table is missing"
+msgstr "Nėra Send4 pakartotinio siuntimo eilės lentelės"
+
+#: includes/class-send4-site-health.php:178
+msgid "Send4 keeps a submission in this table when it cannot be delivered straight away. Without the table, a lead submitted while Send4 is unreachable is lost. Deactivate the Send4 plugin and activate it again to create the table; your connection and form settings are kept."
+msgstr "Send4 laiko užklausą šioje lentelėje, kai jos nepavyksta pristatyti iš karto. Be lentelės užklausa, pateikta Send4 esant nepasiekiamam, prarandama. Kad lentelė būtų sukurta, išjunkite Send4 įskiepį ir vėl jį įjunkite; prijungimas ir formų nustatymai išliks."
+
+#: includes/class-send4-site-health.php:180
+msgid "Go to Plugins"
+msgstr "Eiti į įskiepius"
+
+#: includes/class-send4-site-health.php:193
+msgid "Send4 submissions are waiting and nothing is sending them"
+msgstr "Send4 užklausos laukia, bet niekas jų nesiunčia"
+
+#. translators: %s: a number of form submissions.
+#: includes/class-send4-site-health.php:196
+#, php-format
+msgid "%s form submission is waiting to be sent to Send4, and the scheduled task that sends it is not running. This usually means WP-Cron is disabled on this site, or nothing is triggering it."
+msgid_plural "%s form submissions are waiting to be sent to Send4, and the scheduled task that sends them is not running. This usually means WP-Cron is disabled on this site, or nothing is triggering it."
+msgstr[0] "%s formos užklausa laukia išsiuntimo į Send4, bet ją siunčianti suplanuota užduotis neveikia. Dažniausiai tai reiškia, kad WP-Cron šiame tinklalapyje išjungtas arba niekas jo nepaleidžia."
+msgstr[1] "%s formų užklausos laukia išsiuntimo į Send4, bet jas siunčianti suplanuota užduotis neveikia. Dažniausiai tai reiškia, kad WP-Cron šiame tinklalapyje išjungtas arba niekas jo nepaleidžia."
+msgstr[2] "%s formų užklausų laukia išsiuntimo į Send4, bet jas siunčianti suplanuota užduotis neveikia. Dažniausiai tai reiškia, kad WP-Cron šiame tinklalapyje išjungtas arba niekas jo nepaleidžia."
+
+#: includes/class-send4-site-health.php:205
+#: includes/class-send4-site-health.php:221
+#: includes/class-send4-site-health.php:241
+msgid "Open the Send4 dashboard"
+msgstr "Atidaryti Send4 skydelį"
+
+#: includes/class-send4-site-health.php:213
+msgid "Some form submissions were not delivered to Send4"
+msgstr "Kai kurios formų užklausos nebuvo pristatytos į Send4"
+
+#. translators: 1: a number of form submissions. 2: another number of form submissions.
+#: includes/class-send4-site-health.php:216
+#, php-format
+msgid "Ran out of retries while Send4 was unreachable: %1$s. Refused by Send4: %2$s. The Send4 dashboard lists them with the reason, and can put them back on the queue."
+msgstr "Baigėsi bandymai, kol Send4 buvo nepasiekiamas: %1$s. Atmetė Send4: %2$s. Send4 skydelyje jos išvardytos su priežastimi, ir ten jas galima grąžinti į eilę."
+
+#: includes/class-send4-site-health.php:229
+msgid "Send4 is retrying form submissions"
+msgstr "Send4 pakartotinai siunčia formų užklausas"
+
+#. translators: %s: a number of form submissions.
+#: includes/class-send4-site-health.php:232
+#, php-format
+msgid "%s form submission could not be delivered straight away and is being retried."
+msgid_plural "%s form submissions could not be delivered straight away and are being retried."
+msgstr[0] "%s formos užklausa nepristatyta iš karto ir siunčiama pakartotinai."
+msgstr[1] "%s formų užklausos nepristatytos iš karto ir siunčiamos pakartotinai."
+msgstr[2] "%s formų užklausų nepristatyta iš karto, jos siunčiamos pakartotinai."
+
+#: includes/class-send4-site-health.php:248
+msgid "No form submission is waiting to be sent to Send4"
+msgstr "Jokia formos užklausa nelaukia išsiuntimo į Send4"
+
+#: includes/class-send4-site-health.php:249
+msgid "A submission Send4 cannot take straight away is kept in a queue on this site and retried for about a day and a half. The queue is empty."
+msgstr "Užklausa, kurios Send4 negali priimti iš karto, laikoma eilėje šiame tinklalapyje ir siunčiama pakartotinai maždaug pusantros paros. Eilė tuščia."
+
+#: includes/class-send4-site-health.php:298
+msgid "Plugin version"
+msgstr "Įskiepio versija"
+
+#: includes/class-send4-site-health.php:307
+msgid "Account"
+msgstr "Paskyra"
+
+#: includes/class-send4-site-health.php:308
+#: includes/class-send4-site-health.php:313
+#: includes/class-send4-site-health.php:322
+msgid "None"
+msgstr "Nėra"
+
+#: includes/class-send4-site-health.php:317
+msgid "Send4 URL"
+msgstr "Send4 URL"
+
+#: includes/class-send4-site-health.php:321
+msgid "Plugin version Send4 asks for"
+msgstr "Send4 reikalaujama įskiepio versija"
+
+#: includes/class-send4-site-health.php:326
+msgid "Forms sending to Send4"
+msgstr "Formos, siunčiančios į Send4"
+
+#. translators: 1: the number of forms that send to Send4. 2: the number of forms with Send4 settings.
+#: includes/class-send4-site-health.php:329
+#, php-format
+msgid "%1$s of %2$s set up"
+msgstr "Nustatyta: %1$s iš %2$s"
+
+#: includes/class-send4-site-health.php:336
+msgid "Queue table"
+msgstr "Eilės lentelė"
+
+#: includes/class-send4-site-health.php:337
+msgid "Missing"
+msgstr "Nėra"
+
+#. translators: 1: submissions being retried. 2: submissions that ran out of retries. 3: submissions Send4 refused.
+#: includes/class-send4-site-health.php:350
+#, php-format
+msgid "Being retried: %1$s. Ran out of retries: %2$s. Refused by Send4: %3$s."
+msgstr "Siunčiama pakartotinai: %1$s. Baigėsi bandymai: %2$s. Atmetė Send4: %3$s."
+
+#: includes/class-send4-site-health.php:368
+msgid "Next retry run"
+msgstr "Kitas pakartotinis siuntimas"
+
+#: includes/class-send4-site-health.php:369
+msgid "Not scheduled"
+msgstr "Nesuplanuota"
+
+#: includes/class-send4-site-health.php:419
+msgid "Send4 refused the connection"
+msgstr "Send4 atmetė prijungimą"
+
+#: includes/class-send4-site-health.php:421
+msgid "Connected, not checked in the last few minutes"
+msgstr "Prijungta, per pastarąsias kelias minutes netikrinta"
+
+#: includes/class-send4-stats.php:263
+msgid "last 24 hours"
+msgstr "per pastarąsias 24 valandas"
+
+#: includes/class-send4-stats.php:265
+msgid "last 7 days"
+msgstr "per pastarąsias 7 dienas"
+
+#: includes/class-send4-stats.php:267
+msgid "last 30 days"
+msgstr "per pastarąsias 30 dienų"
+
+#: includes/class-send4-stats.php:280
+msgctxt "time range: the last 24 hours"
+msgid "24h"
+msgstr "24 val."
+
+#: includes/class-send4-stats.php:282
+msgctxt "time range: the last 7 days"
+msgid "7d"
+msgstr "7 d."
+
+#: includes/class-send4-stats.php:284
+msgctxt "time range: the last 30 days"
+msgid "30d"
+msgstr "30 d."
