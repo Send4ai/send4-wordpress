@@ -537,7 +537,7 @@ class Send4_Admin {
 			$this->redirect_with_notice( 'error', $result->get_error_message(), array(), self::CONNECTION_SLUG );
 		}
 
-		$flows = isset( $result['flows'] ) ? count( $result['flows'] ) : 0;
+		$flows = Send4_Connection::flow_count( isset( $result['flows'] ) ? $result['flows'] : array() );
 
 		$this->redirect_with_notice(
 			'success',

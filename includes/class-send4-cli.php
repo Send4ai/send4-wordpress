@@ -100,7 +100,7 @@ class Send4_Cli {
 				'Connected to %s at %s. %d flow(s) listening for WordPress forms.',
 				$name,
 				Send4_Settings::base_url(),
-				isset( $result['flows'] ) ? count( $result['flows'] ) : 0
+				Send4_Connection::flow_count( isset( $result['flows'] ) ? $result['flows'] : array() )
 			)
 		);
 	}

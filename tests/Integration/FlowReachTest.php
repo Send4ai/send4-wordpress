@@ -416,6 +416,60 @@ class Send4_Flow_Reach_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * Send4 sends a row for every form a flow's trigger names. A flow that
+	 * takes three forms is one flow, and a draft whose trigger is on is not an
+	 * active one: the dashboard said "3 flows, 4 active" of two flows, one live.
+	 *
+	 * @return void
+	 */
+	public function test_flows_are_counted_once_however_many_forms_they_take() {
+		$rows = array(
+			$this->flow( 'Roof leads', 'contact-form-7:1', 'sms' ),
+			$this->flow( 'Roof leads', 'contact-form-7:2', 'sms' ),
+			$this->flow( 'Roof leads', 'contact-form-7:3', 'sms' ),
+			$this->flow(
+				'Everything else',
+				null,
+				'email',
+				array(
+					'flow_id'     => 12,
+					'flow_status' => 'draft',
+				)
+			),
+		);
+
+		$this->assertSame( 2, Send4_Connection::flow_count( $rows ) );
+		$this->assertSame( 0, Send4_Connection::flow_count( null ) );
+
+		$this->cache( $rows );
+
+		$flows = Send4_Admin_Dashboard::build( new Send4_Admin(), '30d' )['flows'];
+
+		$this->assertSame( 2, $flows['total'] );
+		$this->assertSame( 1, $flows['active'], 'The draft starts nothing, whatever its trigger says.' );
+		$this->assertSame( 1, $flows['catchall'] );
+	}
+
+	/**
+	 * A form whose only flow is paused or still a draft has no flow listening
+	 * for it: every submission would be delivered and start nothing. The list
+	 * said so only when no flow was bound at all.
+	 *
+	 * @return void
+	 */
+	public function test_a_form_bound_only_to_a_flow_that_is_not_live_is_told_so() {
+		$this->enableForm( $this->form_key, array( 'phone' => 'your-phone' ) );
+
+		$this->cache( array( $this->flow( 'Roof leads', $this->form_key, 'sms', array( 'flow_status' => 'paused' ) ) ) );
+
+		$this->assertStringContainsString( 'No flow is listening for this form.', $this->render() );
+
+		$this->cache( array( $this->flow( 'Roof leads', $this->form_key, 'sms' ) ) );
+
+		$this->assertStringNotContainsString( 'No flow is listening for this form.', $this->render() );
+	}
+
+	/**
 	 * One handshake row, as Send4 sends it.
 	 *
 	 * @param string      $name     Flow name.

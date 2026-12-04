@@ -330,21 +330,25 @@ class Send4_Admin_Dashboard {
 			'catchall' => 0,
 		);
 
-		if ( ! is_array( $handshake ) || empty( $handshake['flows'] ) ) {
+		if ( ! is_array( $handshake ) || empty( $handshake['flows'] ) || ! is_array( $handshake['flows'] ) ) {
 			return $counts;
 		}
 
-		foreach ( $handshake['flows'] as $flow ) {
-			++$counts['total'];
+		// Flows, not rows: Send4 sends a row per form a flow's trigger names.
+		// And "active" as a submission meets it: a draft or paused flow whose
+		// trigger is on starts nothing.
+		$rows = array_filter( $handshake['flows'], 'is_array' );
 
-			if ( ! empty( $flow['is_active'] ) ) {
-				++$counts['active'];
-			}
-
-			if ( empty( $flow['form_key'] ) ) {
-				++$counts['catchall'];
-			}
-		}
+		$counts['total']    = Send4_Connection::flow_count( $rows );
+		$counts['active']   = Send4_Connection::flow_count( array_filter( $rows, array( 'Send4_Connection', 'is_live' ) ) );
+		$counts['catchall'] = Send4_Connection::flow_count(
+			array_filter(
+				$rows,
+				static function ( $flow ) {
+					return empty( $flow['form_key'] );
+				}
+			)
+		);
 
 		return $counts;
 	}

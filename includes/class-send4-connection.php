@@ -246,6 +246,58 @@ class Send4_Connection {
 	}
 
 	/**
+	 * Would this row's flow start for a submission today?
+	 *
+	 * Its WordPress trigger is on and the flow itself is active. A Send4 that
+	 * does not say what state the flow is in is taken at its trigger's word.
+	 *
+	 * @param mixed $flow One row of the handshake's list.
+	 * @return bool
+	 */
+	public static function is_live( $flow ): bool {
+		if ( ! is_array( $flow ) || empty( $flow['is_active'] ) ) {
+			return false;
+		}
+
+		return ! isset( $flow['flow_status'] ) || 'active' === $flow['flow_status'];
+	}
+
+	/**
+	 * How many flows are in a list of handshake rows.
+	 *
+	 * Not how many rows. Send4 sends a row for every form a flow's trigger
+	 * names, so a flow that takes three forms is three rows, and counting rows
+	 * told its owner that three flows were listening.
+	 *
+	 * @param mixed $rows Handshake rows.
+	 * @return int
+	 */
+	public static function flow_count( $rows ): int {
+		if ( ! is_array( $rows ) ) {
+			return 0;
+		}
+
+		$flows   = array();
+		$unnamed = 0;
+
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+
+			if ( isset( $row['flow_id'] ) && is_scalar( $row['flow_id'] ) && '' !== (string) $row['flow_id'] ) {
+				$flows[ (string) $row['flow_id'] ] = true;
+				continue;
+			}
+
+			// A row that does not say which flow it is counts as one of its own.
+			++$unnamed;
+		}
+
+		return count( $flows ) + $unnamed;
+	}
+
+	/**
 	 * The flow a submission from this form starts today, or null for none.
 	 *
 	 * Send4's choice when the submission arrives: the live flow bound to the
@@ -262,19 +314,7 @@ class Send4_Connection {
 			return null;
 		}
 
-		$live = array();
-
-		foreach ( $handshake['flows'] as $flow ) {
-			if ( ! is_array( $flow ) || empty( $flow['is_active'] ) ) {
-				continue;
-			}
-
-			if ( isset( $flow['flow_status'] ) && 'active' !== $flow['flow_status'] ) {
-				continue;
-			}
-
-			$live[] = $flow;
-		}
+		$live = array_filter( $handshake['flows'], array( __CLASS__, 'is_live' ) );
 
 		$bound = self::flows_for( array( 'flows' => $live ), $form_key );
 
