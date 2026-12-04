@@ -2,8 +2,9 @@
 /**
  * A recording stand-in for WP-CLI, for testing Send4_Cli at runtime.
  *
- * WP-CLI is the environment the commands run in, never a dependency, so the
- * suite has no WP_CLI class of its own. This one records what a command said
+ * WP-CLI is the environment the commands run in. Its package is a dev
+ * dependency only for the help-text parser CliSynopsisTest uses, and the suite
+ * never runs its WP_CLI class. This one records what a command said
  * and turns WP_CLI::error() — which exits in the real thing — into an
  * exception, so a test can assert that nothing happened after it.
  *

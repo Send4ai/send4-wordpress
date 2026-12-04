@@ -38,7 +38,7 @@ class Send4_Cli {
 	 *
 	 * --client-secret=<secret>
 	 * : The API client secret. Pass - to read it from STDIN instead, which keeps
-	 * : it out of the process arguments on a shared or logged host.
+	 * it out of the process arguments on a shared or logged host.
 	 *
 	 * [--url-base=<url>]
 	 * : Override the Send4 URL. Ignored when SEND4_API_BASE_URL is defined.
