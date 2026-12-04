@@ -34,6 +34,7 @@ function send4_uninstall_current_site(): void {
 	delete_option( 'send4_log' );
 	delete_option( 'send4_stats' );
 	delete_option( 'send4_db_version' );
+	delete_option( 'send4_phoneless_checked' );
 	delete_option( 'send4_api_base_url' );
 	delete_option( 'send4_id_secret' );
 	delete_option( 'send4_plugin_requirement' );

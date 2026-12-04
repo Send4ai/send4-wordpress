@@ -345,6 +345,7 @@ class Send4_Uninstall_Test extends Send4_Test_Case {
 			'the forms sync time' => array( Send4_Forms_Sync::AT_OPTION, 'Send4_Forms_Sync::AT_OPTION' ),
 			'the delivery log'    => array( Send4_Logger::OPTION, 'Send4_Logger::OPTION' ),
 			'the schema version'  => array( Send4_Installer::DB_VERSION_OPTION, 'Send4_Installer::DB_VERSION_OPTION' ),
+			'the upgrade record'  => array( Send4_Installer::PHONELESS_OPTION, 'Send4_Installer::PHONELESS_OPTION' ),
 			'the base URL'        => array( Send4_Settings::BASE_URL_OPTION, 'Send4_Settings::BASE_URL_OPTION' ),
 			'the id secret'       => array( Send4_Submission_Id::SECRET_OPTION, 'Send4_Submission_Id::SECRET_OPTION' ),
 			'the minimum version' => array( Send4_Minimum_Version::OPTION, 'Send4_Minimum_Version::OPTION' ),
