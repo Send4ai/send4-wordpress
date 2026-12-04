@@ -15,8 +15,8 @@ this plugin hands the submission to your
 answers their questions, asks your qualifying questions, and books a call. In Send4 that is a
 two-way SMS conversation with lead qualification, appointment booking on the Send4 calendar and
 round-robin lead routing; the plugin's job is to get each submission from a form you turned on
-there. A form that only asks for an email address works too: your flow emails that person instead of
-texting them.
+there. A form that only asks for an email address works too: your flow emails that person instead,
+from a mailbox you connect in Send4.
 
 - **No code.** Connect with one button, pick the field that holds the phone number or the email
   address, turn the form on.
@@ -235,7 +235,11 @@ reply is a text in about a minute.
 A phone number field or an email field. Send4 texts a number and emails an address, so the plugin
 refuses to enable a form until you tell it which field holds one of them, and a submission with
 neither is not sent: it has nobody to reach. With only an email field mapped, Send4 cannot text
-those leads, so the flow for that form has to send an email. The form's screen in wp-admin says so.
+those leads: the form's flow has to be set to reach the lead by email in its WordPress trigger, and
+it sends from a mailbox you connect in Send4 (any SMTP and IMAP mailbox, or Microsoft 365), on a
+plan that lets that mailbox write first. The plugin warns on the form's screen and in the forms list
+when the flow a form starts texts and the form has no phone field, or emails and the form has no
+email field.
 
 </details>
 
@@ -244,7 +248,8 @@ those leads, so the flow for that form has to send an email. The form's screen i
 
 Open **Send4 → Dashboard**. When your Send4 account cannot reach anyone yet, a card at the top,
 "Before Send4 can reach your leads", lists each missing step: an active plan, a flow listening for
-your forms, the phone number Send4 texts from, and the account that number sends through. Each step
+your forms, the phone number Send4 texts from and the account that number sends through, or, for a
+flow that emails, the mailbox it sends from. Each step
 links to the page in Send4 that fixes it. A submission the dashboard shows as delivered is not lost: Send4 has it.
 
 </details>
