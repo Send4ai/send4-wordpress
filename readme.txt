@@ -4,7 +4,7 @@ Tags: sms, lead follow-up, lead generation, contact form 7, wpforms
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -171,6 +171,15 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 
 == Changelog ==
 
+= 0.4.0 =
+* A form with an email field and no phone field can now be switched on. Send4 emails those leads from your own mailbox, connected in Send4 (any SMTP and IMAP mailbox, or Microsoft 365), when the flow's WordPress trigger is set to reach the lead by email; not every plan lets your mailbox write first. A submission is left unsent only when it has neither a phone number nor an email address.
+* A warning when a form's flow cannot reach its leads: a flow that texts a form with no phone field, or emails a form with no email field. The mapping screen, the forms list, the save notice and `wp send4 enable` name the flow and the two ways to fix it.
+* The Connection screen and `wp send4 handshake` show whether each flow reaches the lead by text or by email.
+* The plugin says text or email where it said SMS: the dashboard card is now "Before Send4 can reach your leads", and the Connection screen, Site Health and the plugin's description say a lead is texted or emailed.
+* On this update, a form that an older version left switched on with only an email field, which sent nothing then, is switched off once, and the Send4 log names it. Switch it on again when its flow and its consent wording are ready to email those leads.
+* Fixed: `wp send4 connect` printed fourteen "invalid synopsis part" warnings, one for each word of an option's description. The command itself worked.
+* The FAQ links the setup guide video.
+
 = 0.3.0 =
 * Works with four more form plugins: Fluent Forms (5.0 or later), Forminator (1.45 or later), Ninja Forms (3.4 or later) and Formidable Forms. Their forms are listed under Send4 → Forms & Triggers and are set up like any other: pick the field that holds the phone number and enable the form.
 * The phone number check and the country picker work on their forms too. Where a field has a format or a mask of its own that cannot hold a country code, such as a Forminator phone field set to National, a Fluent Forms Mask Input, a Ninja Forms input mask or a Formidable custom format, the form plugin's setting wins and the Send4 log says which check is off and why.
@@ -178,21 +187,9 @@ The file `utils.js`, which formats and checks the number, is a compiled build. I
 * Choices picked in a Forminator form arrive as their labels, and files uploaded through Forminator or Formidable arrive as links to the file.
 * The plugin directory listing has a video.
 
-= 0.2.3 =
-* The plugin is now called "AI SMS & Email Lead Follow-up for Contact Forms by Send4" in the directory and on the Plugins screen.
-* Tools → Site Health now reports on Send4. Two tests say whether this site is connected, and whether form submissions are stuck on their way to Send4: waiting with nothing sending them, which usually means WP-Cron is not running, or never delivered. Nothing is sent to Send4 to produce them.
-* Site Health's Info tab has a Send4 section with what a support request needs: the plugin version, the connection, the retry queue and which form plugins are active. Copying the site info leaves out your account name and client ID.
-* The Send4 screens are tidier: checkboxes line up with their labels, cards are evenly spaced, and the Flows listening card on the dashboard no longer runs to its border.
-* Fixed: when the phone field sits inside its label, the way Contact Form 7's default form writes its fields, choosing a country in the picker opened the list of countries again, and a click on the label opened the list instead of the field.
-* The plugin directory has a new description and banner, an animated icon, and nine new screenshots. Four are animated: the text conversation, setting up a form, a visitor sending one, and your own AI assistant building a flow. Four are about Send4 itself: the flow builder, an email conversation, a campaign and its analytics.
-* Fixed: a password field added to a Contact Form 7 form by an add-on was sent with the other fields. It is left out now, as password fields of the other form plugins already were, and the mapping screen says which fields are never sent.
-* Fixed: a submission that cannot be written as JSON is reported as a failure on this site, and is neither sent nor put on the retry queue, where it could never succeed.
-* Fixed: connection details saved in an unexpected shape no longer break the Connection screen, and a response that repeats the Retry-After header no longer raises a PHP warning.
-* Site Health's copy of the Send4 address leaves out a username and password, if the address has them.
-
 Older releases are listed in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
 
-= 0.3.0 =
-Adds Fluent Forms, Forminator, Ninja Forms and Formidable Forms: their forms can now be set up under Send4 → Forms & Triggers. Nothing changes for the forms you already use.
+= 0.4.0 =
+Forms with only an email field can now be switched on: Send4 emails those leads from your own mailbox. A form an older version left on with only an email field is switched off once; switch it on again when its flow is ready.
