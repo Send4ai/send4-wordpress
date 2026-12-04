@@ -1,0 +1,461 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Send4 for WordPress readme\n"
+"Language-Team: Lithuanian\n"
+"Language: lt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n % 10 == 1 && (n % 100 < 11 || n % 100 > 19)) ? 0 : ((n % 10 >= 2 && n % 10 <= 9 && (n % 100 < 11 || n % 100 > 19)) ? 1 : 2);\n"
+
+#. Plugin name.
+msgid "AI SMS &amp; Email Lead Follow-up for Contact Forms by Send4"
+msgstr "AI SMS ir el. pašto asistentas kontaktinių formų užklausoms – Send4"
+
+#. Short description.
+msgid "AI SMS and email lead follow-up for Contact Form 7, WPForms, Gravity Forms, Elementor, Fluent Forms and more: a real conversation in about a minute."
+msgstr "AI asistentas maždaug per minutę atsako į kontaktinių formų užklausas SMS ar el. paštu ir tęsia pokalbį. Contact Form 7, WPForms, Elementor ir kt."
+
+#. Found in description paragraph.
+msgid "Send4 is SMS and email lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms or Formidable Forms form, this plugin hands the submission to your Send4 account, and an AI assistant texts that person in about a minute. Following the flow you build in Send4, it answers their questions, asks your qualifying questions, and books a call. A form that only asks for an email address works too: your flow emails that person instead, from a mailbox you connect in Send4."
+msgstr "Send4 – tai AI asistentas, kuris SMS žinutėmis ir el. laiškais atsako į užklausas iš WordPress kontaktinių formų. Kai kas nors pateikia Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ar Formidable Forms formą, šis įskiepis perduoda užklausą į Jūsų Send4 paskyrą, ir AI asistentas maždaug per minutę parašo tam žmogui SMS žinutę. Pagal Jūsų sukurtą Send4 srautą jis atsako į žmogaus klausimus, užduoda Jūsų kvalifikavimo klausimus ir suplanuoja skambutį. Tinka ir forma, kurioje prašoma tik el. pašto adreso: tada srautas tam žmogui parašo el. laišką iš pašto dėžutės, kurią prijungiate prie Send4."
+
+#. Found in description paragraph.
+msgid "https://www.youtube.com/watch?v=BjpL2q-ohSk"
+msgstr "https://www.youtube.com/watch?v=BjpL2q-ohSk"
+
+#. Found in description paragraph.
+msgid "It is a conversation, not one automatic reply. The AI assistant keeps talking with the lead: it answers what they write back, message after message. It writes each reply from what the lead just said, and where you want your exact words you write them into the flow. It reads each reply to decide what comes next in the flow you built: answer the question, ask the next one, offer a time for a call, or hand over to a person. Anyone on your team can take over at any point, and a lead who texts STOP is opted out."
+msgstr "Tai pokalbis, o ne vienas automatinis atsakymas. AI asistentas tęsia pokalbį su potencialiu klientu: atsako į tai, ką jis parašo, žinutę po žinutės. Kiekvieną atsakymą jis rašo pagal tai, ką klientas ką tik pasakė, o jei norite naudoti savo formuluotes, įrašykite jas į srautą. Perskaitęs kiekvieną atsakymą, jis sprendžia, kas toliau Jūsų sukurtame sraute: atsakyti į klausimą, užduoti kitą, pasiūlyti skambučio laiką ar perduoti pokalbį žmogui. Bet kuris Jūsų komandos narys gali bet kada perimti pokalbį, o potencialus klientas, parašęs STOP, nebegauna žinučių."
+
+#. Found in description paragraph.
+msgid "A lead that comes through a contact form goes cold while it waits for an answer. The name for that gap is speed to lead, or lead response time: how long a new lead waits for the first reply. Send4 brings it down to about a minute, without anyone on your team watching the inbox."
+msgstr "Potencialus klientas, palikęs užklausą svetainės kontaktinėje formoje, praranda susidomėjimą, kol laukia atsakymo. Šis laukimas vadinamas atsakymo laiku (angl. speed to lead, lead response time): kiek laiko naujas potencialus klientas laukia pirmojo atsakymo. Send4 jį sutrumpina iki maždaug minutės, ir niekam iš Jūsų komandos nereikia nuolat tikrinti pašto dėžutės."
+
+#. Found in description paragraph.
+msgid "👉 <a href=\"https://send4.ai/integrations/wordpress\">What it does for your site</a> | <a href=\"https://send4.ai\">Send4</a> | <a href=\"https://github.com/Send4ai/send4-wordpress\">Source code on GitHub</a>"
+msgstr "👉 <a href=\"https://send4.ai/integrations/wordpress\">Ką jis duoda Jūsų tinklalapiui</a> | <a href=\"https://send4.ai\">Send4</a> | <a href=\"https://github.com/Send4ai/send4-wordpress\">Šaltinio kodas GitHub</a>"
+
+#. Found in description header.
+msgid "💬 What Send4 does with a lead"
+msgstr "💬 Kaip AI asistentas bendrauja su potencialiais klientais"
+
+#. Found in description list item.
+msgid "<strong>SMS lead follow-up.</strong> A flow in Send4 texts each new form lead and keeps the conversation going, answering what the lead writes back. It is two-way SMS, not a one-way notification."
+msgstr "<strong>Susisiekimas su potencialiais klientais SMS žinutėmis.</strong> Send4 srautas parašo SMS žinutę kiekvienam naujam potencialiam klientui, pateikusiam užklausą per formą, ir tęsia pokalbį, atsakydamas į tai, ką jis parašo. Tai dvikryptis SMS susirašinėjimas, o ne vienkryptis pranešimas."
+
+#. Found in description list item.
+msgid "<strong>Written for that lead.</strong> The AI assistant writes its replies itself, from what the lead just said and what your form already told it. Where you want your exact words, you write them into the flow."
+msgstr "<strong>Parašyta būtent tam klientui.</strong> AI asistentas atsakymus rašo pats – pagal naujausią potencialaus kliento žinutę ir formoje pateiktus duomenis. Jei norite naudoti savo formuluotes, įrašykite jas į srautą."
+
+#. Found in description list item.
+msgid "<strong>It decides what comes next.</strong> It reads each reply and follows the path of your flow that fits: answer a question, ask the next one, offer a time, or hand over to a person."
+msgstr "<strong>Jis sprendžia, kas toliau.</strong> Jis perskaito kiekvieną atsakymą ir eina tinkamu Jūsų srauto keliu: atsako į klausimą, užduoda kitą, pasiūlo laiką ar perduoda pokalbį žmogui."
+
+#. Found in description list item.
+msgid "<strong>Email follow-up.</strong> A flow can email the lead instead of texting, from your own mailbox connected in Send4, and the lead replies to that like any other email."
+msgstr "<strong>Susisiekimas el. paštu.</strong> Srautas gali vietoj SMS žinutės parašyti potencialiam klientui el. laišką iš Jūsų pašto dėžutės, prijungtos prie Send4, o potencialus klientas į jį atsako kaip į bet kurį kitą laišką."
+
+#. Found in description list item.
+msgid "<strong>Lead qualification.</strong> The AI assistant asks the questions you would ask yourself, before a salesperson spends time on the lead."
+msgstr "<strong>Potencialių klientų kvalifikavimas.</strong> AI asistentas užduoda klausimus, kuriuos užduotumėte patys, dar prieš pardavėjui skiriant laiko potencialiam klientui."
+
+#. Found in description list item.
+msgid "<strong>Appointment booking.</strong> It offers a time for a call, and the booking goes on your Send4 calendar."
+msgstr "<strong>Susitikimų rezervavimas.</strong> Jis pasiūlo skambučio laiką, o rezervacija atsiranda Jūsų Send4 kalendoriuje."
+
+#. Found in description list item.
+msgid "<strong>Round-robin lead routing.</strong> Each qualified lead goes to the next salesperson in turn."
+msgstr "<strong>Potencialių klientų skirstymas paeiliui (round-robin).</strong> Kiekvienas kvalifikuotas potencialus klientas atitenka kitam eilėje esančiam pardavėjui."
+
+#. Found in description list item.
+msgid "<strong>A person can take over.</strong> Anyone on your team can step into a conversation whenever they want to."
+msgstr "<strong>Žmogus gali perimti pokalbį.</strong> Bet kuris Jūsų komandos narys gali įsitraukti į pokalbį, kada tik nori."
+
+#. Found in description header.
+msgid "🧩 A no-code flow builder"
+msgstr "🧩 Vizualus srautų kūrimas be kodo"
+
+#. Found in description paragraph.
+msgid "In Send4 you decide what happens to a lead in a visual flow builder, with no code. A flow starts from a trigger, here your WordPress form, and each step is a card you connect to the next: Send message, Collect fields, Schedule appointment, Transfer to human, Assign member, Alert. Start from a ready-made flow or an empty one, run it in the Test drawer as a pretend lead before anyone is texted, and switch it on."
+msgstr "Send4 vizualiame srautų kūrimo įrankyje be jokio kodo nusprendžiate, kas nutinka potencialiam klientui. Srautas prasideda nuo paleidiklio – šiuo atveju Jūsų WordPress formos, o kiekvienas žingsnis yra kortelė, kurią sujungiate su kita: Send message, Collect fields, Schedule appointment, Transfer to human, Assign member, Alert. Pradėkite nuo paruošto ar tuščio srauto, išbandykite jį skydelyje „Test“, apsimesdami potencialiu klientu, kol dar niekam neparašyta, ir įjunkite."
+
+#. Found in description header.
+msgid "📣 Inbound and outbound"
+msgstr "📣 Užklausos, SMS marketingas ir el. pašto kampanijos"
+
+#. Found in description paragraph.
+msgid "Inbound: each lead from a form you turned on gets an answer, and your flow decides the rest: your qualifying questions, an offer of a call, a handover to your team. Outbound: text or email a list you bring with a campaign, and the AI assistant handles the replies the same way, down to the booking. The list can be people who have not heard from you before, where the law lets you write to them: who is on it is your decision and your responsibility. Send4's terms ask for a lawful basis for every contact and forbid unsolicited bulk messages. Anyone who texts STOP is opted out."
+msgstr "Gaunamos užklausos (inbound): kiekvienas potencialus klientas iš Jūsų įjungtos formos sulaukia atsakymo, o visa kita nusprendžia srautas: kvalifikavimo klausimai, pasiūlymas paskambinti, perdavimas Jūsų komandai. SMS ir el. pašto kampanijos (outbound): išsiųskite SMS žinutes ar el. laiškus savo sąrašo žmonėms, o AI asistentas atsakys į jų žinutes ir ves pokalbį iki pat rezervacijos. Sąraše gali būti ir žmonės, kuriems dar nesate rašę, jei įstatymai leidžia jiems rašyti: kas yra sąraše, sprendžiate ir už tai atsakote Jūs. Send4 sąlygos reikalauja teisėto pagrindo kiekvienam kontaktui ir draudžia nepageidaujamas masines žinutes. Kiekvienas, parašęs STOP, nebegauna žinučių."
+
+#. Found in description header.
+msgid "✉️ Two-way SMS and two-way email"
+msgstr "✉️ Dvikryptis susirašinėjimas SMS žinutėmis ir el. paštu"
+
+#. Found in description paragraph.
+msgid "SMS and email are on every plan. Texts go through your own Twilio or Vonage number, and the lead can answer every one. The AI assistant answers email too, the lead replies to it like any other email, and a person on your team can take over. To email a new form lead first, Send4 writes from your own mailbox, which you connect in Send4 (any SMTP and IMAP mailbox, or Microsoft 365). Writing first from your mailbox is not on every plan: if yours leaves it out, the plugin's dashboard says so."
+msgstr "SMS ir el. paštas įtraukti į visus planus. SMS žinutės siunčiamos per Jūsų Twilio ar Vonage numerį, o potencialus klientas gali atsakyti į kiekvieną žinutę. AI asistentas atsako ir į el. laiškus. Į jo atsakymą potencialus klientas gali atsakyti kaip į bet kurį kitą laišką, o Jūsų komandos narys gali perimti pokalbį. Pirmąjį el. laišką naujam potencialiam klientui iš formos Send4 siunčia iš Jūsų pašto dėžutės. Prie Send4 galite prijungti bet kurią pašto dėžutę, palaikančią SMTP ir IMAP, arba Microsoft 365 pašto dėžutę. Pirmąjį laišką iš Jūsų pašto dėžutės galima siųsti tik su kai kuriais planais. Jei Jūsų plane šios galimybės nėra, tai matysite įskiepio skydelyje."
+
+#. Found in description header.
+msgid "📊 Analytics and drop-off"
+msgstr "📊 Analitika ir pasitraukimai"
+
+#. Found in description paragraph.
+msgid "Send4 counts what happens after the form: conversations started, replies, details collected and bookings, over time and for each flow. The drop-off report shows the card at which conversations stop, so you know which question to change."
+msgstr "Send4 skaičiuoja, kas vyksta po formos: pradėtus pokalbius, atsakymus, surinktus duomenis ir rezervacijas – per laiką ir kiekviename sraute. Pasitraukimų ataskaita rodo kortelę, ties kuria pokalbiai nutrūksta, todėl žinote, kurį klausimą keisti."
+
+#. Found in description header.
+msgid "🔌 What the plugin does"
+msgstr "🔌 Ką daro WordPress įskiepis"
+
+#. Found in description list item.
+msgid "<strong>No code, no webhooks.</strong> Connect with one button, pick the field that holds the phone number or the email address, and turn the form on."
+msgstr "<strong>Be kodo ir webhook nustatymų.</strong> Prijunkite vienu mygtuku, pasirinkite lauką su telefono numeriu arba el. pašto adresu ir įjunkite formą."
+
+#. Found in description list item.
+msgid "<strong>Works with the forms you have.</strong> Contact Form 7, WPForms (including Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms."
+msgstr "<strong>Veikia su Jūsų kontaktinėmis formomis.</strong> Contact Form 7, WPForms (įskaitant Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ir Formidable Forms."
+
+#. Found in description list item.
+msgid "<strong>Context included.</strong> The other fields a visitor fills in are passed along, so the AI assistant knows what the person asked for. Password and card-payment fields are left out."
+msgstr "<strong>Su kontekstu.</strong> Kiti lankytojo užpildyti laukai perduodami kartu, todėl AI asistentas žino, ko žmogus prašė. Slaptažodžių ir mokėjimo kortelių duomenų laukai nesiunčiami."
+
+#. Found in description list item.
+msgid "<strong>Outages covered.</strong> If Send4 cannot be reached, the submission waits in a queue on your site and is retried for about a day and a half."
+msgstr "<strong>Sutrikimai nebaisūs.</strong> Jei Send4 nepasiekiamas, užklausa laukia eilėje Jūsų tinklalapyje ir siunčiama pakartotinai maždaug pusantros paros."
+
+#. Found in description list item.
+msgid "<strong>Numbers that can be texted.</strong> Optionally adds a country picker to your phone field, and asks the visitor for a country code while they are still on the form."
+msgstr "<strong>Numeriai, kuriais galima rašyti SMS.</strong> Pasirinktinai prideda šalies pasirinkimą prie telefono lauko ir paprašo lankytojo šalies kodo, kol jis dar pildo formą."
+
+#. Found in description list item.
+msgid "<strong>Nothing hidden.</strong> A dashboard in wp-admin shows how each form's submissions ended up, what is waiting to be retried, and how many Send4 flows are listening."
+msgstr "<strong>Nieko paslėpto.</strong> Skydelis wp-admin rodo, kuo baigėsi kiekvienos formos užklausos, kas laukia pakartotinio siuntimo ir kiek Send4 srautų priima užklausas."
+
+#. Found in description list item.
+msgid "<strong>Site Health and WP-CLI.</strong> Tools → Site Health reports on the connection and the retry queue, and <code>wp send4 status</code> prints both from a shell."
+msgstr "<strong>Tinklalapio būklė ir WP-CLI.</strong> Skiltyje Įrankiai → Tinklalapio būklė pateikiama informacija apie prijungimą ir pakartotinio siuntimo eilę. Tą pačią informaciją komandinėje eilutėje pateikia <code>wp send4 status</code>."
+
+#. Found in description header.
+msgid "⚙️ How it works"
+msgstr "⚙️ Kaip tai veikia"
+
+#. Found in description list item.
+msgid "A visitor submits one of your forms."
+msgstr "Lankytojas pateikia vieną iš Jūsų formų."
+
+#. Found in description list item.
+msgid "The plugin sends the submission to Send4. Your visitor sees their usual confirmation; if Send4 is slow to answer, the plugin stops waiting and sends it again later from its queue."
+msgstr "Įskiepis siunčia užklausą į Send4. Lankytojas mato įprastą patvirtinimą; jei Send4 atsako lėtai, įskiepis nustoja laukti ir vėliau išsiunčia užklausą iš savo eilės."
+
+#. Found in description list item.
+msgid "In Send4, a flow, the workflow you build for that form, takes over: the AI assistant texts or emails the lead, answers whatever they write back, asks your qualifying questions, books a call on your Send4 calendar and hands the lead to your team."
+msgstr "Toliau dirba Jūsų Send4 srautas – darbo eiga, kurią sukuriate tai formai: AI asistentas parašo potencialiam klientui SMS žinutę ar el. laišką, atsako į viską, ką jis parašo, užduoda Jūsų kvalifikavimo klausimus, suplanuoja skambutį Jūsų Send4 kalendoriuje ir perduoda potencialų klientą Jūsų komandai."
+
+#. Found in description header.
+msgid "🤖 Send4 works with Claude and ChatGPT"
+msgstr "🤖 Send4 veikia su Claude ir ChatGPT"
+
+#. Found in description paragraph.
+msgid "Send4 has an MCP server. People in your Send4 workspace can connect their own AI assistant, such as Claude, ChatGPT, Grok, Mistral Vibe or Perplexity, and ask it in their own words to build the flow for one of your forms, or how your form leads are doing: which flow lost the most people this week, or why a conversation stopped. An admin switches it on in Send4 and decides what it may change, and it is separate from the AI assistant that texts your leads."
+msgstr "Send4 turi MCP serverį. Jūsų Send4 darbo erdvės nariai gali prijungti savo AI asistentą, pavyzdžiui, Claude, ChatGPT, Grok, Mistral Vibe ar Perplexity, ir savais žodžiais paprašyti jo sukurti srautą vienai iš Jūsų formų arba paklausti, kaip sekasi su potencialiais klientais iš formų: kuris srautas šią savaitę prarado daugiausia žmonių ar kodėl sustojo pokalbis. Administratorius tai įjungia Send4 nustatymuose ir nusprendžia, ką prijungtas asistentas gali keisti. Prijungtas asistentas veikia atskirai nuo AI asistento, kuris rašo SMS Jūsų potencialiems klientams."
+
+#. Found in description header.
+msgid "✅ What you need"
+msgstr "✅ Ko reikia"
+
+#. Found in description paragraph.
+msgid "<strong>A Send4 account, and a number to text from or a mailbox to email from.</strong> Send4 is a paid service; this plugin is the WordPress half of it. Send4 texts your leads through your own Twilio or Vonage account, which you connect in Send4. A form that collects only an email address needs no number. Send4 emails those leads from your own mailbox instead: connect it in Send4 (any SMTP and IMAP mailbox, or Microsoft 365) and set the flow's WordPress trigger to reach the lead by email. Not every plan lets your mailbox write first. Until everything is in place, the plugin's dashboard lists what is still missing, with a link to fix each step in Send4."
+msgstr "<strong>Send4 paskyra ir numeris SMS žinutėms arba pašto dėžutė el. laiškams.</strong> Send4 – mokama paslauga; šis įskiepis yra jos WordPress dalis. Send4 rašo SMS Jūsų potencialiems klientams per Jūsų Twilio ar Vonage paskyrą, kurią prijungiate prie Send4. Formai, kuri renka tik el. pašto adresą, numerio nereikia. Tokiems potencialiems klientams Send4 rašo el. laiškus iš Jūsų pašto dėžutės: prijunkite ją prie Send4 (bet kurią SMTP ir IMAP pašto dėžutę arba Microsoft 365) ir srauto WordPress paleidiklyje nustatykite susisiekimą el. paštu. Ne visuose planuose Jūsų pašto dėžutė gali rašyti pirma. Kol ne viskas paruošta, įskiepio skydelis rodo, ko dar trūksta, su nuoroda kiekvienam žingsniui sutvarkyti Send4."
+
+#. Found in description header.
+msgid "🐞 Bugs and security"
+msgstr "🐞 Klaidos ir saugumas"
+
+#. Found in description list item.
+msgid "Found a bug? <a href=\"https://github.com/Send4ai/send4-wordpress/issues\">Open an issue on GitHub</a>."
+msgstr "Radote klaidą? <a href=\"https://github.com/Send4ai/send4-wordpress/issues\">Praneškite apie ją GitHub</a>."
+
+#. Found in description list item.
+msgid "Found a security problem? Please report it privately, as the <a href=\"https://github.com/Send4ai/send4-wordpress/security/policy\">security policy</a> describes."
+msgstr "Radote saugumo problemą? Praneškite apie ją privačiai, kaip aprašyta <a href=\"https://github.com/Send4ai/send4-wordpress/security/policy\">saugumo politikoje</a>."
+
+#. Found in description header.
+msgid "📝 Trademarks"
+msgstr "📝 Prekių ženklai"
+
+#. Found in description paragraph.
+msgid "Contact Form 7, WPForms, Gravity Forms, Elementor, Fluent Forms, Forminator, Ninja Forms, Formidable Forms, Twilio, Vonage, Claude, ChatGPT, Grok, Mistral Vibe and Perplexity are trademarks or product names of their respective owners. Send4 is not affiliated with or endorsed by them."
+msgstr "Contact Form 7, WPForms, Gravity Forms, Elementor, Fluent Forms, Forminator, Ninja Forms, Formidable Forms, Twilio, Vonage, Claude, ChatGPT, Grok, Mistral Vibe ir Perplexity yra atitinkamų savininkų prekių ženklai arba produktų pavadinimai. Send4 su jais nesusijęs ir jų neremiamas."
+
+#. Found in description header.
+msgid "External services"
+msgstr "Išorinės paslaugos"
+
+#. Found in description paragraph.
+msgid "This plugin sends data to <a href=\"https://send4.ai\">Send4</a>, the service it integrates with. Nothing is transmitted until you start connecting the site to Send4, and no visitor's submission is sent until you also enable a form."
+msgstr "Šis įskiepis siunčia duomenis į <a href=\"https://send4.ai\">Send4</a> – paslaugą, su kuria jis integruojamas. Niekas neperduodama, kol nepradedate jungti tinklalapio prie Send4, o lankytojų užklausos nesiunčiamos, kol neįjungiate ir formos."
+
+#. Found in description list item.
+msgid "<strong>Connecting.</strong> Pressing <strong>Connect with Send4</strong> sends your site's address and the address of this plugin's Connection screen in wp-admin, so that Send4 can create an API key bound to this site and send you back here to finish; the one-time code it returns is then exchanged for that key. If you paste an API key instead, the key is sent to Send4 to obtain an access token and to confirm which account it belongs to."
+msgstr "<strong>Prijungimas.</strong> Paspaudus <strong>Prijungti prie Send4</strong>, siunčiamas Jūsų tinklalapio adresas ir šio įskiepio ekrano „Prijungimas“ adresas wp-admin, kad Send4 galėtų sukurti su šiuo tinklalapiu susietą API raktą ir grąžinti Jus čia užbaigti; tada grąžintas vienkartinis kodas iškeičiamas į tą raktą. Jei vietoj to įklijuojate API raktą, jis siunčiamas į Send4, kad būtų gautas prieigos raktas ir patvirtinta, kuriai paskyrai jis priklauso."
+
+#. Found in description list item.
+msgid "<strong>What is sent:</strong> for each submission on an enabled form — the phone number, name and email address you mapped; the other fields the visitor filled in, except password and card-payment fields and fields left empty; the form's name and key; your site URL; and a submission identifier used to avoid sending the same lead twice. The identifier is the form's key, then the form plugin's entry number or, where there is none, the time of the submission, then a short code. A retry reuses it."
+msgstr "<strong>Kas siunčiama:</strong> kiekvienai įjungtos formos užklausai – Jūsų susietas telefono numeris, vardas ir el. pašto adresas; kiti lankytojo užpildyti laukai, išskyrus slaptažodžio, mokėjimo kortele ir tuščius laukus; formos pavadinimas ir raktas; Jūsų tinklalapio URL; užklausos identifikatorius, kad tas pats potencialus klientas nebūtų išsiųstas du kartus. Identifikatorių sudaro formos raktas, tada formų įskiepio įrašo numeris arba, jei jo nėra, užklausos laikas, ir trumpas kodas. Siunčiant pakartotinai naudojamas tas pats identifikatorius."
+
+#. Found in description list item.
+msgid "<strong>When:</strong> at the moment the form is submitted, and again on a retry when that attempt did not get through."
+msgstr "<strong>Kada:</strong> tuo metu, kai forma pateikiama, ir dar kartą siunčiant pakartotinai, jei tas bandymas nepavyko."
+
+#. Found in description list item.
+msgid "<strong>Where:</strong> to <code>https://app.send4.ai</code> by default, over HTTPS."
+msgstr "<strong>Kur:</strong> pagal numatytuosius nustatymus į <code>https://app.send4.ai</code>, per HTTPS."
+
+#. Found in description list item.
+msgid "<strong>A list of your forms.</strong> So that Send4 can offer your forms by name when you build a flow, the plugin also sends a description of the forms it detects, up to 200 of them: each form's name and key, the form plugin it belongs to, whether you have enabled it here, and each field's key, label and type, with the choices of a field that offers a list. <strong>No submitted values are included</strong> — this describes the shape of your forms, not anything a visitor typed. It is sent when you connect the site (before any form is enabled), when you change a form's settings, once a day, and when you press <strong>Sync forms to Send4</strong>."
+msgstr "<strong>Jūsų formų sąrašas.</strong> Kad Send4 galėtų pasiūlyti Jūsų formas pagal pavadinimą, kai kuriate srautą, įskiepis taip pat siunčia aptiktų formų aprašą (iki 200 formų): kiekvienos formos pavadinimą ir raktą, kuriam formų įskiepiui ji priklauso, ar ją čia įjungėte, ir kiekvieno lauko raktą, etiketę bei tipą, o laukų su sąrašu – ir pasirinkimo variantus. <strong>Pateiktos reikšmės neįtraukiamos</strong> – aprašoma formų struktūra, o ne tai, ką įvedė lankytojai. Aprašas siunčiamas, kai prijungiate tinklalapį (dar prieš įjungiant bet kurią formą), kai pakeičiate formos nustatymus, kartą per dieną ir kai paspaudžiate <strong>Sinchronizuoti formas su Send4</strong>."
+
+#. Found in description list item.
+msgid "<strong>Which versions this site runs.</strong> With the list of forms, the plugin sends the version of this plugin, of WordPress, of PHP and, when it is installed, of WooCommerce, the site's language, and whether the site is part of a multisite network. Send4 uses this to know which versions are still in use before it changes anything they depend on."
+msgstr "<strong>Kokias versijas naudoja tinklalapis.</strong> Kartu su formų sąrašu įskiepis siunčia šio įskiepio, WordPress, PHP ir, jei įdiegtas, WooCommerce versijas, tinklalapio kalbą ir tai, ar tinklalapis priklauso multitinklalapio tinklui. Send4 tai naudoja, kad žinotų, kurios versijos dar naudojamos, prieš keisdamas tai, nuo ko jos priklauso."
+
+#. Found in description list item.
+msgid "<strong>Checking the account.</strong> When you open the plugin's screens, and once a day, the plugin asks Send4 which flows listen for this site's forms, whether your account is ready to reach your leads, and which version of this plugin Send4 needs. These requests carry an access token and the User-Agent described below. When the token has expired, the plugin sends the connection's client ID and secret to get a new one."
+msgstr "<strong>Paskyros tikrinimas.</strong> Kai atidarote įskiepio ekranus ir kartą per dieną, įskiepis klausia Send4, kurie srautai priima šio tinklalapio formų užklausas, ar Jūsų paskyra pasirengusi susisiekti su potencialiais klientais ir kokios šio įskiepio versijos reikia Send4. Su šiais kreipiniais perduodamas prieigos raktas ir toliau aprašytas User-Agent. Kai prieigos raktas nebegalioja, įskiepis siunčia prijungimo kliento ID ir slaptąjį raktą, kad gautų naują."
+
+#. Found in description list item.
+msgid "<strong>With every request</strong> the plugin identifies itself and its version, and includes your site's address, in the HTTP User-Agent header."
+msgstr "<strong>Su kiekvienu kreipiniu</strong> įskiepis HTTP antraštėje User-Agent nurodo savo pavadinimą, versiją ir Jūsų tinklalapio adresą."
+
+#. Found in description list item.
+msgid "Send4's <a href=\"https://send4.ai/terms\">terms of service</a> and <a href=\"https://send4.ai/privacy\">privacy policy</a>"
+msgstr "Send4 <a href=\"https://send4.ai/terms\">paslaugų teikimo sąlygos</a> ir <a href=\"https://send4.ai/privacy\">privatumo politika</a>"
+
+#. Found in description paragraph.
+msgid "Because the data you forward includes personal information about your visitors, tell them so. Your form needs a clear consent line explaining that submitting it means Send4 may text or email them, and your privacy policy should name Send4 as a processor. In the United States, SMS follow-up is also regulated by the TCPA and carrier 10DLC rules; get consent language right before you switch a form on."
+msgstr "Kadangi perduodami duomenys apima asmeninę Jūsų lankytojų informaciją, praneškite jiems apie tai. Formoje turi būti aiškus sutikimo tekstas, paaiškinantis, kad ją pateikus Send4 gali jiems parašyti SMS žinutę ar el. laišką, o Jūsų privatumo politikoje Send4 turėtų būti nurodytas kaip duomenų tvarkytojas. Jungtinėse Valstijose SMS žinutes klientams taip pat reglamentuoja TCPA ir operatorių 10DLC taisyklės; prieš įjungdami formą, tinkamai suformuluokite sutikimo tekstą."
+
+#. Found in installation list item.
+msgid "Install and activate the plugin."
+msgstr "Įdiekite ir įjunkite įskiepį."
+
+#. Found in installation list item.
+msgid "In WordPress, go to <strong>Send4 → Connection</strong> and press <strong>Connect with Send4</strong>. Approve the connection in Send4; you are brought back to WordPress and should see \"Connected to <em>your account</em>\"."
+msgstr "WordPress eikite į <strong>Send4 → Prijungimas</strong> ir paspauskite <strong>Prijungti prie Send4</strong>. Patvirtinkite prijungimą Send4; būsite grąžinti į WordPress ir turėtumėte matyti „Prijungta prie <em>Jūsų paskyros</em>“."
+
+#. Found in installation list item.
+msgid "Prefer to paste a key? In your Send4 dashboard, create an API key with the <strong>WordPress plugin</strong> permission, copy the client ID and secret (the secret is shown only once), and paste both on the same screen instead."
+msgstr "Norite įklijuoti raktą? Send4 skydelyje sukurkite API raktą su leidimu <strong>WordPress plugin</strong>, nukopijuokite kliento ID ir slaptąjį raktą (slaptasis raktas rodomas tik vieną kartą) ir įklijuokite abu tame pačiame ekrane."
+
+#. Found in installation list item.
+msgid "Go to <strong>Send4 → Forms &amp; Triggers</strong>, choose a form, pick the field that holds the phone number or the email address, and enable it."
+msgstr "Eikite į <strong>Send4 → Formos ir paleidikliai</strong>, pasirinkite formą, nurodykite lauką su telefono numeriu arba el. pašto adresu ir įjunkite formą."
+
+#. Found in installation list item.
+msgid "In Send4, create a flow whose trigger is <strong>WordPress form</strong>, and tick the forms it should listen for — they are listed by name, because the plugin reports them. Choose \"All forms\" to accept every form on this site."
+msgstr "Send4 sukurkite srautą, kurio paleidiklis yra <strong>WordPress form</strong>, ir pažymėkite formas, kurių užklausas jis turi priimti, – jos išvardytos pavadinimais, nes įskiepis apie jas praneša. Pasirinkite „All forms“, kad būtų priimamos visos šio tinklalapio formos."
+
+#. Found in installation list item.
+msgid "Turn the flow on. Until it is on, nobody hears back."
+msgstr "Įjunkite srautą. Kol jis neįjungtas, niekas atsakymo negauna."
+
+#. Found in installation paragraph.
+msgid "Use one API key per website. Send4 binds a key to the site it was created for and refuses submissions that arrive from anywhere else."
+msgstr "Kiekvienam tinklalapiui naudokite atskirą API raktą. Send4 susieja raktą su tinklalapiu, kuriam jis sukurtas, ir atmeta užklausas, atkeliaujančias iš bet kur kitur."
+
+#. Found in faq header.
+msgid "Installation instructions"
+msgstr "Diegimo instrukcijos"
+
+#. Found in faq list item.
+msgid "In WordPress, open <strong>Plugins → Add Plugin</strong> (before WordPress 6.8 it is called <strong>Add New Plugin</strong> or <strong>Add New</strong>), search for Send4, then select <strong>Install Now</strong> and <strong>Activate</strong>."
+msgstr "WordPress atidarykite <strong>Įskiepiai → Pridėti įskiepį</strong> (iki WordPress 6.8 – <strong>Pridėti naują įskiepį</strong> arba <strong>Įdiegti įskiepį</strong>), suraskite Send4 ir paspauskite <strong>Įdiegti dabar</strong>, tada <strong>Įjungti</strong>."
+
+#. Found in faq list item.
+msgid "Open <strong>Send4 → Connection</strong> and select <strong>Connect with Send4</strong>. Sign in to Send4, check the site address and approve it; you are brought back to WordPress, connected."
+msgstr "Atidarykite <strong>Send4 → Prijungimas</strong> ir paspauskite <strong>Prijungti prie Send4</strong>. Prisijunkite prie Send4, patikrinkite tinklalapio adresą ir jį patvirtinkite; būsite grąžinti į WordPress, o tinklalapis bus prijungtas."
+
+#. Found in faq list item.
+msgid "Open <strong>Send4 → Forms &amp; Triggers</strong>, choose a form, pick the field that holds the phone number or the email address, tick <strong>Send submissions from this form to Send4</strong> and save."
+msgstr "Atidarykite <strong>Send4 → Formos ir paleidikliai</strong>, pasirinkite formą, nurodykite lauką su telefono numeriu arba el. pašto adresu, pažymėkite <strong>Siųsti šios formos užklausas į Send4</strong> ir išsaugokite."
+
+#. Found in faq list item.
+msgid "In Send4, create a flow whose trigger is <strong>WordPress form</strong>, tick the forms it should listen for, and turn it on."
+msgstr "Send4 sukurkite srautą, kurio paleidiklis yra <strong>WordPress form</strong>, pažymėkite formas, kurių užklausas jis turi priimti, ir įjunkite jį."
+
+#. Found in faq header.
+msgid "Which form plugins does it work with?"
+msgstr "Su kuriais kontaktinių formų įskiepiais veikia Send4?"
+
+#. Found in faq paragraph.
+msgid "Contact Form 7, WPForms (including Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms are supported today. Each one is a small adapter class. Is yours missing? <a href=\"https://github.com/Send4ai/send4-wordpress/issues\">Ask for it on GitHub</a>."
+msgstr "Šiuo metu palaikomi Contact Form 7, WPForms (įskaitant Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ir Formidable Forms: tinka jais sukurtos kontaktinės ir užklausų formos, kuriose yra telefono numerio arba el. pašto adreso laukas. Kiekvienam skirta nedidelė adapterio klasė. Jūsų įskiepio sąraše nėra? <a href=\"https://github.com/Send4ai/send4-wordpress/issues\">Paprašykite jo GitHub</a>."
+
+#. Found in faq header.
+msgid "Does the AI assistant reply once, or keep the conversation going?"
+msgstr "Ar AI asistentas atsako vieną kartą, ar tęsia pokalbį?"
+
+#. Found in faq paragraph.
+msgid "It keeps going. The AI assistant answers what the lead writes back, message after message, and writes each reply from what the lead just said. As it goes it decides what comes next from the flow you built: ask another of your questions (lead qualification), offer a time and book it on your Send4 calendar (appointment booking), give the lead to the next salesperson (round-robin lead routing), or hand the conversation to a person. Your flow sets what gets asked and when to book, and where you want your exact words you write them in; the AI assistant writes the rest. A person on your team can take over at any point, and a lead who texts STOP is opted out."
+msgstr "Jis tęsia pokalbį. AI asistentas atsako į tai, ką potencialus klientas parašo, žinutę po žinutės, ir kiekvieną atsakymą rašo pagal tai, ką klientas ką tik pasakė. Pokalbio metu jis pagal Jūsų sukurtą srautą sprendžia, kas toliau: užduoti kitą Jūsų klausimą (potencialių klientų kvalifikavimas), pasiūlyti laiką ir rezervuoti jį Jūsų Send4 kalendoriuje (susitikimų rezervavimas), perduoti potencialų klientą kitam pardavėjui (skirstymas paeiliui, round-robin) ar perduoti pokalbį žmogui. Srautas nustato, ko klausti ir kada rezervuoti, o jei norite naudoti savo formuluotes, įrašykite jas patys; visa kita parašo AI asistentas. Bet kuris Jūsų komandos narys gali bet kada perimti pokalbį, o potencialus klientas, parašęs STOP, nebegauna žinučių."
+
+#. Found in faq header.
+msgid "Is Send4 an AI SDR?"
+msgstr "Ar Send4 yra AI pardavimų asistentas (AI SDR)?"
+
+#. Found in faq paragraph.
+msgid "It does both halves of that job. Inbound, with the flow you build, it answers each new lead by text or email, asks your qualifying questions, books the call and gives the lead to the next salesperson. Outbound, a campaign texts or emails a list you bring, and the AI assistant handles the replies, down to the booking. The list can be people who have not heard from you before, where the law lets you write to them: who is on it is your decision and your responsibility. What Send4 does not do is find the contacts for you."
+msgstr "Jis atlieka abi šio darbo puses. Gavęs naują užklausą (inbound), jis pagal Jūsų sukurtą srautą atsako potencialiam klientui SMS žinute ar el. laišku, užduoda kvalifikavimo klausimus, suplanuoja skambutį ir perduoda potencialų klientą kitam pardavėjui. Kampanijose (outbound) SMS žinutės ar el. laiškai siunčiami Jūsų pateikto sąrašo žmonėms, o AI asistentas tvarko atsakymus iki pat rezervacijos. Sąraše gali būti ir žmonės, kuriems dar nesate rašę, jei įstatymai leidžia jiems rašyti: kas yra sąraše, sprendžiate ir už tai atsakote Jūs. Ko Send4 nedaro – neieško kontaktų už Jus."
+
+#. Found in faq header.
+msgid "Does Send4 work with Twilio or Vonage?"
+msgstr "Ar Send4 veikia su Twilio ar Vonage?"
+
+#. Found in faq paragraph.
+msgid "Yes, and to text your leads it needs one of them: Send4 sends and receives texts through your own Twilio or Vonage account. You add the account's keys and your number in Send4 once, and every flow can use them. Twilio or Vonage bills each text to your own account, and Send4 does not add a fee per message. <a href=\"https://send4.ai/support/own-twilio-or-vonage/\">How to connect Twilio or Vonage</a>."
+msgstr "Taip, ir norint rašyti SMS potencialiems klientams, reikia vieno iš jų: Send4 siunčia ir gauna SMS žinutes per Jūsų Twilio ar Vonage paskyrą. Paskyros raktus ir savo numerį Send4 įvedate vieną kartą, ir juos gali naudoti kiekvienas srautas. Twilio ar Vonage už kiekvieną SMS žinutę apmokestina Jūsų paskyrą, o Send4 papildomo mokesčio už žinutę neima. <a href=\"https://send4.ai/support/own-twilio-or-vonage/\">Kaip prijungti Twilio ar Vonage</a>."
+
+#. Found in faq header.
+msgid "Is technical knowledge required?"
+msgstr "Ar reikia techninių žinių?"
+
+#. Found in faq paragraph.
+msgid "No code, and nothing to set up on your server. In WordPress it is three steps: connect with one button, pick the field that holds the phone number or the email address, turn the form on. In Send4 you build the flow from a ready-made one or card by card. The one part that takes some care is connecting Twilio or Vonage: you copy keys from their dashboard into Send4, and paste the addresses Send4 shows you back into theirs. The help centre walks through it."
+msgstr "Jokio kodo ir nieko nereikia nustatyti serveryje. WordPress tai trys žingsniai: prijunkite vienu mygtuku, pasirinkite lauką su telefono numeriu arba el. pašto adresu ir įjunkite formą. Send4 srautą susikuriate iš paruošto šablono arba kortelė po kortelės. Vienintelė dalis, kuriai reikia atidumo, – Twilio ar Vonage prijungimas: nukopijuojate raktus iš jų skydelio į Send4, o Send4 rodomus adresus įklijuojate atgal į jų skydelį. Pagalbos centre tai aprašyta žingsnis po žingsnio."
+
+#. Found in faq header.
+msgid "Can I use Send4 with ChatGPT or Claude?"
+msgstr "Ar galiu naudoti Send4 su ChatGPT ar Claude?"
+
+#. Found in faq paragraph.
+msgid "Yes. Send4 has an MCP server, so people in your workspace can connect their own AI assistant, such as Claude, ChatGPT, Grok, Mistral Vibe or Perplexity, or a code editor, and ask about your flows, campaigns and usage in their own words: \"Which flow lost the most people this week?\" or \"Why did yesterday's conversation from the quote form stop?\". An admin switches it on in Send4 under <strong>Settings → Integrations → AI assistants</strong> and decides what a connected assistant may read and change. By default it can only read. Allowed to build flows, it can be asked for one: \"Build a flow for my Request a quote form: text the lead, ask my two questions and book a call\" gives you a draft, and switching it on still waits for your yes. This is part of Send4, not of this plugin, and it is separate from the AI assistant that texts your leads. <a href=\"https://send4.ai/support/allow-ai-assistants/\">How to allow AI assistants</a>."
+msgstr "Taip. Send4 turi MCP serverį, todėl Jūsų darbo erdvės nariai gali prijungti savo AI asistentą, pavyzdžiui, Claude, ChatGPT, Grok, Mistral Vibe ar Perplexity, arba kodo redaktorių ir savais žodžiais klausti apie srautus, kampanijas ir naudojimą: „Kuris srautas šią savaitę prarado daugiausia žmonių?“ arba „Kodėl sustojo vakarykštis pokalbis iš kainos užklausos formos?“. Administratorius tai įjungia Send4 skiltyje <strong>Settings → Integrations → AI assistants</strong> ir nusprendžia, ką prijungtas asistentas gali skaityti ir keisti. Pagal numatytuosius nustatymus jis gali tik skaityti. Jei jam leista kurti srautus, galite paprašyti jo sukurti srautą: užklausa „Sukurk srautą mano kainos užklausos formai: parašyk potencialiam klientui SMS, užduok mano du klausimus ir suplanuok skambutį“ sukuria juodraštį, o norint jį įjungti, vis tiek reikės Jūsų sutikimo. Tai Send4, o ne šio įskiepio dalis, ir ji atskira nuo AI asistento, kuris rašo SMS Jūsų potencialiems klientams. <a href=\"https://send4.ai/support/allow-ai-assistants/\">Kaip suteikti prieigą AI asistentams</a>."
+
+#. Found in faq header.
+msgid "How can I reach the support team?"
+msgstr "Kaip susisiekti su pagalbos komanda?"
+
+#. Found in faq paragraph.
+msgid "Email <a href=\"mailto:support@send4.ai\">support@send4.ai</a>, or look in the <a href=\"https://send4.ai/support/\">help centre</a>. For a problem with the plugin itself you can also post in the <a href=\"https://wordpress.org/support/plugin/send4/\">support forum on WordPress.org</a> or <a href=\"https://github.com/Send4ai/send4-wordpress/issues\">open an issue on GitHub</a>. A security problem is the exception: please report it privately, as the <a href=\"https://github.com/Send4ai/send4-wordpress/security/policy\">security policy</a> describes, and not in the forum or an issue. It helps to include your site info: on <strong>Tools → Site Health → Info</strong>, select <strong>Copy site info to clipboard</strong>. Its Send4 part has the plugin version, the connection and the retry queue, and the copy leaves out your account name and client ID. The section on the screen shows both, so do not post a picture of it."
+msgstr "Rašykite adresu <a href=\"mailto:support@send4.ai\">support@send4.ai</a> arba ieškokite atsakymo <a href=\"https://send4.ai/support/\">pagalbos centre</a>. Dėl paties įskiepio problemos taip pat galite rašyti <a href=\"https://wordpress.org/support/plugin/send4/\">WordPress.org pagalbos forume</a> arba <a href=\"https://github.com/Send4ai/send4-wordpress/issues\">pranešti apie ją GitHub</a>. Išimtis – saugumo problemos: apie jas praneškite privačiai, kaip aprašyta <a href=\"https://github.com/Send4ai/send4-wordpress/security/policy\">saugumo politikoje</a>, o ne forume ar viešai GitHub. Naudinga pridėti tinklalapio informaciją: skiltyje <strong>Įrankiai → Tinklalapio būklė → Informacija</strong> paspauskite <strong>Kopijuoti tinklalapio informaciją į iškarpinę</strong>. Jos Send4 dalyje yra įskiepio versija, prijungimas ir pakartotinio siuntimo eilė, o kopijoje nėra Jūsų paskyros pavadinimo ir kliento ID. Ekrane esanti skiltis rodo abu, todėl jos ekrano nuotraukos neskelbkite."
+
+#. Found in description header.
+msgid "Third-party libraries"
+msgstr "Trečiųjų šalių bibliotekos"
+
+#. Found in description paragraph.
+msgid "The country picker bundles <a href=\"https://github.com/jackocnr/intl-tel-input\">intl-tel-input</a> 29.2.3 by Jack O'Connor, under the MIT licence. It is shipped unmodified in <code>public/lib/intl-tel-input/</code>, with its licence, and the unminified source sits next to the minified build. One image is renamed, <code>flags@2x.webp</code> to <code>flags-2x.webp</code>, because the plugin directory does not accept an \"@\" in a file name. Everything is served from your own site; nothing is loaded from a third-party host."
+msgstr "Šalies pasirinkime naudojama Jack O'Connor biblioteka <a href=\"https://github.com/jackocnr/intl-tel-input\">intl-tel-input</a> 29.2.3 (MIT licencija). Ji pateikiama nepakeista kataloge <code>public/lib/intl-tel-input/</code> kartu su licencija, o nesuglaudintas šaltinio kodas yra šalia suglaudintos versijos. Vienas paveikslėlis pervadintas iš <code>flags@2x.webp</code> į <code>flags-2x.webp</code>, nes įskiepių katalogas nepriima „@“ failo pavadinime. Viskas pateikiama iš Jūsų tinklalapio; niekas neįkeliama iš trečiųjų šalių serverių."
+
+#. Found in description paragraph.
+msgid "The file <code>utils.js</code>, which formats and checks the number, is a compiled build. It is Google's <a href=\"https://github.com/google/libphonenumber\">libphonenumber</a> (Apache License 2.0) with intl-tel-input's wrapper, compiled by Google Closure Compiler. The sources and the build script, at the version shipped:"
+msgstr "Failas <code>utils.js</code>, kuris formatuoja ir tikrina numerį, yra sukompiliuotas. Tai Google <a href=\"https://github.com/google/libphonenumber\">libphonenumber</a> (Apache License 2.0) su intl-tel-input apvalkalu, sukompiliuota Google Closure Compiler. Pateikiamos versijos šaltinio kodas ir kompiliavimo scenarijus:"
+
+#. Found in description list item.
+msgid "<a href=\"https://github.com/jackocnr/intl-tel-input/blob/v29.2.3/packages/core/src/js/utils.js\">Wrapper source</a>"
+msgstr "<a href=\"https://github.com/jackocnr/intl-tel-input/blob/v29.2.3/packages/core/src/js/utils.js\">Apvalkalo šaltinio kodas</a>"
+
+#. Found in description list item.
+msgid "<a href=\"https://github.com/jackocnr/intl-tel-input/blob/v29.2.3/scripts/build-utils.js\">Build script</a> (<code>npm run build:utils</code> in that repository, which pulls libphonenumber in as a git submodule)"
+msgstr "<a href=\"https://github.com/jackocnr/intl-tel-input/blob/v29.2.3/scripts/build-utils.js\">Kompiliavimo scenarijus</a> (<code>npm run build:utils</code> toje saugykloje; libphonenumber įtraukiama kaip git submodulis)"
+
+#. Screenshot description.
+msgid "SMS lead follow-up: an AI assistant texts a new form lead in about a minute and keeps the conversation going, asking your qualifying questions and booking a call. It writes its replies for that lead."
+msgstr "Susisiekimas SMS žinutėmis: AI asistentas maždaug per minutę parašo SMS žinutę potencialiam klientui, pateikusiam užklausą per formą, ir tęsia pokalbį – užduoda Jūsų kvalifikavimo klausimus ir suplanuoja skambutį. Atsakymus jis rašo būtent tam klientui."
+
+#. Screenshot description.
+msgid "Send4's no-code flow builder: a WordPress form starts the flow, and Send message, Collect fields and Schedule appointment are cards you connect. The Test drawer runs it as a pretend lead."
+msgstr "Send4 srautų kūrimo įrankis be kodo: srautą paleidžia WordPress forma, o Send message, Collect fields ir Schedule appointment yra kortelės, kurias sujungiate. Skydelyje „Test“ srautas išbandomas su tariamu potencialiu klientu."
+
+#. Screenshot description.
+msgid "Setting up a form in wp-admin: open the forms list from the dashboard, pick the field that holds the phone number, turn the form on and save."
+msgstr "Formos nustatymas wp-admin: atidarykite formų sąrašą iš skydelio, pasirinkite lauką su telefono numeriu, įjunkite formą ir išsaugokite."
+
+#. Screenshot description.
+msgid "On your site: a visitor chooses a country in the picker, the number is written with its country code and the form is sent. Then what Send4 does with the lead: the first text, the lead's answer, and an email. The replies are an illustration."
+msgstr "Jūsų tinklalapyje: lankytojas pasirenka šalį, numeris užrašomas su šalies kodu ir forma išsiunčiama. Toliau – ką Send4 daro su potencialiu klientu: pirmoji SMS žinutė, kliento atsakymas ir el. laiškas. Atsakymai – iliustracija."
+
+#. Screenshot description.
+msgid "Two-way email: the AI assistant answers an email lead, asks your questions and offers a call. The conversation is an illustration."
+msgstr "Dvikryptis el. paštas: AI asistentas atsako potencialiam klientui el. laišku, užduoda Jūsų klausimus ir pasiūlo skambutį. Pokalbis – iliustracija."
+
+#. Screenshot description.
+msgid "Outbound: an SMS campaign in Send4, with the AI assistant handling the replies and booking calls."
+msgstr "SMS marketingas (outbound): SMS kampanija Send4, kurioje AI asistentas tvarko atsakymus ir rezervuoja skambučius."
+
+#. Screenshot description.
+msgid "Your own AI assistant, connected to Send4 over MCP: ask it for the flow behind a WordPress form, and it saves one as a draft for you to switch on. The window is an illustration."
+msgstr "Jūsų AI asistentas, prijungtas prie Send4 per MCP: paprašykite jo srauto WordPress formai, ir jis išsaugos srautą kaip juodraštį, kurį įjungsite patys. Langas – iliustracija."
+
+#. Screenshot description.
+msgid "Send4 → Dashboard: where submissions ended up in the last 30 days, and the counts for each form."
+msgstr "Send4 → Skydelis: kuo baigėsi užklausos per pastarąsias 30 dienų ir skaičiai pagal kiekvieną formą."
+
+#. Screenshot description.
+msgid "Analytics in Send4: conversations, replies, details collected and calls booked, and the card at which conversations stop. The figures are an illustration."
+msgstr "Analitika Send4: pokalbiai, atsakymai, surinkti duomenys ir rezervuoti skambučiai bei kortelė, ties kuria pokalbiai nutrūksta. Skaičiai – iliustracija."
+
+#. Found in changelog list item.
+msgid "Works with four more form plugins: Fluent Forms (5.0 or later), Forminator (1.45 or later), Ninja Forms (3.4 or later) and Formidable Forms. Their forms are listed under Send4 → Forms &amp; Triggers and are set up like any other: pick the field that holds the phone number and enable the form."
+msgstr "Veikia su dar keturiais formų įskiepiais: Fluent Forms (5.0 ar naujesne versija), Forminator (1.45 ar naujesne), Ninja Forms (3.4 ar naujesne) ir Formidable Forms. Jų formos išvardytos skiltyje Send4 → Formos ir paleidikliai ir nustatomos kaip bet kurios kitos: pasirinkite lauką su telefono numeriu ir įjunkite formą."
+
+#. Found in changelog list item.
+msgid "The phone number check and the country picker work on their forms too. Where a field has a format or a mask of its own that cannot hold a country code, such as a Forminator phone field set to National, a Fluent Forms Mask Input, a Ninja Forms input mask or a Formidable custom format, the form plugin's setting wins and the Send4 log says which check is off and why."
+msgstr "Telefono numerio patikra ir šalies pasirinkimas veikia ir jų formose. Jei laukas turi savo formatą ar kaukę, į kurią netelpa šalies kodas, pavyzdžiui, Forminator telefono laukas su nustatymu National, Fluent Forms Mask Input, Ninja Forms įvesties kaukė ar Formidable pasirinktinis formatas, galioja formų įskiepio nustatymas, o Send4 žurnale nurodoma, kuri patikra išjungta ir kodėl."
+
+#. Found in changelog list item.
+msgid "Only a finished submission is sent. Spam, saved drafts, abandoned and unpaid entries, builder previews and imports are left out. A Forminator form paid through Stripe Checkout is sent once the payment is confirmed, and a Formidable Save and Continue draft when the visitor finishes it."
+msgstr "Siunčiama tik užbaigta užklausa. Šlamštas, išsaugoti juodraščiai, nebaigti ir neapmokėti įrašai, formų kūrimo įrankio peržiūros ir importai nesiunčiami. Forminator užklausa su mokėjimu per Stripe Checkout siunčiama patvirtinus mokėjimą, o Formidable užklausa, išsaugota naudojant „Save and Continue“, – lankytojui ją užbaigus."
+
+#. Found in changelog list item.
+msgid "Choices picked in a Forminator form arrive as their labels, and files uploaded through Forminator or Formidable arrive as links to the file."
+msgstr "Forminator formoje pasirinkti variantai perduodami jų pavadinimais, o per Forminator ar Formidable įkelti failai – kaip nuorodos į failą."
+
+#. Found in changelog list item.
+msgid "The plugin directory listing has a video."
+msgstr "Įskiepių katalogo puslapyje yra vaizdo įrašas."
+
+#. Found in changelog list item.
+msgid "The plugin is now called \"AI SMS &amp; Email Lead Follow-up for Contact Forms by Send4\" in the directory and on the Plugins screen."
+msgstr "Įskiepis kataloge ir ekrane „Įskiepiai“ dabar vadinasi „AI SMS ir el. pašto asistentas kontaktinių formų užklausoms – Send4“."
+
+#. Found in changelog list item.
+msgid "Tools → Site Health now reports on Send4. Two tests say whether this site is connected, and whether form submissions are stuck on their way to Send4: waiting with nothing sending them, which usually means WP-Cron is not running, or never delivered. Nothing is sent to Send4 to produce them."
+msgstr "Įrankiai → Tinklalapio būklė dabar rodo ir Send4. Du testai parodo, ar šis tinklalapis prijungtas ir ar formų užklausos neužstrigo pakeliui į Send4: laukia, bet niekas jų nesiunčia (dažniausiai tai reiškia, kad neveikia WP-Cron), arba taip ir nebuvo pristatytos. Testams atlikti į Send4 niekas nesiunčiama."
+
+#. Found in changelog list item.
+msgid "Site Health's Info tab has a Send4 section with what a support request needs: the plugin version, the connection, the retry queue and which form plugins are active. Copying the site info leaves out your account name and client ID."
+msgstr "Tinklalapio būklės skirtuke „Informacija“ yra Send4 skiltis su tuo, ko reikia kreipiantis pagalbos: įskiepio versija, prijungimas, pakartotinio siuntimo eilė ir kurie formų įskiepiai įjungti. Kopijuojant tinklalapio informaciją, paskyros pavadinimas ir kliento ID neįtraukiami."
+
+#. Found in changelog list item.
+msgid "The Send4 screens are tidier: checkboxes line up with their labels, cards are evenly spaced, and the Flows listening card on the dashboard no longer runs to its border."
+msgstr "Send4 ekranai tvarkingesni: žymimieji langeliai išsilygiuoja su etiketėmis, kortelės išdėstytos tolygiai, o skydelio kortelės „Priimantys srautai“ turinys nebesiekia jos krašto."
+
+#. Found in changelog list item.
+msgid "Fixed: when the phone field sits inside its label, the way Contact Form 7's default form writes its fields, choosing a country in the picker opened the list of countries again, and a click on the label opened the list instead of the field."
+msgstr "Pataisyta: kai telefono laukas yra savo etiketės viduje (taip laukus rašo numatytoji Contact Form 7 forma), pasirinkus šalį šalių sąrašas atsidarydavo iš naujo, o spustelėjus etiketę atsidarydavo sąrašas, o ne laukas."
+
+#. Found in changelog list item.
+msgid "The plugin directory has a new description and banner, an animated icon, and nine new screenshots. Four are animated: the text conversation, setting up a form, a visitor sending one, and your own AI assistant building a flow. Four are about Send4 itself: the flow builder, an email conversation, a campaign and its analytics."
+msgstr "Įskiepių kataloge – naujas aprašymas ir reklamjuostė, animuota piktograma ir devynios naujos ekrano nuotraukos. Keturios animuotos: SMS pokalbis, formos nustatymas, lankytojas, siunčiantis formą, ir Jūsų AI asistentas, kuriantis srautą. Keturios – apie patį Send4: srautų kūrimo įrankis, el. pašto pokalbis, kampanija ir jos analitika."
+
+#. Found in changelog list item.
+msgid "Fixed: a password field added to a Contact Form 7 form by an add-on was sent with the other fields. It is left out now, as password fields of the other form plugins already were, and the mapping screen says which fields are never sent."
+msgstr "Pataisyta: slaptažodžio laukas, kurį prie Contact Form 7 formos pridėjo priedas, buvo siunčiamas kartu su kitais laukais. Dabar jis nesiunčiamas, kaip ir kitų formų įskiepių slaptažodžio laukai, o susiejimo ekrane nurodoma, kurie laukai niekada nesiunčiami."
+
+#. Found in changelog list item.
+msgid "Fixed: a submission that cannot be written as JSON is reported as a failure on this site, and is neither sent nor put on the retry queue, where it could never succeed."
+msgstr "Pataisyta: užklausa, kurios negalima užrašyti JSON formatu, šiame tinklalapyje pažymima kaip nepavykusi ir nei siunčiama, nei dedama į pakartotinio siuntimo eilę, kur ji niekada nepavyktų."
+
+#. Found in changelog list item.
+msgid "Fixed: connection details saved in an unexpected shape no longer break the Connection screen, and a response that repeats the Retry-After header no longer raises a PHP warning."
+msgstr "Pataisyta: netikėto formato prijungimo duomenys nebesugadina ekrano „Prijungimas“, o atsakymas, kuriame antraštė Retry-After pasikartoja, nebesukelia PHP įspėjimo."
+
+#. Found in changelog list item.
+msgid "Site Health's copy of the Send4 address leaves out a username and password, if the address has them."
+msgstr "Tinklalapio būklės kopijoje Send4 adresas pateikiamas be vartotojo vardo ir slaptažodžio, jei adrese jie yra."
+
+#. Found in changelog paragraph.
+msgid "Older releases are listed in <code>changelog.txt</code> in the plugin folder."
+msgstr "Ankstesnės versijos aprašytos įskiepio aplanke esančiame faile <code>changelog.txt</code>."
