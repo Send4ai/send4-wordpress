@@ -14,7 +14,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: send4.php
 msgid "AI SMS & Email Lead Follow-up for Contact Forms by Send4"
-msgstr "DI susisiekimas su potencialiais klientais SMS ir el. paštu iš kontaktų formų – Send4"
+msgstr "AI SMS ir el. pašto asistentas kontaktinių formų užklausoms – Send4"
 
 #. Plugin URI of the plugin
 #: send4.php
@@ -24,7 +24,7 @@ msgstr "https://send4.ai/integrations/wordpress"
 #. Description of the plugin
 #: send4.php
 msgid "SMS and email lead follow-up for your forms. Sends each submission to Send4, which follows up with the lead by text or email. Works with Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms."
-msgstr "Susisiekimas su potencialiais klientais iš Jūsų formų SMS žinutėmis ir el. laiškais. Kiekvieną užklausą perduoda į Send4, o Send4 susisiekia su potencialiu klientu SMS žinute arba el. laišku. Veikia su Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ir Formidable Forms."
+msgstr "AI atsakymai į Jūsų kontaktinių formų užklausas SMS žinutėmis ir el. laiškais. Kiekvieną užklausą perduoda į Send4, o Send4 susisiekia su potencialiu klientu SMS žinute arba el. laišku. Veikia su Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ir Formidable Forms."
 
 #. Author of the plugin
 #: send4.php admin/views/dashboard.php:412 admin/views/partials/app-bar.php:20
@@ -222,7 +222,7 @@ msgstr "Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, For
 
 #: admin/views/connection.php:282
 msgid "AI replies that qualify the lead over SMS, and email from the same flow"
-msgstr "DI atsakymai, kurie kvalifikuoja potencialų klientą SMS žinutėmis, ir el. laiškai iš to paties srauto"
+msgstr "AI asistentas SMS žinutėmis kvalifikuoja potencialų klientą, o tas pats srautas gali rašyti ir el. laiškus"
 
 #: admin/views/connection.php:283
 msgid "Nothing lost when Send4 is briefly unreachable"
@@ -667,7 +667,7 @@ msgstr "Vardas"
 
 #: admin/views/mapping.php:134
 msgid "The address Send4 emails, from a mailbox you connect in Send4."
-msgstr "Adresas, kuriuo Send4 rašo el. laiškus iš pašto dėžutės, kurią prijungiate Send4."
+msgstr "Adresas, kuriuo Send4 rašo el. laiškus iš pašto dėžutės, kurią prijungiate prie Send4."
 
 #: admin/views/mapping.php:140
 msgid "Check the phone number"
@@ -739,7 +739,7 @@ msgstr "Visa kita"
 
 #: admin/views/mapping.php:214
 msgid "Every other field the visitor fills in is sent as context for the AI assistant, so it can answer questions about what the person asked for. Password and card-payment fields are left out."
-msgstr "Visi kiti lankytojo užpildyti laukai siunčiami kaip kontekstas DI asistentui, kad jis galėtų atsakyti į klausimus apie tai, ko žmogus prašė. Slaptažodžio ir mokėjimo kortele laukai nesiunčiami."
+msgstr "Visi kiti lankytojo užpildyti laukai siunčiami kaip kontekstas AI asistentui, kad jis galėtų atsakyti į klausimus apie tai, ko žmogus prašė. Slaptažodžių ir mokėjimo kortelių duomenų laukai nesiunčiami."
 
 #: admin/views/mapping.php:230
 msgid "Bind a flow"
@@ -1113,7 +1113,7 @@ msgstr "Srautas „%s“ rašo potencialiems klientams el. laiškus, o šioje fo
 
 #: includes/class-send4-connection.php:390
 msgid "No phone field is mapped, so Send4 can only email these leads: this form's flow has to reach the lead by email, from a mailbox you connect in Send4."
-msgstr "Telefono laukas nesusietas, todėl Send4 šiems potencialiems klientams gali rašyti tik el. laiškus: šios formos srautas turi susisiekti el. paštu iš pašto dėžutės, kurią prijungiate Send4."
+msgstr "Telefono laukas nesusietas, todėl Send4 šiems potencialiems klientams gali rašyti tik el. laiškus: šios formos srautas turi susisiekti el. paštu iš pašto dėžutės, kurią prijungiate prie Send4."
 
 #: includes/class-send4-cron.php:47
 msgid "Every minute (Send4)"

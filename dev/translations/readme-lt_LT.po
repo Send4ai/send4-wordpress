@@ -10,15 +10,15 @@ msgstr ""
 
 #. Plugin name.
 msgid "AI SMS &amp; Email Lead Follow-up for Contact Forms by Send4"
-msgstr "DI susisiekimas su potencialiais klientais SMS ir el. paštu iš kontaktų formų – Send4"
+msgstr "AI SMS ir el. pašto asistentas kontaktinių formų užklausoms – Send4"
 
 #. Short description.
 msgid "AI SMS and email lead follow-up for Contact Form 7, WPForms, Gravity Forms, Elementor, Fluent Forms and more: a real conversation in about a minute."
-msgstr "DI SMS ir el. laiškai potencialiems klientams iš Contact Form 7, WPForms, Gravity Forms, Elementor, Fluent Forms ir kt. Pokalbis maždaug per minutę."
+msgstr "AI asistentas maždaug per minutę atsako į kontaktinių formų užklausas SMS ar el. paštu ir tęsia pokalbį. Contact Form 7, WPForms, Elementor ir kt."
 
 #. Found in description paragraph.
 msgid "Send4 is SMS and email lead follow-up for WordPress forms. When someone submits a Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms or Formidable Forms form, this plugin hands the submission to your Send4 account, and an AI assistant texts that person in about a minute. Following the flow you build in Send4, it answers their questions, asks your qualifying questions, and books a call. A form that only asks for an email address works too: your flow emails that person instead, from a mailbox you connect in Send4."
-msgstr "Send4 – tai susisiekimas su potencialiais klientais iš WordPress formų SMS žinutėmis ir el. laiškais. Kai kas nors pateikia Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ar Formidable Forms formą, šis įskiepis perduoda užklausą į Jūsų Send4 paskyrą, ir DI asistentas maždaug per minutę parašo tam žmogui SMS žinutę. Pagal Send4 sukurtą srautą jis atsako į žmogaus klausimus, užduoda Jūsų kvalifikavimo klausimus ir suplanuoja skambutį. Tinka ir forma, kurioje prašoma tik el. pašto adreso: tada srautas tam žmogui parašo el. laišką iš pašto dėžutės, kurią prijungiate Send4."
+msgstr "Send4 – tai AI asistentas, kuris SMS žinutėmis ir el. laiškais atsako į užklausas iš WordPress kontaktinių formų. Kai kas nors pateikia Contact Form 7, WPForms, Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ar Formidable Forms formą, šis įskiepis perduoda užklausą į Jūsų Send4 paskyrą, ir AI asistentas maždaug per minutę parašo tam žmogui SMS žinutę. Pagal Jūsų sukurtą Send4 srautą jis atsako į žmogaus klausimus, užduoda Jūsų kvalifikavimo klausimus ir suplanuoja skambutį. Tinka ir forma, kurioje prašoma tik el. pašto adreso: tada srautas tam žmogui parašo el. laišką iš pašto dėžutės, kurią prijungiate prie Send4."
 
 #. Found in description paragraph.
 msgid "https://www.youtube.com/watch?v=BjpL2q-ohSk"
@@ -26,11 +26,11 @@ msgstr "https://www.youtube.com/watch?v=BjpL2q-ohSk"
 
 #. Found in description paragraph.
 msgid "It is a conversation, not one automatic reply. The AI assistant keeps talking with the lead: it answers what they write back, message after message. It writes each reply from what the lead just said, and where you want your exact words you write them into the flow. It reads each reply to decide what comes next in the flow you built: answer the question, ask the next one, offer a time for a call, or hand over to a person. Anyone on your team can take over at any point, and a lead who texts STOP is opted out."
-msgstr "Tai pokalbis, o ne vienas automatinis atsakymas. DI asistentas tęsia pokalbį su potencialiu klientu: atsako į tai, ką jis parašo, žinutę po žinutės. Kiekvieną atsakymą jis rašo pagal tai, ką klientas ką tik pasakė, o kur norite tikslių savo žodžių, juos įrašote į srautą. Perskaitęs kiekvieną atsakymą, jis sprendžia, kas toliau Jūsų sukurtame sraute: atsakyti į klausimą, užduoti kitą, pasiūlyti skambučio laiką ar perduoti pokalbį žmogui. Bet kuris Jūsų komandos narys gali bet kada perimti pokalbį, o potencialus klientas, parašęs STOP, nebegauna žinučių."
+msgstr "Tai pokalbis, o ne vienas automatinis atsakymas. AI asistentas tęsia pokalbį su potencialiu klientu: atsako į tai, ką jis parašo, žinutę po žinutės. Kiekvieną atsakymą jis rašo pagal tai, ką klientas ką tik pasakė, o jei norite naudoti savo formuluotes, įrašykite jas į srautą. Perskaitęs kiekvieną atsakymą, jis sprendžia, kas toliau Jūsų sukurtame sraute: atsakyti į klausimą, užduoti kitą, pasiūlyti skambučio laiką ar perduoti pokalbį žmogui. Bet kuris Jūsų komandos narys gali bet kada perimti pokalbį, o potencialus klientas, parašęs STOP, nebegauna žinučių."
 
 #. Found in description paragraph.
 msgid "A lead that comes through a contact form goes cold while it waits for an answer. The name for that gap is speed to lead, or lead response time: how long a new lead waits for the first reply. Send4 brings it down to about a minute, without anyone on your team watching the inbox."
-msgstr "Kontaktų formą užpildęs potencialus klientas praranda susidomėjimą, kol laukia atsakymo. Šis laukimas vadinamas atsakymo laiku (angl. speed to lead, lead response time): kiek laiko naujas potencialus klientas laukia pirmojo atsakymo. Send4 jį sutrumpina iki maždaug minutės, ir niekam iš Jūsų komandos nereikia nuolat tikrinti pašto dėžutės."
+msgstr "Potencialus klientas, palikęs užklausą svetainės kontaktinėje formoje, praranda susidomėjimą, kol laukia atsakymo. Šis laukimas vadinamas atsakymo laiku (angl. speed to lead, lead response time): kiek laiko naujas potencialus klientas laukia pirmojo atsakymo. Send4 jį sutrumpina iki maždaug minutės, ir niekam iš Jūsų komandos nereikia nuolat tikrinti pašto dėžutės."
 
 #. Found in description paragraph.
 msgid "👉 <a href=\"https://send4.ai/integrations/wordpress\">What it does for your site</a> | <a href=\"https://send4.ai\">Send4</a> | <a href=\"https://github.com/Send4ai/send4-wordpress\">Source code on GitHub</a>"
@@ -38,15 +38,15 @@ msgstr "👉 <a href=\"https://send4.ai/integrations/wordpress\">Ką jis duoda J
 
 #. Found in description header.
 msgid "💬 What Send4 does with a lead"
-msgstr "💬 Ką Send4 daro su potencialiu klientu"
+msgstr "💬 Kaip AI asistentas bendrauja su potencialiais klientais"
 
 #. Found in description list item.
 msgid "<strong>SMS lead follow-up.</strong> A flow in Send4 texts each new form lead and keeps the conversation going, answering what the lead writes back. It is two-way SMS, not a one-way notification."
-msgstr "<strong>Susisiekimas SMS žinutėmis.</strong> Send4 srautas parašo SMS žinutę kiekvienam naujam potencialiam klientui iš formos ir tęsia pokalbį, atsakydamas į tai, ką jis parašo. Tai dvikryptis SMS susirašinėjimas, o ne vienkryptis pranešimas."
+msgstr "<strong>Susisiekimas su potencialiais klientais SMS žinutėmis.</strong> Send4 srautas parašo SMS žinutę kiekvienam naujam potencialiam klientui, pateikusiam užklausą per formą, ir tęsia pokalbį, atsakydamas į tai, ką jis parašo. Tai dvikryptis SMS susirašinėjimas, o ne vienkryptis pranešimas."
 
 #. Found in description list item.
 msgid "<strong>Written for that lead.</strong> The AI assistant writes its replies itself, from what the lead just said and what your form already told it. Where you want your exact words, you write them into the flow."
-msgstr "<strong>Parašyta būtent tam klientui.</strong> DI asistentas atsakymus rašo pats – pagal tai, ką potencialus klientas ką tik pasakė ir ką jau pasakė Jūsų forma. Kur norite tikslių savo žodžių, juos įrašote į srautą."
+msgstr "<strong>Parašyta būtent tam klientui.</strong> AI asistentas atsakymus rašo pats – pagal naujausią potencialaus kliento žinutę ir formoje pateiktus duomenis. Jei norite naudoti savo formuluotes, įrašykite jas į srautą."
 
 #. Found in description list item.
 msgid "<strong>It decides what comes next.</strong> It reads each reply and follows the path of your flow that fits: answer a question, ask the next one, offer a time, or hand over to a person."
@@ -54,11 +54,11 @@ msgstr "<strong>Jis sprendžia, kas toliau.</strong> Jis perskaito kiekvieną at
 
 #. Found in description list item.
 msgid "<strong>Email follow-up.</strong> A flow can email the lead instead of texting, from your own mailbox connected in Send4, and the lead replies to that like any other email."
-msgstr "<strong>Susisiekimas el. paštu.</strong> Srautas gali vietoj SMS žinutės parašyti potencialiam klientui el. laišką iš Jūsų pašto dėžutės, prijungtos Send4, o potencialus klientas į jį atsako kaip į bet kurį kitą laišką."
+msgstr "<strong>Susisiekimas el. paštu.</strong> Srautas gali vietoj SMS žinutės parašyti potencialiam klientui el. laišką iš Jūsų pašto dėžutės, prijungtos prie Send4, o potencialus klientas į jį atsako kaip į bet kurį kitą laišką."
 
 #. Found in description list item.
 msgid "<strong>Lead qualification.</strong> The AI assistant asks the questions you would ask yourself, before a salesperson spends time on the lead."
-msgstr "<strong>Potencialių klientų kvalifikavimas.</strong> DI asistentas užduoda klausimus, kuriuos užduotumėte patys, dar prieš pardavėjui skiriant laiko potencialiam klientui."
+msgstr "<strong>Potencialių klientų kvalifikavimas.</strong> AI asistentas užduoda klausimus, kuriuos užduotumėte patys, dar prieš pardavėjui skiriant laiko potencialiam klientui."
 
 #. Found in description list item.
 msgid "<strong>Appointment booking.</strong> It offers a time for a call, and the booking goes on your Send4 calendar."
@@ -74,7 +74,7 @@ msgstr "<strong>Žmogus gali perimti pokalbį.</strong> Bet kuris Jūsų komando
 
 #. Found in description header.
 msgid "🧩 A no-code flow builder"
-msgstr "🧩 Srautų kūrimas be kodo"
+msgstr "🧩 Vizualus srautų kūrimas be kodo"
 
 #. Found in description paragraph.
 msgid "In Send4 you decide what happens to a lead in a visual flow builder, with no code. A flow starts from a trigger, here your WordPress form, and each step is a card you connect to the next: Send message, Collect fields, Schedule appointment, Transfer to human, Assign member, Alert. Start from a ready-made flow or an empty one, run it in the Test drawer as a pretend lead before anyone is texted, and switch it on."
@@ -82,11 +82,11 @@ msgstr "Send4 vizualiame srautų kūrimo įrankyje be jokio kodo nusprendžiate,
 
 #. Found in description header.
 msgid "📣 Inbound and outbound"
-msgstr "📣 Įeinantys ir išeinantys kontaktai"
+msgstr "📣 Užklausos, SMS marketingas ir el. pašto kampanijos"
 
 #. Found in description paragraph.
 msgid "Inbound: each lead from a form you turned on gets an answer, and your flow decides the rest: your qualifying questions, an offer of a call, a handover to your team. Outbound: text or email a list you bring with a campaign, and the AI assistant handles the replies the same way, down to the booking. The list can be people who have not heard from you before, where the law lets you write to them: who is on it is your decision and your responsibility. Send4's terms ask for a lawful basis for every contact and forbid unsolicited bulk messages. Anyone who texts STOP is opted out."
-msgstr "Įeinantys (inbound): kiekvienas potencialus klientas iš Jūsų įjungtos formos sulaukia atsakymo, o visa kita nusprendžia srautas: kvalifikavimo klausimai, pasiūlymas paskambinti, perdavimas Jūsų komandai. Išeinantys (outbound): kampanija išsiunčia SMS žinutes ar el. laiškus Jūsų pateiktam sąrašui, o DI asistentas taip pat tvarko atsakymus iki pat rezervacijos. Sąraše gali būti ir žmonės, kuriems dar nesate rašę, jei įstatymai leidžia jiems rašyti: kas yra sąraše, sprendžiate ir už tai atsakote Jūs. Send4 sąlygos reikalauja teisėto pagrindo kiekvienam kontaktui ir draudžia nepageidaujamas masines žinutes. Kiekvienas, parašęs STOP, nebegauna žinučių."
+msgstr "Gaunamos užklausos (inbound): kiekvienas potencialus klientas iš Jūsų įjungtos formos sulaukia atsakymo, o visa kita nusprendžia srautas: kvalifikavimo klausimai, pasiūlymas paskambinti, perdavimas Jūsų komandai. SMS ir el. pašto kampanijos (outbound): išsiųskite SMS žinutes ar el. laiškus savo sąrašo žmonėms, o AI asistentas atsakys į jų žinutes ir ves pokalbį iki pat rezervacijos. Sąraše gali būti ir žmonės, kuriems dar nesate rašę, jei įstatymai leidžia jiems rašyti: kas yra sąraše, sprendžiate ir už tai atsakote Jūs. Send4 sąlygos reikalauja teisėto pagrindo kiekvienam kontaktui ir draudžia nepageidaujamas masines žinutes. Kiekvienas, parašęs STOP, nebegauna žinučių."
 
 #. Found in description header.
 msgid "✉️ Two-way SMS and two-way email"
@@ -94,7 +94,7 @@ msgstr "✉️ Dvikryptis susirašinėjimas SMS žinutėmis ir el. paštu"
 
 #. Found in description paragraph.
 msgid "SMS and email are on every plan. Texts go through your own Twilio or Vonage number, and the lead can answer every one. The AI assistant answers email too, the lead replies to it like any other email, and a person on your team can take over. To email a new form lead first, Send4 writes from your own mailbox, which you connect in Send4 (any SMTP and IMAP mailbox, or Microsoft 365). Writing first from your mailbox is not on every plan: if yours leaves it out, the plugin's dashboard says so."
-msgstr "SMS ir el. paštas įtraukti į visus planus. SMS žinutės siunčiamos per Jūsų Twilio ar Vonage numerį, o potencialus klientas gali atsakyti į kiekvieną žinutę. DI asistentas atsako ir į el. laiškus. Į jo atsakymą potencialus klientas gali atsakyti kaip į bet kurį kitą laišką, o Jūsų komandos narys gali perimti pokalbį. Pirmąjį el. laišką naujam potencialiam klientui iš formos Send4 siunčia iš Jūsų pašto dėžutės. Prie Send4 galite prijungti bet kurią pašto dėžutę, palaikančią SMTP ir IMAP, arba Microsoft 365 pašto dėžutę. Pirmąjį laišką iš Jūsų pašto dėžutės galima siųsti tik su kai kuriais planais. Jei Jūsų plane šios galimybės nėra, tai matysite įskiepio skydelyje."
+msgstr "SMS ir el. paštas įtraukti į visus planus. SMS žinutės siunčiamos per Jūsų Twilio ar Vonage numerį, o potencialus klientas gali atsakyti į kiekvieną žinutę. AI asistentas atsako ir į el. laiškus. Į jo atsakymą potencialus klientas gali atsakyti kaip į bet kurį kitą laišką, o Jūsų komandos narys gali perimti pokalbį. Pirmąjį el. laišką naujam potencialiam klientui iš formos Send4 siunčia iš Jūsų pašto dėžutės. Prie Send4 galite prijungti bet kurią pašto dėžutę, palaikančią SMTP ir IMAP, arba Microsoft 365 pašto dėžutę. Pirmąjį laišką iš Jūsų pašto dėžutės galima siųsti tik su kai kuriais planais. Jei Jūsų plane šios galimybės nėra, tai matysite įskiepio skydelyje."
 
 #. Found in description header.
 msgid "📊 Analytics and drop-off"
@@ -106,7 +106,7 @@ msgstr "Send4 skaičiuoja, kas vyksta po formos: pradėtus pokalbius, atsakymus,
 
 #. Found in description header.
 msgid "🔌 What the plugin does"
-msgstr "🔌 Ką daro įskiepis"
+msgstr "🔌 Ką daro WordPress įskiepis"
 
 #. Found in description list item.
 msgid "<strong>No code, no webhooks.</strong> Connect with one button, pick the field that holds the phone number or the email address, and turn the form on."
@@ -114,11 +114,11 @@ msgstr "<strong>Be kodo ir webhook nustatymų.</strong> Prijunkite vienu mygtuku
 
 #. Found in description list item.
 msgid "<strong>Works with the forms you have.</strong> Contact Form 7, WPForms (including Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms."
-msgstr "<strong>Veikia su Jūsų turimomis formomis.</strong> Contact Form 7, WPForms (įskaitant Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ir Formidable Forms."
+msgstr "<strong>Veikia su Jūsų kontaktinėmis formomis.</strong> Contact Form 7, WPForms (įskaitant Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ir Formidable Forms."
 
 #. Found in description list item.
 msgid "<strong>Context included.</strong> The other fields a visitor fills in are passed along, so the AI assistant knows what the person asked for. Password and card-payment fields are left out."
-msgstr "<strong>Su kontekstu.</strong> Kiti lankytojo užpildyti laukai perduodami kartu, todėl DI asistentas žino, ko žmogus prašė. Slaptažodžio ir mokėjimo kortele laukai nesiunčiami."
+msgstr "<strong>Su kontekstu.</strong> Kiti lankytojo užpildyti laukai perduodami kartu, todėl AI asistentas žino, ko žmogus prašė. Slaptažodžių ir mokėjimo kortelių duomenų laukai nesiunčiami."
 
 #. Found in description list item.
 msgid "<strong>Outages covered.</strong> If Send4 cannot be reached, the submission waits in a queue on your site and is retried for about a day and a half."
@@ -150,7 +150,7 @@ msgstr "Įskiepis siunčia užklausą į Send4. Lankytojas mato įprastą patvir
 
 #. Found in description list item.
 msgid "In Send4, a flow, the workflow you build for that form, takes over: the AI assistant texts or emails the lead, answers whatever they write back, asks your qualifying questions, books a call on your Send4 calendar and hands the lead to your team."
-msgstr "Send4 darbą perima srautas – darbo eiga, kurią sukuriate tai formai: DI asistentas parašo potencialiam klientui SMS žinutę ar el. laišką, atsako į viską, ką jis parašo, užduoda Jūsų kvalifikavimo klausimus, suplanuoja skambutį Jūsų Send4 kalendoriuje ir perduoda potencialų klientą Jūsų komandai."
+msgstr "Toliau dirba Jūsų Send4 srautas – darbo eiga, kurią sukuriate tai formai: AI asistentas parašo potencialiam klientui SMS žinutę ar el. laišką, atsako į viską, ką jis parašo, užduoda Jūsų kvalifikavimo klausimus, suplanuoja skambutį Jūsų Send4 kalendoriuje ir perduoda potencialų klientą Jūsų komandai."
 
 #. Found in description header.
 msgid "🤖 Send4 works with Claude and ChatGPT"
@@ -158,7 +158,7 @@ msgstr "🤖 Send4 veikia su Claude ir ChatGPT"
 
 #. Found in description paragraph.
 msgid "Send4 has an MCP server. People in your Send4 workspace can connect their own AI assistant, such as Claude, ChatGPT, Grok, Mistral Vibe or Perplexity, and ask it in their own words to build the flow for one of your forms, or how your form leads are doing: which flow lost the most people this week, or why a conversation stopped. An admin switches it on in Send4 and decides what it may change, and it is separate from the AI assistant that texts your leads."
-msgstr "Send4 turi MCP serverį. Jūsų Send4 darbo erdvės nariai gali prijungti savo DI asistentą, pavyzdžiui, Claude, ChatGPT, Grok, Mistral Vibe ar Perplexity, ir savais žodžiais paprašyti jo sukurti srautą vienai iš Jūsų formų arba paklausti, kaip sekasi su potencialiais klientais iš formų: kuris srautas šią savaitę prarado daugiausia žmonių ar kodėl sustojo pokalbis. Administratorius tai įjungia Send4 ir nusprendžia, ką asistentas gali keisti; jis atskiras nuo DI asistento, kuris rašo SMS Jūsų potencialiems klientams."
+msgstr "Send4 turi MCP serverį. Jūsų Send4 darbo erdvės nariai gali prijungti savo AI asistentą, pavyzdžiui, Claude, ChatGPT, Grok, Mistral Vibe ar Perplexity, ir savais žodžiais paprašyti jo sukurti srautą vienai iš Jūsų formų arba paklausti, kaip sekasi su potencialiais klientais iš formų: kuris srautas šią savaitę prarado daugiausia žmonių ar kodėl sustojo pokalbis. Administratorius tai įjungia Send4 nustatymuose ir nusprendžia, ką prijungtas asistentas gali keisti. Prijungtas asistentas veikia atskirai nuo AI asistento, kuris rašo SMS Jūsų potencialiems klientams."
 
 #. Found in description header.
 msgid "✅ What you need"
@@ -166,7 +166,7 @@ msgstr "✅ Ko reikia"
 
 #. Found in description paragraph.
 msgid "<strong>A Send4 account, and a number to text from or a mailbox to email from.</strong> Send4 is a paid service; this plugin is the WordPress half of it. Send4 texts your leads through your own Twilio or Vonage account, which you connect in Send4. A form that collects only an email address needs no number. Send4 emails those leads from your own mailbox instead: connect it in Send4 (any SMTP and IMAP mailbox, or Microsoft 365) and set the flow's WordPress trigger to reach the lead by email. Not every plan lets your mailbox write first. Until everything is in place, the plugin's dashboard lists what is still missing, with a link to fix each step in Send4."
-msgstr "<strong>Send4 paskyra ir numeris SMS žinutėms arba pašto dėžutė el. laiškams.</strong> Send4 – mokama paslauga; šis įskiepis yra jos WordPress dalis. Send4 rašo SMS Jūsų potencialiems klientams per Jūsų Twilio ar Vonage paskyrą, kurią prijungiate Send4. Formai, kuri renka tik el. pašto adresą, numerio nereikia. Tokiems potencialiems klientams Send4 rašo el. laiškus iš Jūsų pašto dėžutės: prijunkite ją Send4 (bet kurią SMTP ir IMAP pašto dėžutę arba Microsoft 365) ir srauto WordPress paleidiklyje nustatykite susisiekimą el. paštu. Ne visuose planuose Jūsų pašto dėžutė gali rašyti pirma. Kol ne viskas paruošta, įskiepio skydelis rodo, ko dar trūksta, su nuoroda kiekvienam žingsniui sutvarkyti Send4."
+msgstr "<strong>Send4 paskyra ir numeris SMS žinutėms arba pašto dėžutė el. laiškams.</strong> Send4 – mokama paslauga; šis įskiepis yra jos WordPress dalis. Send4 rašo SMS Jūsų potencialiems klientams per Jūsų Twilio ar Vonage paskyrą, kurią prijungiate prie Send4. Formai, kuri renka tik el. pašto adresą, numerio nereikia. Tokiems potencialiems klientams Send4 rašo el. laiškus iš Jūsų pašto dėžutės: prijunkite ją prie Send4 (bet kurią SMTP ir IMAP pašto dėžutę arba Microsoft 365) ir srauto WordPress paleidiklyje nustatykite susisiekimą el. paštu. Ne visuose planuose Jūsų pašto dėžutė gali rašyti pirma. Kol ne viskas paruošta, įskiepio skydelis rodo, ko dar trūksta, su nuoroda kiekvienam žingsniui sutvarkyti Send4."
 
 #. Found in description header.
 msgid "🐞 Bugs and security"
@@ -286,27 +286,27 @@ msgstr "Send4 sukurkite srautą, kurio paleidiklis yra <strong>WordPress form</s
 
 #. Found in faq header.
 msgid "Which form plugins does it work with?"
-msgstr "Su kuriais formų įskiepiais jis veikia?"
+msgstr "Su kuriais kontaktinių formų įskiepiais veikia Send4?"
 
 #. Found in faq paragraph.
 msgid "Contact Form 7, WPForms (including Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms and Formidable Forms are supported today. Each one is a small adapter class. Is yours missing? <a href=\"https://github.com/Send4ai/send4-wordpress/issues\">Ask for it on GitHub</a>."
-msgstr "Šiuo metu palaikomi Contact Form 7, WPForms (įskaitant Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ir Formidable Forms. Kiekvienam skirta nedidelė adapterio klasė. Jūsų įskiepio sąraše nėra? <a href=\"https://github.com/Send4ai/send4-wordpress/issues\">Paprašykite jo GitHub</a>."
+msgstr "Šiuo metu palaikomi Contact Form 7, WPForms (įskaitant Lite), Gravity Forms, Elementor Pro, Fluent Forms, Forminator, Ninja Forms ir Formidable Forms: tinka jais sukurtos kontaktinės ir užklausų formos, kuriose yra telefono numerio arba el. pašto adreso laukas. Kiekvienam skirta nedidelė adapterio klasė. Jūsų įskiepio sąraše nėra? <a href=\"https://github.com/Send4ai/send4-wordpress/issues\">Paprašykite jo GitHub</a>."
 
 #. Found in faq header.
 msgid "Does the AI assistant reply once, or keep the conversation going?"
-msgstr "Ar DI asistentas atsako vieną kartą, ar tęsia pokalbį?"
+msgstr "Ar AI asistentas atsako vieną kartą, ar tęsia pokalbį?"
 
 #. Found in faq paragraph.
 msgid "It keeps going. The AI assistant answers what the lead writes back, message after message, and writes each reply from what the lead just said. As it goes it decides what comes next from the flow you built: ask another of your questions (lead qualification), offer a time and book it on your Send4 calendar (appointment booking), give the lead to the next salesperson (round-robin lead routing), or hand the conversation to a person. Your flow sets what gets asked and when to book, and where you want your exact words you write them in; the AI assistant writes the rest. A person on your team can take over at any point, and a lead who texts STOP is opted out."
-msgstr "Jis tęsia pokalbį. DI asistentas atsako į tai, ką potencialus klientas parašo, žinutę po žinutės, ir kiekvieną atsakymą rašo pagal tai, ką klientas ką tik pasakė. Pokalbio metu jis pagal Jūsų sukurtą srautą sprendžia, kas toliau: užduoti kitą Jūsų klausimą (potencialių klientų kvalifikavimas), pasiūlyti laiką ir rezervuoti jį Jūsų Send4 kalendoriuje (susitikimų rezervavimas), perduoti potencialų klientą kitam pardavėjui (skirstymas paeiliui, round-robin) ar perduoti pokalbį žmogui. Srautas nustato, ko klausti ir kada rezervuoti, o kur norite tikslių savo žodžių, juos įrašote patys; visa kita parašo DI asistentas. Bet kuris Jūsų komandos narys gali bet kada perimti pokalbį, o potencialus klientas, parašęs STOP, nebegauna žinučių."
+msgstr "Jis tęsia pokalbį. AI asistentas atsako į tai, ką potencialus klientas parašo, žinutę po žinutės, ir kiekvieną atsakymą rašo pagal tai, ką klientas ką tik pasakė. Pokalbio metu jis pagal Jūsų sukurtą srautą sprendžia, kas toliau: užduoti kitą Jūsų klausimą (potencialių klientų kvalifikavimas), pasiūlyti laiką ir rezervuoti jį Jūsų Send4 kalendoriuje (susitikimų rezervavimas), perduoti potencialų klientą kitam pardavėjui (skirstymas paeiliui, round-robin) ar perduoti pokalbį žmogui. Srautas nustato, ko klausti ir kada rezervuoti, o jei norite naudoti savo formuluotes, įrašykite jas patys; visa kita parašo AI asistentas. Bet kuris Jūsų komandos narys gali bet kada perimti pokalbį, o potencialus klientas, parašęs STOP, nebegauna žinučių."
 
 #. Found in faq header.
 msgid "Is Send4 an AI SDR?"
-msgstr "Ar Send4 yra DI pardavimų atstovas (AI SDR)?"
+msgstr "Ar Send4 yra AI pardavimų asistentas (AI SDR)?"
 
 #. Found in faq paragraph.
 msgid "It does both halves of that job. Inbound, with the flow you build, it answers each new lead by text or email, asks your qualifying questions, books the call and gives the lead to the next salesperson. Outbound, a campaign texts or emails a list you bring, and the AI assistant handles the replies, down to the booking. The list can be people who have not heard from you before, where the law lets you write to them: who is on it is your decision and your responsibility. What Send4 does not do is find the contacts for you."
-msgstr "Jis atlieka abi šio darbo puses. Įeinantiems kontaktams (inbound) pagal Jūsų sukurtą srautą atsako kiekvienam naujam potencialiam klientui SMS žinute ar el. laišku, užduoda kvalifikavimo klausimus, suplanuoja skambutį ir perduoda potencialų klientą kitam pardavėjui. Išeinantiems kontaktams (outbound) kampanija rašo SMS žinutes ar el. laiškus Jūsų pateiktam sąrašui, o DI asistentas tvarko atsakymus iki pat rezervacijos. Sąraše gali būti ir žmonės, kuriems dar nesate rašę, jei įstatymai leidžia jiems rašyti: kas yra sąraše, sprendžiate ir už tai atsakote Jūs. Ko Send4 nedaro – neieško kontaktų už Jus."
+msgstr "Jis atlieka abi šio darbo puses. Gavęs naują užklausą (inbound), jis pagal Jūsų sukurtą srautą atsako potencialiam klientui SMS žinute ar el. laišku, užduoda kvalifikavimo klausimus, suplanuoja skambutį ir perduoda potencialų klientą kitam pardavėjui. Kampanijose (outbound) SMS žinutės ar el. laiškai siunčiami Jūsų pateikto sąrašo žmonėms, o AI asistentas tvarko atsakymus iki pat rezervacijos. Sąraše gali būti ir žmonės, kuriems dar nesate rašę, jei įstatymai leidžia jiems rašyti: kas yra sąraše, sprendžiate ir už tai atsakote Jūs. Ko Send4 nedaro – neieško kontaktų už Jus."
 
 #. Found in faq header.
 msgid "Does Send4 work with Twilio or Vonage?"
@@ -330,7 +330,7 @@ msgstr "Ar galiu naudoti Send4 su ChatGPT ar Claude?"
 
 #. Found in faq paragraph.
 msgid "Yes. Send4 has an MCP server, so people in your workspace can connect their own AI assistant, such as Claude, ChatGPT, Grok, Mistral Vibe or Perplexity, or a code editor, and ask about your flows, campaigns and usage in their own words: \"Which flow lost the most people this week?\" or \"Why did yesterday's conversation from the quote form stop?\". An admin switches it on in Send4 under <strong>Settings → Integrations → AI assistants</strong> and decides what a connected assistant may read and change. By default it can only read. Allowed to build flows, it can be asked for one: \"Build a flow for my Request a quote form: text the lead, ask my two questions and book a call\" gives you a draft, and switching it on still waits for your yes. This is part of Send4, not of this plugin, and it is separate from the AI assistant that texts your leads. <a href=\"https://send4.ai/support/allow-ai-assistants/\">How to allow AI assistants</a>."
-msgstr "Taip. Send4 turi MCP serverį, todėl Jūsų darbo erdvės nariai gali prijungti savo DI asistentą, pavyzdžiui, Claude, ChatGPT, Grok, Mistral Vibe ar Perplexity, arba kodo redaktorių ir savais žodžiais klausti apie srautus, kampanijas ir naudojimą: „Kuris srautas šią savaitę prarado daugiausia žmonių?“ arba „Kodėl sustojo vakarykštis pokalbis iš kainos užklausos formos?“. Administratorius tai įjungia Send4 skiltyje <strong>Settings → Integrations → AI assistants</strong> ir nusprendžia, ką prijungtas asistentas gali skaityti ir keisti. Pagal numatytuosius nustatymus jis gali tik skaityti. Jei jam leista kurti srautus, galite jo paprašyti srauto: užklausa „Sukurk srautą mano kainos užklausos formai: parašyk potencialiam klientui SMS, užduok mano du klausimus ir suplanuok skambutį“ sukuria juodraštį, o įjungti jį vis tiek reikės Jūsų sutikimo. Tai Send4, o ne šio įskiepio dalis, ir ji atskira nuo DI asistento, kuris rašo SMS Jūsų potencialiems klientams. <a href=\"https://send4.ai/support/allow-ai-assistants/\">Kaip leisti DI asistentus</a>."
+msgstr "Taip. Send4 turi MCP serverį, todėl Jūsų darbo erdvės nariai gali prijungti savo AI asistentą, pavyzdžiui, Claude, ChatGPT, Grok, Mistral Vibe ar Perplexity, arba kodo redaktorių ir savais žodžiais klausti apie srautus, kampanijas ir naudojimą: „Kuris srautas šią savaitę prarado daugiausia žmonių?“ arba „Kodėl sustojo vakarykštis pokalbis iš kainos užklausos formos?“. Administratorius tai įjungia Send4 skiltyje <strong>Settings → Integrations → AI assistants</strong> ir nusprendžia, ką prijungtas asistentas gali skaityti ir keisti. Pagal numatytuosius nustatymus jis gali tik skaityti. Jei jam leista kurti srautus, galite paprašyti jo sukurti srautą: užklausa „Sukurk srautą mano kainos užklausos formai: parašyk potencialiam klientui SMS, užduok mano du klausimus ir suplanuok skambutį“ sukuria juodraštį, o norint jį įjungti, vis tiek reikės Jūsų sutikimo. Tai Send4, o ne šio įskiepio dalis, ir ji atskira nuo AI asistento, kuris rašo SMS Jūsų potencialiems klientams. <a href=\"https://send4.ai/support/allow-ai-assistants/\">Kaip suteikti prieigą AI asistentams</a>."
 
 #. Found in faq header.
 msgid "How can I reach the support team?"
@@ -362,7 +362,7 @@ msgstr "<a href=\"https://github.com/jackocnr/intl-tel-input/blob/v29.2.3/script
 
 #. Screenshot description.
 msgid "SMS lead follow-up: an AI assistant texts a new form lead in about a minute and keeps the conversation going, asking your qualifying questions and booking a call. It writes its replies for that lead."
-msgstr "Susisiekimas SMS žinutėmis: DI asistentas maždaug per minutę parašo naujam potencialiam klientui iš formos ir tęsia pokalbį – užduoda Jūsų kvalifikavimo klausimus ir suplanuoja skambutį. Atsakymus jis rašo būtent tam klientui."
+msgstr "Susisiekimas SMS žinutėmis: AI asistentas maždaug per minutę parašo SMS žinutę potencialiam klientui, pateikusiam užklausą per formą, ir tęsia pokalbį – užduoda Jūsų kvalifikavimo klausimus ir suplanuoja skambutį. Atsakymus jis rašo būtent tam klientui."
 
 #. Screenshot description.
 msgid "Send4's no-code flow builder: a WordPress form starts the flow, and Send message, Collect fields and Schedule appointment are cards you connect. The Test drawer runs it as a pretend lead."
@@ -378,15 +378,15 @@ msgstr "Jūsų tinklalapyje: lankytojas pasirenka šalį, numeris užrašomas su
 
 #. Screenshot description.
 msgid "Two-way email: the AI assistant answers an email lead, asks your questions and offers a call. The conversation is an illustration."
-msgstr "Dvikryptis el. paštas: DI asistentas atsako potencialiam klientui el. laišku, užduoda Jūsų klausimus ir pasiūlo skambutį. Pokalbis – iliustracija."
+msgstr "Dvikryptis el. paštas: AI asistentas atsako potencialiam klientui el. laišku, užduoda Jūsų klausimus ir pasiūlo skambutį. Pokalbis – iliustracija."
 
 #. Screenshot description.
 msgid "Outbound: an SMS campaign in Send4, with the AI assistant handling the replies and booking calls."
-msgstr "Išeinantys kontaktai: SMS kampanija Send4, kurioje DI asistentas tvarko atsakymus ir rezervuoja skambučius."
+msgstr "SMS marketingas (outbound): SMS kampanija Send4, kurioje AI asistentas tvarko atsakymus ir rezervuoja skambučius."
 
 #. Screenshot description.
 msgid "Your own AI assistant, connected to Send4 over MCP: ask it for the flow behind a WordPress form, and it saves one as a draft for you to switch on. The window is an illustration."
-msgstr "Jūsų DI asistentas, prijungtas prie Send4 per MCP: paprašykite jo srauto WordPress formai, ir jis išsaugos srautą kaip juodraštį, kurį įjungsite patys. Langas – iliustracija."
+msgstr "Jūsų AI asistentas, prijungtas prie Send4 per MCP: paprašykite jo srauto WordPress formai, ir jis išsaugos srautą kaip juodraštį, kurį įjungsite patys. Langas – iliustracija."
 
 #. Screenshot description.
 msgid "Send4 → Dashboard: where submissions ended up in the last 30 days, and the counts for each form."
@@ -418,7 +418,7 @@ msgstr "Įskiepių katalogo puslapyje yra vaizdo įrašas."
 
 #. Found in changelog list item.
 msgid "The plugin is now called \"AI SMS &amp; Email Lead Follow-up for Contact Forms by Send4\" in the directory and on the Plugins screen."
-msgstr "Įskiepis kataloge ir ekrane „Įskiepiai“ dabar vadinasi „DI susisiekimas su potencialiais klientais SMS ir el. paštu iš kontaktų formų – Send4“."
+msgstr "Įskiepis kataloge ir ekrane „Įskiepiai“ dabar vadinasi „AI SMS ir el. pašto asistentas kontaktinių formų užklausoms – Send4“."
 
 #. Found in changelog list item.
 msgid "Tools → Site Health now reports on Send4. Two tests say whether this site is connected, and whether form submissions are stuck on their way to Send4: waiting with nothing sending them, which usually means WP-Cron is not running, or never delivered. Nothing is sent to Send4 to produce them."
@@ -438,7 +438,7 @@ msgstr "Pataisyta: kai telefono laukas yra savo etiketės viduje (taip laukus ra
 
 #. Found in changelog list item.
 msgid "The plugin directory has a new description and banner, an animated icon, and nine new screenshots. Four are animated: the text conversation, setting up a form, a visitor sending one, and your own AI assistant building a flow. Four are about Send4 itself: the flow builder, an email conversation, a campaign and its analytics."
-msgstr "Įskiepių kataloge – naujas aprašymas ir reklamjuostė, animuota piktograma ir devynios naujos ekrano nuotraukos. Keturios animuotos: SMS pokalbis, formos nustatymas, lankytojas, siunčiantis formą, ir Jūsų DI asistentas, kuriantis srautą. Keturios – apie patį Send4: srautų kūrimo įrankis, el. pašto pokalbis, kampanija ir jos analitika."
+msgstr "Įskiepių kataloge – naujas aprašymas ir reklamjuostė, animuota piktograma ir devynios naujos ekrano nuotraukos. Keturios animuotos: SMS pokalbis, formos nustatymas, lankytojas, siunčiantis formą, ir Jūsų AI asistentas, kuriantis srautą. Keturios – apie patį Send4: srautų kūrimo įrankis, el. pašto pokalbis, kampanija ir jos analitika."
 
 #. Found in changelog list item.
 msgid "Fixed: a password field added to a Contact Form 7 form by an add-on was sent with the other fields. It is left out now, as password fields of the other form plugins already were, and the mapping screen says which fields are never sent."

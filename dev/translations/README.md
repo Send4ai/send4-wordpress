@@ -30,6 +30,23 @@ python3 dev/translations/check.py dev/translations/*-lt_LT.po
 `msgmerge` keeps every translation whose English is unchanged; new and changed strings come out
 empty and changed ones also leave an obsolete `#~` copy of the old translation to work from.
 
+## Lithuanian terms
+
+Keep these when translating new strings, so the plugin screens and the listing use the same words.
+
+| English | Lithuanian | Why |
+| --- | --- | --- |
+| AI | AI (not DI) | People in Lithuania search for "AI"; "DI" is correct but rarely typed. |
+| contact form | kontaktinė forma | The form of the term people search for; Google suggests it as typed. |
+| submission | užklausa | What a site owner calls an inquiry from a form. |
+| lead | potencialus klientas | |
+| SMS campaign | SMS kampanija; "SMS marketingas" once in the listing | "SMS marketingas" is searched more than "SMS rinkodara". |
+| flow / trigger | srautas / paleidiklis | |
+| site / plugin | tinklalapis / įskiepis | WordPress core's words. |
+
+Formal „Jūs/Jūsų“ throughout. Names of screens and buttons inside the Send4 app stay in English,
+because the app is English only.
+
 ## Getting a translation to users
 
 1. Release the version the strings come from. translate.wordpress.org reads the strings from the
