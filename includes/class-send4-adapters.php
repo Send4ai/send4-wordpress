@@ -310,16 +310,19 @@ class Send4_Adapters {
 	/**
 	 * Did an adapter's listing leave forms out?
 	 *
-	 * An adapter that says so itself is believed. For any other, a list as
-	 * long as the ceiling is taken to have stopped at it.
+	 * An adapter that says so itself is believed, either way: one that read
+	 * exactly the ceiling's worth of forms has left nothing out, and saying
+	 * otherwise logged a warning and looked up every set-up form one by one.
+	 * For any other, a list as long as the ceiling is taken to have stopped
+	 * at it.
 	 *
 	 * @param Send4_Form_Adapter $adapter The adapter.
 	 * @param array              $found   What its detect_forms() returned.
 	 * @return bool
 	 */
 	private static function stopped_early( Send4_Form_Adapter $adapter, array $found ) {
-		if ( $adapter instanceof Send4_Truncating_Adapter && $adapter->detection_truncated() ) {
-			return true;
+		if ( $adapter instanceof Send4_Truncating_Adapter ) {
+			return (bool) $adapter->detection_truncated();
 		}
 
 		return count( $found ) >= self::detection_limit();

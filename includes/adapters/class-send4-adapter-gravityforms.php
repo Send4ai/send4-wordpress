@@ -11,7 +11,19 @@ defined( 'ABSPATH' ) || exit;
  * Hooks gform_after_submission, which runs once the entry has been saved, so
  * every submission carries an entry id and the idempotency key is stable.
  */
-class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating_Adapter {
+class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating_Adapter, Send4_Findable_Adapter, Send4_Truncating_Adapter {
+
+	/**
+	 * Whether the last detect_forms() stopped at the ceiling.
+	 *
+	 * @var bool
+	 */
+	private bool $truncated = false;
+
+	/**
+	 * Entry meta marking a lead held back until its payment goes through.
+	 */
+	const HELD_META = 'send4_held_for_payment';
 
 	/**
 	 * Field types that are never sent: those that carry no answer, and the two
@@ -58,27 +70,76 @@ class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating
 	 * {@inheritDoc}
 	 */
 	public function detect_forms(): array {
+		$this->truncated = false;
+
 		if ( ! $this->is_available() ) {
 			return array();
 		}
 
-		$forms  = array();
-		$stored = GFAPI::get_forms();
+		// The ids first, then at most Send4_Adapters::detection_limit() whole
+		// forms. GFAPI::get_forms() loads every active form with every field
+		// on every Send4 screen and in the daily sync; it is these two calls
+		// inside too, so this is the same work, only bounded. A mapped form
+		// past the ceiling is looked up through find_form().
+		$limit = Send4_Adapters::detection_limit();
+		$ids   = (array) GFFormsModel::get_form_ids( true, false );
+		$forms = array();
 
-		foreach ( (array) $stored as $form ) {
-			if ( ! is_array( $form ) || empty( $form['id'] ) ) {
-				continue;
+		$this->truncated = count( $ids ) > $limit;
+
+		foreach ( array_slice( $ids, 0, $limit ) as $id ) {
+			$form = GFAPI::get_form( $id );
+
+			if ( is_array( $form ) && ! empty( $form['id'] ) ) {
+				$forms[] = $this->describe( $form );
 			}
-
-			$forms[] = array(
-				'key'    => $this->slug() . ':' . $form['id'],
-				'id'     => (string) $form['id'],
-				'title'  => isset( $form['title'] ) ? (string) $form['title'] : '',
-				'fields' => $this->fields_for( $form ),
-			);
 		}
 
 		return $forms;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function detection_truncated(): bool {
+		return $this->truncated;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Only an active form, as detect_forms() lists only those: an inactive
+	 * one cannot be submitted.
+	 */
+	public function find_form( $form_id ): ?array {
+		$form_id = (string) $form_id;
+
+		if ( ! $this->is_available() || ! ctype_digit( $form_id ) ) {
+			return null;
+		}
+
+		$form = GFAPI::get_form( (int) $form_id );
+
+		if ( ! is_array( $form ) || empty( $form['id'] ) || ( isset( $form['is_active'] ) && ! $form['is_active'] ) || ! empty( $form['is_trash'] ) ) {
+			return null;
+		}
+
+		return $this->describe( $form );
+	}
+
+	/**
+	 * One form, as detect_forms() lists it.
+	 *
+	 * @param array $form Gravity Forms form object.
+	 * @return array{key:string,id:string,title:string,fields:array}
+	 */
+	private function describe( array $form ): array {
+		return array(
+			'key'    => $this->slug() . ':' . $form['id'],
+			'id'     => (string) $form['id'],
+			'title'  => isset( $form['title'] ) ? (string) $form['title'] : '',
+			'fields' => $this->fields_for( $form ),
+		);
 	}
 
 	/**
@@ -88,6 +149,10 @@ class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating
 		add_action(
 			'gform_after_submission',
 			function ( $entry, $form ) use ( $on_submit ) {
+				if ( $this->hold_until_paid( $entry, $form ) ) {
+					return;
+				}
+
 				$captured = $this->capture( $entry, $form );
 
 				if ( $captured instanceof Send4_Submission ) {
@@ -97,6 +162,85 @@ class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating
 			10,
 			2
 		);
+
+		$on_paid = function ( $entry ) use ( $on_submit ) {
+			$captured = $this->capture_paid( $entry );
+
+			if ( $captured instanceof Send4_Submission ) {
+				call_user_func( $on_submit, $captured );
+			}
+		};
+
+		add_action( 'gform_post_payment_completed', $on_paid, 10, 1 );
+		add_action( 'gform_post_subscription_started', $on_paid, 10, 1 );
+	}
+
+	/**
+	 * Hold back a lead whose payment has not gone through yet.
+	 *
+	 * A form with a PayPal Standard, PayPal Checkout or Stripe Checkout feed
+	 * saves its entry as Processing (Pending for some gateways) and sends the
+	 * visitor off to pay; gform_after_submission fires right then. Delivered
+	 * there, a visitor who abandoned the payment page was followed up as if
+	 * they had ordered. The entry is marked instead, and capture_paid() sends
+	 * it when Gravity Forms reports the payment complete or the subscription
+	 * started — the same wait the Forminator adapter makes for Stripe
+	 * Checkout.
+	 *
+	 * Only for a form Send4 is set up for, and only when the mark can be
+	 * written: a lead is never held where nothing would release it.
+	 *
+	 * @param mixed $entry The entry.
+	 * @param mixed $form  The form.
+	 * @return bool True when the lead was held.
+	 */
+	private function hold_until_paid( $entry, $form ): bool {
+		if ( ! is_array( $entry ) || empty( $entry['id'] ) || ! is_array( $form ) || empty( $form['id'] ) ) {
+			return false;
+		}
+
+		$status = isset( $entry['payment_status'] ) && is_scalar( $entry['payment_status'] ) ? (string) $entry['payment_status'] : '';
+
+		if ( ! in_array( $status, array( 'Processing', 'Pending' ), true ) || ! function_exists( 'gform_update_meta' ) ) {
+			return false;
+		}
+
+		if ( ! Send4_Settings::form_is_active( $this->slug() . ':' . $form['id'] ) ) {
+			return false;
+		}
+
+		gform_update_meta( (int) $entry['id'], self::HELD_META, '1' );
+
+		return true;
+	}
+
+	/**
+	 * A held lead, once its payment has gone through.
+	 *
+	 * Only an entry hold_until_paid() marked. A card payment taken on the
+	 * spot completes while the entry is being saved, before
+	 * gform_after_submission, and that lead is sent from there: answering
+	 * this hook for it too would send it twice.
+	 *
+	 * @param mixed $entry The entry Gravity Forms passes the hook.
+	 * @return Send4_Submission|null
+	 */
+	public function capture_paid( $entry ): ?Send4_Submission {
+		if ( ! is_array( $entry ) || empty( $entry['id'] ) || empty( $entry['form_id'] ) || ! function_exists( 'gform_get_meta' ) ) {
+			return null;
+		}
+
+		if ( ! gform_get_meta( (int) $entry['id'], self::HELD_META ) ) {
+			return null;
+		}
+
+		if ( function_exists( 'gform_delete_meta' ) ) {
+			gform_delete_meta( (int) $entry['id'], self::HELD_META );
+		}
+
+		$form = GFAPI::get_form( (int) $entry['form_id'] );
+
+		return is_array( $form ) ? $this->capture( $entry, $form ) : null;
 	}
 
 	/**

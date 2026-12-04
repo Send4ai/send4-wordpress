@@ -36,11 +36,20 @@ class Send4_Logger {
 			'context' => array_map( array( __CLASS__, 'stringify' ), $context ),
 		);
 
-		$entries = get_option( self::OPTION, array() );
-		$entries = is_array( $entries ) ? $entries : array();
+		// A queue run and a visitor's submission each log as they go. Read,
+		// add and write back, the later of the two wrote over the other's
+		// entry, and a queue run working from a copy read minutes earlier
+		// could drop the very failure an admin opened the log to find.
+		Send4_Option_Swap::update(
+			self::OPTION,
+			static function ( $entries ) use ( $entry ) {
+				$entries = is_array( $entries ) ? $entries : array();
 
-		array_unshift( $entries, $entry );
-		update_option( self::OPTION, array_slice( $entries, 0, self::LIMIT ), false );
+				array_unshift( $entries, $entry );
+
+				return array_slice( $entries, 0, self::LIMIT );
+			}
+		);
 
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 			$suffix = empty( $entry['context'] ) ? '' : ' ' . wp_json_encode( $entry['context'] );

@@ -498,7 +498,7 @@ class Send4_Admin {
 		if ( '' === $connection['connect_id'] || $connection['connect_id'] !== $connect_id ) {
 			$this->redirect_with_notice(
 				'error',
-				__( 'That connection did not start here. Try connecting again.', 'send4' ),
+				__( 'That connection did not start here, or a newer Connect attempt replaced it. Try connecting again.', 'send4' ),
 				array(),
 				self::CONNECTION_SLUG
 			);
@@ -519,7 +519,30 @@ class Send4_Admin {
 			)
 		);
 
-		$this->confirm_connection( $credentials['client_id'], $credentials['client_secret'] );
+		// Saved whatever the handshake says: redeeming the code has already
+		// revoked the key a reconnect replaces. See adopt_minted_credentials().
+		$result = Send4_Connection::adopt_minted_credentials( $credentials['client_id'], $credentials['client_secret'] );
+
+		if ( is_wp_error( $result ) ) {
+			$this->redirect_with_notice(
+				'warn',
+				sprintf(
+					/* translators: %s: why the check failed, e.g. "Send4 did not answer in time." */
+					__( 'Connected, but Send4 could not confirm the connection just now: %s Click Test connection in a minute to check it again.', 'send4' ),
+					$result->get_error_message()
+				),
+				array(),
+				self::CONNECTION_SLUG
+			);
+		}
+
+		$this->redirect_with_notice(
+			'success',
+			/* translators: %s: Send4 account name. */
+			sprintf( __( 'Connected to %s.', 'send4' ), isset( $result['client']['name'] ) ? (string) $result['client']['name'] : '' ),
+			array(),
+			self::CONNECTION_SLUG
+		);
 	}
 
 	/**

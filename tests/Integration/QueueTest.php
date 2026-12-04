@@ -786,4 +786,85 @@ class Send4_Queue_Test extends Send4_Test_Case {
 		$this->assertSame( Send4_Queue::STATUS_PENDING, $row->status );
 		$this->assertSame( 'first failure', $row->last_error );
 	}
+
+	/**
+	 * The claim counts the attempt, before anything is sent. A send that
+	 * kills the worker every time — a fatal error, a time limit — never
+	 * reached record_failure(), so the row was claimed again every two
+	 * minutes for ever.
+	 *
+	 * @return void
+	 */
+	public function test_a_claim_counts_the_attempt_before_the_send() {
+		$row = $this->queueDue( 1 )[0];
+
+		$this->assertTrue( Send4_Queue::claim( Send4_Queue::due()[0] ) );
+		$this->assertSame( (int) $row->attempts + 1, (int) $this->onlyQueueRow()->attempts );
+	}
+
+	/**
+	 * Once the attempts are spent that way the row is set aside as failed,
+	 * where Resend reaches it, instead of being claimed again.
+	 *
+	 * @return void
+	 */
+	public function test_a_row_whose_every_attempt_was_cut_off_is_set_aside() {
+		global $wpdb;
+
+		$row = $this->queueDue( 1 )[0];
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update( Send4_Queue::table(), array( 'attempts' => Send4_Queue::MAX_ATTEMPTS - 1 ), array( 'id' => (int) $row->id ) );
+
+		// The last attempt is claimed, and the worker dies.
+		$this->assertTrue( Send4_Queue::claim( Send4_Queue::due()[0] ) );
+		$this->makeDue( $this->onlyQueueRow() );
+
+		$summary = Send4_Delivery::process_queue();
+
+		$this->assertSame( 0, $summary['attempted'] );
+		$this->assertSame( 0, $this->http->requestCount() );
+
+		$row = $this->onlyQueueRow();
+		$this->assertSame( Send4_Queue::STATUS_FAILED, $row->status );
+		$this->assertStringContainsString( 'cut off', $row->last_error );
+		$this->assertSame( 'error', Send4_Logger::entries()[0]['level'] );
+	}
+
+	/**
+	 * A row still inside its lease is not abandoned: another worker has it.
+	 *
+	 * @return void
+	 */
+	public function test_a_row_still_being_worked_is_not_set_aside() {
+		global $wpdb;
+
+		$row = $this->queueDue( 1 )[0];
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update( Send4_Queue::table(), array( 'attempts' => Send4_Queue::MAX_ATTEMPTS - 1 ), array( 'id' => (int) $row->id ) );
+		$this->assertTrue( Send4_Queue::claim( Send4_Queue::due()[0] ) );
+
+		$this->assertSame( 0, Send4_Queue::fail_abandoned( 'cut off' ) );
+		$this->assertSame( Send4_Queue::STATUS_PENDING, $this->onlyQueueRow()->status );
+	}
+
+	/**
+	 * A 4xx Send4 did not explain is something in front of it answering:
+	 * the rows behind would get the same, so the run stops there, and the
+	 * row tried is rescheduled rather than parked.
+	 *
+	 * @return void
+	 */
+	public function test_the_batch_stops_at_an_unexplained_client_error() {
+		$this->queueDue( 3 );
+		$this->http->queueToken();
+		$this->http->queueNonJson( 403, '<!DOCTYPE html><title>Attention Required!</title>' );
+
+		$this->assertSame( 1, Send4_Delivery::process_queue()['attempted'] );
+
+		$statuses = array_unique( wp_list_pluck( $this->queueRows(), 'status' ) );
+
+		$this->assertSame( array( Send4_Queue::STATUS_PENDING ), array_values( $statuses ) );
+	}
 }

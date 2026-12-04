@@ -61,6 +61,14 @@ class Send4_Adapter_Wpforms implements Send4_Form_Adapter, Send4_Validating_Adap
 	private array $entries = array();
 
 	/**
+	 * Phone checks put off until WPForms Pro has decided whether the field
+	 * was shown, keyed by form id: form key, field id and the raw value.
+	 *
+	 * @var array<string,array{0:string,1:string,2:mixed}>
+	 */
+	private array $deferred = array();
+
+	/**
 	 * Transient that remembers a masked phone field was already reported, so
 	 * the warning lands in the log once a day rather than on every submission.
 	 */
@@ -234,6 +242,15 @@ class Send4_Adapter_Wpforms implements Send4_Form_Adapter, Send4_Validating_Adap
 			20,
 			2
 		);
+
+		// After WPForms Pro's own visibility pass, which runs at 5.
+		add_action(
+			'wpforms_process_format_after',
+			function ( $form_data ) use ( $guard ) {
+				$this->validate_deferred( $guard, $form_data );
+			},
+			20
+		);
 	}
 
 	/**
@@ -299,13 +316,96 @@ class Send4_Adapter_Wpforms implements Send4_Form_Adapter, Send4_Validating_Adap
 			return $errors;
 		}
 
-		$message = $guard->reject( $form_key, isset( $fields[ $field_id ] ) ? $fields[ $field_id ] : '' );
+		$value = isset( $fields[ $field_id ] ) ? $fields[ $field_id ] : '';
+
+		// A field with conditional logic (WPForms Pro) may be hidden. Pro
+		// cannot tell yet: it removes every error on such a field from this
+		// filter and decides which fields were shown only after formatting,
+		// in wpforms_process_format_after. An error added here, after Pro's
+		// pass, stayed on a field the visitor had hidden, with no way to fix
+		// it and no lead. So the check waits for that decision.
+		if ( $this->has_conditional_logic( $form_data, $field_id ) ) {
+			$this->deferred[ $form_id ] = array( $form_key, $field_id, $value );
+
+			return $errors;
+		}
+
+		$message = $guard->reject( $form_key, $value );
 
 		if ( '' !== $message ) {
 			$errors[ $form_id ][ $field_id ] = $message;
 		}
 
 		return $errors;
+	}
+
+	/**
+	 * Does WPForms Pro show or hide this field by conditional logic?
+	 *
+	 * Pro lists such fields in `conditional_fields` when it prepares a form
+	 * for processing.
+	 *
+	 * @param array  $form_data The form definition.
+	 * @param string $field_id  Field id.
+	 * @return bool
+	 */
+	private function has_conditional_logic( array $form_data, $field_id ): bool {
+		if ( empty( $form_data['conditional_fields'] ) || ! is_array( $form_data['conditional_fields'] ) ) {
+			return false;
+		}
+
+		return in_array( (string) $field_id, array_map( 'strval', $form_data['conditional_fields'] ), true );
+	}
+
+	/**
+	 * The phone check for a field with conditional logic, once WPForms Pro
+	 * has worked out whether it was shown.
+	 *
+	 * Pro records that as `visible` on the formatted field and empties a
+	 * hidden field's value. An error put on WPForms_Process::$errors here
+	 * stops the submission at WPForms' last error check, on the field, like
+	 * a required field Pro found visible.
+	 *
+	 * @param Send4_Phone_Guard $guard     The phone guard.
+	 * @param mixed             $form_data The form definition.
+	 * @return void
+	 */
+	public function validate_deferred( Send4_Phone_Guard $guard, $form_data ): void {
+		if ( ! is_array( $form_data ) || empty( $form_data['id'] ) ) {
+			return;
+		}
+
+		$form_id = (string) $form_data['id'];
+
+		if ( ! isset( $this->deferred[ $form_id ] ) ) {
+			return;
+		}
+
+		list( $form_key, $field_id, $value ) = $this->deferred[ $form_id ];
+		unset( $this->deferred[ $form_id ] );
+
+		$process = function_exists( 'wpforms' ) && is_callable( array( wpforms(), 'obj' ) ) ? wpforms()->obj( 'process' ) : null;
+
+		// Fail open: without the processor there is nowhere to put an error.
+		if ( ! $process instanceof WPForms_Process ) {
+			return;
+		}
+
+		$field = isset( $process->fields[ $field_id ] ) && is_array( $process->fields[ $field_id ] ) ? $process->fields[ $field_id ] : null;
+
+		if ( null === $field || ( isset( $field['visible'] ) && ! $field['visible'] ) ) {
+			return;
+		}
+
+		if ( ! empty( $process->errors[ $form_id ][ $field_id ] ) ) {
+			return;
+		}
+
+		$message = $guard->reject( $form_key, $value );
+
+		if ( '' !== $message ) {
+			$process->errors[ $form_id ][ $field_id ] = $message;
+		}
 	}
 
 	/**

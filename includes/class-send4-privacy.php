@@ -33,6 +33,11 @@ class Send4_Privacy {
 	const CURSOR_TTL = HOUR_IN_SECONDS;
 
 	/**
+	 * Transient that holds back wp-admin's retention run for a day.
+	 */
+	const RETENTION_FALLBACK = 'send4_retention_fallback';
+
+	/**
 	 * Register hooks.
 	 *
 	 * @return void
@@ -43,6 +48,35 @@ class Send4_Privacy {
 		add_filter( 'wp_privacy_personal_data_erasers', array( __CLASS__, 'register_eraser' ) );
 		// Retention runs from Send4_Forms_Sync::run(), the daily event: the
 		// every-minute queue event only exists while something is pending.
+		// And from wp-admin when that event has stopped running.
+		add_action( 'admin_init', array( __CLASS__, 'enforce_retention_if_overdue' ) );
+	}
+
+	/**
+	 * Enforce retention from wp-admin when the daily event is not running.
+	 *
+	 * On a site with WP-Cron switched off and no system cron, the daily event
+	 * never ran, so a lead's details stayed in the queue table for ever, well
+	 * past the RETENTION_DAYS the privacy text promises. Site Health warns
+	 * that nothing is sending the queue; this makes the deleting happen
+	 * anyway, at most once a day. On a site whose cron keeps up it costs
+	 * nothing: the schedule is read from an option WordPress has loaded.
+	 *
+	 * @return void
+	 */
+	public static function enforce_retention_if_overdue(): void {
+		$next = wp_next_scheduled( Send4_Forms_Sync::HOOK );
+
+		if ( false !== $next && $next > time() - DAY_IN_SECONDS ) {
+			return;
+		}
+
+		if ( false !== get_transient( self::RETENTION_FALLBACK ) ) {
+			return;
+		}
+
+		set_transient( self::RETENTION_FALLBACK, 1, DAY_IN_SECONDS );
+		self::enforce_retention();
 	}
 
 	/**
@@ -165,17 +199,46 @@ class Send4_Privacy {
 	public static function erase( $email_address, $page = 1 ): array {
 		list( $rows, $done ) = self::page_of_rows( 'erase', $email_address, $page );
 
-		$removed = 0;
+		$removed  = 0;
+		$retained = 0;
 
+		// Counted by what the database did. A refused DELETE was reported as
+		// removed, and the request was marked complete with the row still
+		// there.
 		foreach ( $rows as $row ) {
-			Send4_Queue::delete( (int) $row->id );
-			++$removed;
+			if ( Send4_Queue::delete( (int) $row->id ) ) {
+				++$removed;
+			} else {
+				++$retained;
+			}
+		}
+
+		$messages = array();
+
+		if ( $retained > 0 ) {
+			$messages[] = sprintf(
+				/* translators: %d: number of form submissions. */
+				_n(
+					'%d form submission waiting to be sent to Send4 could not be deleted. Run the erasure again.',
+					'%d form submissions waiting to be sent to Send4 could not be deleted. Run the erasure again.',
+					$retained,
+					'send4'
+				),
+				$retained
+			);
+		}
+
+		// This plugin only holds what it has not delivered yet. Everything it
+		// did deliver is in the Send4 workspace, which this request cannot
+		// reach, and the person asking is owed knowing that.
+		if ( $done ) {
+			$messages[] = __( 'Form submissions already delivered to Send4 are kept in your Send4 workspace. Erase this person there as well.', 'send4' );
 		}
 
 		return array(
 			'items_removed'  => $removed > 0,
-			'items_retained' => false,
-			'messages'       => array(),
+			'items_retained' => $retained > 0,
+			'messages'       => $messages,
 			'done'           => $done,
 		);
 	}

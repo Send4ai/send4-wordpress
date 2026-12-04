@@ -104,6 +104,69 @@ class Send4_Normalizer_Rules_Test extends Send4_Test_Case {
 	}
 
 	/**
+	 * The British "(0)" is the trunk prefix, dialled only from inside the
+	 * country. Kept, "+44 (0) 7700 900123" became +4407700900123, a number
+	 * that does not exist, and the lead was never reached.
+	 *
+	 * @dataProvider trunkZeroProvider
+	 *
+	 * @param string $input    What the visitor typed.
+	 * @param string $expected What goes to Send4.
+	 * @return void
+	 */
+	public function test_a_bracketed_trunk_zero_is_dropped( $input, $expected ) {
+		$this->assertSame( $expected, Send4_Normalizer::clean_phone( $input ) );
+	}
+
+	/**
+	 * Trunk zeros, and the countries whose zero is part of the number.
+	 *
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	public function trunkZeroProvider() {
+		return array(
+			'UK mobile'              => array( '+44 (0) 7700 900123', '+447700900123' ),
+			'UK, no spaces'          => array( '+44(0)7700900123', '+447700900123' ),
+			'Germany, 00 prefix'     => array( '0049 (0)30 1234567', '+49301234567' ),
+			'Italy keeps its zero'   => array( '+39 (0)6 1234 5678', '+390612345678' ),
+			'no country code'        => array( '(0) 7700 900123', '07700900123' ),
+			'not a calling code'     => array( '+999 (0) 123456', '+9990123456' ),
+			'a zero mid-number'      => array( '+370 600 (0) 12345', '+370600012345' ),
+		);
+	}
+
+	/**
+	 * An extension is not part of the number Send4 texts. Glued on, it made
+	 * the number invalid.
+	 *
+	 * @dataProvider extensionProvider
+	 *
+	 * @param string $input    What the visitor typed.
+	 * @param string $expected What goes to Send4.
+	 * @return void
+	 */
+	public function test_an_extension_is_dropped( $input, $expected ) {
+		$this->assertSame( $expected, Send4_Normalizer::clean_phone( $input ) );
+	}
+
+	/**
+	 * The ways people write an extension.
+	 *
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	public function extensionProvider() {
+		return array(
+			'ext'        => array( '+1 212 555 0100 ext 23', '+12125550100' ),
+			'ext.'       => array( '+1 212 555 0100 ext. 23', '+12125550100' ),
+			'extension:' => array( '+1 212 555 0100 extension: 23', '+12125550100' ),
+			'x'          => array( '+1 212 555 0100 x23', '+12125550100' ),
+			'comma ext'  => array( '+1 212 555 0100, ext 23', '+12125550100' ),
+			'hash'       => array( '+1 212 555 0100 #23', '+12125550100' ),
+			'RFC 3966'   => array( '+1-212-555-0100;ext=23', '+12125550100' ),
+		);
+	}
+
+	/**
 	 * The picker shows the country code by putting it in the field. Left
 	 * untouched, that is an empty field.
 	 *

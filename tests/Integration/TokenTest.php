@@ -254,8 +254,10 @@ class Send4_Token_Test extends Send4_Test_Case {
 	}
 
 	/**
-	 * When the credentials themselves have been revoked the submission is put
-	 * on the queue as a permanent failure, and no further exchange is attempted.
+	 * When Send4 refuses the credentials the submission is queued, pending,
+	 * and no further exchange is attempted. A refused key is the
+	 * connection's problem, not the lead's: parked as permanent, every lead
+	 * of a key switched off by mistake needed Resend by hand.
 	 *
 	 * @return void
 	 */
@@ -267,7 +269,7 @@ class Send4_Token_Test extends Send4_Test_Case {
 		$envelope = $this->envelope();
 		$result   = Send4_Delivery::send( $envelope, 'contact-form-7:1' );
 
-		$this->assertSame( Send4_Api_Result::PERMANENT, $result->outcome );
+		$this->assertSame( Send4_Api_Result::TRANSIENT, $result->outcome );
 
 		// Two exchanges: the first, and the one the 401 forced. Not a third.
 		$this->assertCount( 2, $this->http->requestsTo( '/api/v2/auth/token' ) );
@@ -276,19 +278,62 @@ class Send4_Token_Test extends Send4_Test_Case {
 
 		$row = $this->onlyQueueRow();
 
-		$this->assertSame( Send4_Queue::STATUS_PERMANENT, $row->status );
+		$this->assertSame( Send4_Queue::STATUS_PENDING, $row->status );
 		$this->assertSame( $envelope['submission_id'], $row->submission_id );
+	}
 
-		// And nothing retries it: process_queue only looks at pending rows.
-		$this->assertSame(
-			array(
-				'attempted' => 0,
-				'delivered' => 0,
-				'failed'    => 0,
-			),
-			Send4_Delivery::process_queue()
-		);
-		$this->assertSame( 3, $this->http->requestCount() );
+	/**
+	 * While Send4 refuses the key, the queue run signs in once, sends
+	 * nothing and spends no row's attempts; the rows go out once the
+	 * connection works again.
+	 *
+	 * @return void
+	 */
+	public function test_a_refused_key_leaves_the_queue_untouched_until_it_works() {
+		Send4_Queue::enqueue( $this->envelope(), 'contact-form-7:1', 'Send4 returned status 500.' );
+		$this->makeDue( $this->onlyQueueRow() );
+		$attempts = (int) $this->onlyQueueRow()->attempts;
+
+		$this->http->queueTokenRejected( 401, 'invalid_client' );
+
+		$summary = Send4_Delivery::process_queue();
+
+		$this->assertSame( 0, $summary['attempted'] );
+		$this->assertSame( 1, $this->http->requestCount() );
+		$this->assertCount( 0, $this->http->requestsTo( '/api/integrations/wordpress/submissions' ) );
+
+		$row = $this->onlyQueueRow();
+		$this->assertSame( Send4_Queue::STATUS_PENDING, $row->status );
+		$this->assertSame( $attempts, (int) $row->attempts );
+
+		$entry = Send4_Logger::entries()[0];
+		$this->assertSame( 'error', $entry['level'] );
+		$this->assertStringContainsString( 'refused this site', $entry['message'] );
+
+		// Fixed in Send4: the next run delivers.
+		Send4_Api_Client::forget_token();
+		$this->makeDue( $row );
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		$this->assertSame( 1, Send4_Delivery::process_queue()['delivered'] );
+		$this->assertSame( array(), $this->queueRows() );
+	}
+
+	/**
+	 * A sign-in that fails for any other reason is a warning, and the same.
+	 *
+	 * @return void
+	 */
+	public function test_a_sign_in_outage_leaves_the_queue_untouched() {
+		Send4_Queue::enqueue( $this->envelope(), 'contact-form-7:1', 'Send4 returned status 500.' );
+		$this->makeDue( $this->onlyQueueRow() );
+
+		$this->http->queue500();
+
+		$this->assertSame( 0, Send4_Delivery::process_queue()['attempted'] );
+		$this->assertSame( Send4_Queue::STATUS_PENDING, $this->onlyQueueRow()->status );
+		$this->assertSame( 'warning', Send4_Logger::entries()[0]['level'] );
 	}
 
 	/**

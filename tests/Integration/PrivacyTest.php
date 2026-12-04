@@ -511,4 +511,100 @@ class Send4_Privacy_Test extends Send4_Test_Case {
 
 		return $items;
 	}
+
+	/**
+	 * A completed erasure says what it cannot reach: leads the plugin has
+	 * already delivered are in the Send4 workspace.
+	 *
+	 * @return void
+	 */
+	public function test_the_eraser_points_at_send4_for_what_was_delivered() {
+		$this->seedRow( 'j@x.lt' );
+
+		$result = Send4_Privacy::erase( 'j@x.lt' );
+
+		$this->assertTrue( $result['done'] );
+		$this->assertCount( 1, $result['messages'] );
+		$this->assertStringContainsString( 'Send4 workspace', $result['messages'][0] );
+
+		// And with nothing queued, the same: that is when it matters most.
+		$this->assertStringContainsString( 'Send4 workspace', Send4_Privacy::erase( 'nobody@x.lt' )['messages'][0] );
+	}
+
+	/**
+	 * A row the database would not delete is reported as retained, not
+	 * removed, and the request is not marked complete with it still there.
+	 *
+	 * @return void
+	 */
+	public function test_a_row_the_database_would_not_delete_is_reported_as_retained() {
+		global $wpdb;
+
+		$this->seedRow( 'j@x.lt' );
+
+		$refuse = static function ( $query ) {
+			return 0 === stripos( ltrim( $query ), 'DELETE FROM `' . Send4_Queue::table() . '`' ) ? 'SELECT * FROM send4_no_such_table' : $query;
+		};
+
+		add_filter( 'query', $refuse );
+		$suppressed = $wpdb->suppress_errors( true );
+
+		$result = Send4_Privacy::erase( 'j@x.lt' );
+
+		$wpdb->suppress_errors( $suppressed );
+		remove_filter( 'query', $refuse );
+
+		$this->assertFalse( $result['items_removed'] );
+		$this->assertTrue( $result['items_retained'] );
+		$this->assertStringContainsString( 'could not be deleted', $result['messages'][0] );
+		$this->assertCount( 1, $this->queueRows() );
+	}
+
+	/**
+	 * With WP-Cron switched off and no system cron, the daily sweep never
+	 * ran, and a lead's details outlived the retention the privacy text
+	 * promises. wp-admin runs it then, once a day.
+	 *
+	 * @return void
+	 */
+	public function test_retention_runs_from_wp_admin_when_the_daily_event_does_not() {
+		$this->seedRow( 'j@x.lt', Send4_Queue::STATUS_FAILED, 8, 'old' );
+
+		Send4_Forms_Sync::unschedule();
+
+		Send4_Privacy::enforce_retention_if_overdue();
+
+		$this->assertSame( array(), $this->queueRows() );
+
+		// Once a day, not on every screen.
+		$this->seedRow( 'j@x.lt', Send4_Queue::STATUS_FAILED, 8, 'older' );
+
+		Send4_Privacy::enforce_retention_if_overdue();
+
+		$this->assertCount( 1, $this->queueRows() );
+	}
+
+	/**
+	 * A daily event that is running leaves wp-admin out of it.
+	 *
+	 * @return void
+	 */
+	public function test_wp_admin_leaves_retention_to_a_daily_event_that_runs() {
+		$this->seedRow( 'j@x.lt', Send4_Queue::STATUS_FAILED, 8, 'old' );
+
+		Send4_Forms_Sync::unschedule();
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', Send4_Forms_Sync::HOOK );
+
+		Send4_Privacy::enforce_retention_if_overdue();
+
+		$this->assertCount( 1, $this->queueRows() );
+
+		// Overdue by more than a day is a cron that is not running.
+		Send4_Forms_Sync::unschedule();
+		wp_schedule_event( time() - 2 * DAY_IN_SECONDS, 'daily', Send4_Forms_Sync::HOOK );
+
+		Send4_Privacy::enforce_retention_if_overdue();
+
+		$this->assertSame( array(), $this->queueRows() );
+	}
 }

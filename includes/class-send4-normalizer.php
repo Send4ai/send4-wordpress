@@ -19,6 +19,12 @@ class Send4_Normalizer {
 	const MAX_SITE_URL   = 2048;
 
 	/**
+	 * Calling codes whose numbers keep their leading 0 when dialled from
+	 * abroad, so a "(0)" after them is part of the number.
+	 */
+	const ZERO_KEEPING_CODES = array( '39', '378', '379', '225', '241', '242' );
+
+	/**
 	 * Keys the envelope itself owns. A form field slugging down to one of these
 	 * would clobber the envelope once Send4 spreads `data` into the run vars.
 	 *
@@ -139,6 +145,13 @@ class Send4_Normalizer {
 			return '';
 		}
 
+		// Two ways of writing a number that keeping "every digit" got wrong:
+		// "+44 (0) 7700 900123" reached Send4 as +4407700900123, which no
+		// network delivers, and "+1 202 555 0123 ext 45" as +1202555012345,
+		// somebody else's number. Both passed the length check.
+		$value = self::without_extension( $value );
+		$value = self::without_bracketed_trunk_zero( $value );
+
 		// The plus counts wherever it sits ahead of the first digit, so
 		// "(+370) 600 12345" and "tel: +370..." keep their country code. Testing
 		// only the first character would quietly turn an international number
@@ -169,6 +182,52 @@ class Send4_Normalizer {
 		}
 
 		return self::cap( ( $has_plus ? '+' : '' ) . $digits, self::MAX_PHONE );
+	}
+
+	/**
+	 * The number without an extension written after it.
+	 *
+	 * "ext 45", "ext. 45", "extension 45", "x45", "#45" and the tel: URI's
+	 * ";ext=45", at the end of the value. An extension cannot be texted, and
+	 * its digits glued on make a different number.
+	 *
+	 * @param string $value Phone as typed, digits already ASCII.
+	 * @return string
+	 */
+	private static function without_extension( $value ): string {
+		$stripped = preg_replace( '/\s*(?:;\s*ext\s*=|,?\s*(?:ext(?:ension)?\.?:?|x|#))\s*[0-9]+\s*$/i', '', $value );
+
+		return is_string( $stripped ) && '' !== $stripped ? $stripped : $value;
+	}
+
+	/**
+	 * The number without a bracketed "(0)" right after its country code.
+	 *
+	 * "+44 (0) 20 7946 0018" is the British way of saying the 0 is dialled at
+	 * home and dropped from abroad. Only after a real calling code, and not
+	 * where the 0 belongs to the number itself: Italy, San Marino and the
+	 * Vatican keep it internationally, as do Côte d'Ivoire, Gabon and the
+	 * Republic of the Congo.
+	 *
+	 * @param string $value Phone as typed, digits already ASCII.
+	 * @return string
+	 */
+	private static function without_bracketed_trunk_zero( $value ): string {
+		$stripped = preg_replace_callback(
+			'/^([^0-9]*(?:\+|00)\s*)([0-9]{1,3})\s*\(\s*0\s*\)/',
+			static function ( array $parts ) {
+				$code = $parts[2];
+
+				if ( ! isset( Send4_Phone_Validator::calling_codes()[ $code ] ) || in_array( $code, self::ZERO_KEEPING_CODES, true ) ) {
+					return $parts[0];
+				}
+
+				return $parts[1] . $code . ' ';
+			},
+			$value
+		);
+
+		return is_string( $stripped ) ? $stripped : $value;
 	}
 
 	/**

@@ -20,7 +20,7 @@
 	var names;
 
 	try {
-		names = new Intl.DisplayNames( [ select.getAttribute( 'data-send4-locale' ) || 'en', 'en' ], { type: 'region' } );
+		names = new Intl.DisplayNames( [ nameLocale( select.getAttribute( 'data-send4-locale' ) ), 'en' ], { type: 'region' } );
 	} catch ( error ) {
 		// An unrecognised locale tag throws; the codes are still usable.
 		return;
@@ -47,4 +47,29 @@
 	options.forEach( function ( option ) {
 		select.appendChild( option );
 	} );
+
+	/**
+	 * The admin's locale as a tag Intl accepts, as nameLocale() in
+	 * public/js/phone-field.js does for the picker.
+	 *
+	 * WordPress locales such as pt_PT_ao90 or de_DE_formal turn into tags
+	 * Intl.DisplayNames throws on, which left the whole list as bare codes.
+	 * Cut back one part at a time to the longest tag that is valid.
+	 *
+	 * @param {?string} locale BCP 47-ish tag, e.g. "pt-PT-ao90".
+	 * @return {string}
+	 */
+	function nameLocale( locale ) {
+		var parts = String( locale || '' ).split( '-' );
+
+		while ( parts.length > 0 && parts[ 0 ] !== '' ) {
+			try {
+				return Intl.getCanonicalLocales( parts.join( '-' ) )[ 0 ];
+			} catch ( error ) {
+				parts.pop();
+			}
+		}
+
+		return 'en';
+	}
 }() );

@@ -246,4 +246,89 @@ class Send4_Wpforms_Phone_Validation_Test extends Send4_Test_Case {
 		$this->assertNotEmpty( $errors[31][2] );
 		$this->assertSame( array(), $this->process( array( 2 => '+370 600 12345' ), $form_data ) );
 	}
+
+	/**
+	 * Run WPForms Pro's visibility decision for the phone field, the way the
+	 * processor holds it after formatting, then the hook Pro decides it in.
+	 *
+	 * @param array $form_data Form definition.
+	 * @param bool  $visible   Did the visitor see the field.
+	 * @return array The processor's errors afterwards.
+	 */
+	private function formatAfter( array $form_data, $visible ) {
+		$process = wpforms()->obj( 'process' );
+
+		$this->assertInstanceOf( 'WPForms_Process', $process );
+
+		$saved_fields = $process->fields;
+		$saved_errors = $process->errors;
+
+		$process->fields = array(
+			2 => array(
+				'value'   => self::BAD_PHONE,
+				'visible' => $visible,
+			),
+		);
+		$process->errors = array();
+
+		do_action( 'wpforms_process_format_after', $form_data );
+
+		$errors = $process->errors;
+
+		$process->fields = $saved_fields;
+		$process->errors = $saved_errors;
+
+		return $errors;
+	}
+
+	/**
+	 * A phone field WPForms Pro shows or hides by conditional logic is not
+	 * checked until Pro has decided whether it was shown. Checked earlier,
+	 * the error stayed on a field the visitor had hidden: a form that
+	 * refused to send with nothing on screen to fix.
+	 *
+	 * @return void
+	 */
+	public function test_a_phone_field_the_visitor_hid_is_not_checked() {
+		$this->enableChecking();
+
+		$form_data                       = $this->fixture( 'wpforms/submission.php' )['form_data'];
+		$form_data['conditional_fields'] = array( 2 );
+
+		$this->assertSame( array(), $this->process( array( 2 => self::BAD_PHONE ), $form_data ), 'Nothing before Pro decides.' );
+		$this->assertSame( array(), $this->formatAfter( $form_data, false ) );
+	}
+
+	/**
+	 * Shown, it is checked once Pro has decided, and the error lands where
+	 * WPForms' final check reads it.
+	 *
+	 * @return void
+	 */
+	public function test_a_conditional_phone_field_the_visitor_saw_is_checked() {
+		$this->enableChecking();
+
+		$form_data                       = $this->fixture( 'wpforms/submission.php' )['form_data'];
+		$form_data['conditional_fields'] = array( 2 );
+
+		$this->process( array( 2 => self::BAD_PHONE ), $form_data );
+
+		$errors = $this->formatAfter( $form_data, true );
+
+		$this->assertNotEmpty( $errors[31][2] ?? '' );
+	}
+
+	/**
+	 * A field without conditional logic is checked where it always was.
+	 *
+	 * @return void
+	 */
+	public function test_a_field_without_conditional_logic_is_checked_at_once() {
+		$this->enableChecking();
+
+		$errors = $this->process( array( 2 => self::BAD_PHONE ) );
+
+		$this->assertNotEmpty( $errors[31][2] ?? '' );
+		$this->assertSame( array(), $this->formatAfter( $this->fixture( 'wpforms/submission.php' )['form_data'], true ), 'And not a second time.' );
+	}
 }
