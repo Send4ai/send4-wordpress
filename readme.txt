@@ -113,6 +113,8 @@ Use one API key per website. Send4 binds a key to the site it was created for an
 
 = Installation instructions =
 
+Prefer to watch? The [setup guide on YouTube](https://www.youtube.com/watch?v=JBF2x6pV9MI) (2:40) shows each of these steps, then a first test conversation by text and by email.
+
 1. In WordPress, open **Plugins → Add Plugin** (before WordPress 6.8 it is called **Add New Plugin** or **Add New**), search for Send4, then select **Install Now** and **Activate**.
 2. Open **Send4 → Connection** and select **Connect with Send4**. Sign in to Send4, check the site address and approve it; you are brought back to WordPress, connected.
 3. Open **Send4 → Forms & Triggers**, choose a form, pick the field that holds the phone number or the email address, tick **Send submissions from this form to Send4** and save.

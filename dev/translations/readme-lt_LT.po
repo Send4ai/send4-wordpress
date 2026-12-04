@@ -268,6 +268,10 @@ msgstr "Kiekvienam tinklalapiui naudokite atskirą API raktą. Send4 susieja rak
 msgid "Installation instructions"
 msgstr "Diegimo instrukcijos"
 
+#. Found in faq paragraph.
+msgid "Prefer to watch? The <a href=\"https://www.youtube.com/watch?v=JBF2x6pV9MI\">setup guide on YouTube</a> (2:40) shows each of these steps, then a first test conversation by text and by email."
+msgstr "Norite pažiūrėti vaizdo įrašą? <a href=\"https://www.youtube.com/watch?v=JBF2x6pV9MI\">Diegimo vadovas YouTube</a> (2:40, anglų kalba) parodo visus šiuos žingsnius, o paskui – pirmąjį bandomąjį pokalbį SMS žinutėmis ir el. paštu."
+
 #. Found in faq list item.
 msgid "In WordPress, open <strong>Plugins → Add Plugin</strong> (before WordPress 6.8 it is called <strong>Add New Plugin</strong> or <strong>Add New</strong>), search for Send4, then select <strong>Install Now</strong> and <strong>Activate</strong>."
 msgstr "WordPress atidarykite <strong>Įskiepiai → Pridėti įskiepį</strong> (iki WordPress 6.8 – <strong>Pridėti naują įskiepį</strong> arba <strong>Įdiegti įskiepį</strong>), suraskite Send4 ir paspauskite <strong>Įdiegti dabar</strong>, tada <strong>Įjungti</strong>."
