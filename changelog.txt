@@ -3,6 +3,33 @@
 Older releases, newest first. The two latest are in readme.txt, as the WordPress.org plugin
 directory asks.
 
+= 0.2.3 =
+* The plugin is now called "AI SMS & Email Lead Follow-up for Contact Forms by Send4" in the directory
+  and on the Plugins screen.
+* Tools → Site Health now reports on Send4. Two tests say whether this site is connected, and whether
+  form submissions are stuck on their way to Send4: waiting with nothing sending them, which usually
+  means WP-Cron is not running, or never delivered. Nothing is sent to Send4 to produce them.
+* Site Health's Info tab has a Send4 section with what a support request needs: the plugin version, the
+  connection, the retry queue and which form plugins are active. Copying the site info leaves out your
+  account name and client ID.
+* The Send4 screens are tidier: checkboxes line up with their labels, cards are evenly spaced, and the
+  Flows listening card on the dashboard no longer runs to its border.
+* Fixed: when the phone field sits inside its label, the way Contact Form 7's default form writes its
+  fields, choosing a country in the picker opened the list of countries again, and a click on the label
+  opened the list instead of the field.
+* The plugin directory has a new description and banner, an animated icon, and nine new screenshots. Four
+  are animated: the text conversation, setting up a form, a visitor sending one, and your own AI
+  assistant building a flow. Four are about Send4 itself: the flow builder, an email conversation, a
+  campaign and its analytics.
+* Fixed: a password field added to a Contact Form 7 form by an add-on was sent with the other fields. It
+  is left out now, as password fields of the other form plugins already were, and the mapping screen says
+  which fields are never sent.
+* Fixed: a submission that cannot be written as JSON is reported as a failure on this site, and is
+  neither sent nor put on the retry queue, where it could never succeed.
+* Fixed: connection details saved in an unexpected shape no longer break the Connection screen, and a
+  response that repeats the Retry-After header no longer raises a PHP warning.
+* Site Health's copy of the Send4 address leaves out a username and password, if the address has them.
+
 = 0.2.2 =
 * Listing assets for WordPress.org: the plugin directory now has Send4's icon, banner and screenshots.
 * The plugin is now called "Send4 – AI SMS Lead Follow-up for Contact Forms" in the directory and on the
