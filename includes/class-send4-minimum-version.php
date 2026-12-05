@@ -313,6 +313,6 @@ class Send4_Minimum_Version {
 
 		$value = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $value ) ) );
 
-		return mb_substr( $value, 0, self::MAX_MESSAGE );
+		return mb_substr( $value, 0, self::MAX_MESSAGE, 'UTF-8' );
 	}
 }

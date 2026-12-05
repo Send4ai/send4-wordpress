@@ -867,4 +867,72 @@ class Send4_Queue_Test extends Send4_Test_Case {
 
 		$this->assertSame( array( Send4_Queue::STATUS_PENDING ), array_values( $statuses ) );
 	}
+
+	/**
+	 * A duplicate on retry is recorded as one, as it is first time: Send4
+	 * already had the lead, so no error under a green badge.
+	 *
+	 * @return void
+	 */
+	public function test_a_duplicate_retry_is_recorded_as_a_duplicate() {
+		$row = $this->queueOne();
+
+		$this->makeDue( $row );
+		$this->http->queueDuplicate();
+		Send4_Logger::clear();
+
+		$summary = Send4_Delivery::process_queue();
+
+		$this->assertSame( 1, $summary['delivered'] );
+
+		$form = Send4_Settings::form( self::FORM_KEY );
+
+		$this->assertSame( 'duplicate', $form['last_status'] );
+		$this->assertSame( '', $form['last_error'] );
+
+		$entries = Send4_Logger::entries();
+
+		$this->assertSame( 'duplicate', $entries[0]['context']['status'] );
+	}
+
+	/**
+	 * An unrouted retry is a warning, as it is first time.
+	 *
+	 * @return void
+	 */
+	public function test_an_unrouted_retry_is_logged_as_a_warning() {
+		$row = $this->queueOne();
+
+		$this->makeDue( $row );
+		$this->http->queue202( false );
+		Send4_Logger::clear();
+
+		Send4_Delivery::process_queue();
+
+		$entries = Send4_Logger::entries();
+		$last    = $entries[0];
+
+		$this->assertSame( 'unrouted', Send4_Settings::form( self::FORM_KEY )['last_status'] );
+		$this->assertSame( 'warning', $last['level'] );
+	}
+
+	/**
+	 * A delivered retry logs the run it started.
+	 *
+	 * @return void
+	 */
+	public function test_a_delivered_retry_logs_its_run() {
+		$row = $this->queueOne();
+
+		$this->makeDue( $row );
+		$this->http->queue202( true, 777 );
+		Send4_Logger::clear();
+
+		Send4_Delivery::process_queue();
+
+		$entries = Send4_Logger::entries();
+
+		$this->assertSame( '', Send4_Settings::form( self::FORM_KEY )['last_error'] );
+		$this->assertSame( '777', (string) $entries[0]['context']['run_id'] );
+	}
 }

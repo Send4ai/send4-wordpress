@@ -161,9 +161,11 @@ class Send4_Admin {
 	 *
 	 * It arrives as a GET on the Connection screen rather than through
 	 * admin-post.php, because Send4 is redirecting a browser, not posting a
-	 * form. There is no WP nonce to check and none is needed: the exchange also
-	 * requires the registration secret, which never left this site, so a forged
-	 * link carrying somebody else's code cannot produce a credential.
+	 * form. There is no WP nonce to check. The exchange requires the
+	 * registration secret, which never left this site, and the attempt only
+	 * answers to the browser and the user that started it (see
+	 * Send4_Connect_Attempt), so a link carrying a code somebody else
+	 * approved connects nothing.
 	 *
 	 * On admin_init and not in render_connection(), because every path out of
 	 * here ends in a redirect and wp-admin prints admin-header.php before it
@@ -465,12 +467,7 @@ class Send4_Admin {
 			$this->redirect_with_notice( 'error', $registration->get_error_message(), array(), self::CONNECTION_SLUG );
 		}
 
-		Send4_Settings::update_connection(
-			array(
-				'connect_id'     => $registration['connect_id'],
-				'connect_secret' => $registration['connect_secret'],
-			)
-		);
+		Send4_Connect_Attempt::start( $registration['connect_id'], $registration['connect_secret'] );
 
 		// Off to Send4 to approve. wp_redirect rather than wp_safe_redirect:
 		// the whole point is to leave this site. The destination is not taken
@@ -493,31 +490,37 @@ class Send4_Admin {
 	 * @return void
 	 */
 	private function complete_connect( $code, $connect_id ): void {
-		$connection = Send4_Settings::connection();
+		$attempt = Send4_Connect_Attempt::claim( $connect_id );
 
-		if ( '' === $connection['connect_id'] || $connection['connect_id'] !== $connect_id ) {
+		if ( null === $attempt ) {
 			$this->redirect_with_notice(
 				'error',
-				__( 'That connection did not start here, or a newer Connect attempt replaced it. Try connecting again.', 'send4' ),
+				__( 'That connection was not started from this browser, took longer than an hour, or a newer Connect attempt replaced it. Click Connect with Send4 to try again.', 'send4' ),
 				array(),
 				self::CONNECTION_SLUG
 			);
 		}
 
 		$client      = new Send4_Api_Client();
-		$credentials = $client->exchange_code( $connection['connect_id'], $connection['connect_secret'], $code );
+		$credentials = $client->exchange_code( $attempt['connect_id'], $attempt['connect_secret'], $code );
 
 		if ( is_wp_error( $credentials ) ) {
+			// Send4 refused the code (a 4xx): the attempt is spent. Unanswered
+			// or a server error, it is kept, so reloading the page tries again.
+			$data   = $credentials->get_error_data();
+			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 0;
+
+			if ( $status >= 400 && $status < 500 ) {
+				Send4_Connect_Attempt::forget();
+			}
+
 			$this->redirect_with_notice( 'error', $credentials->get_error_message(), array(), self::CONNECTION_SLUG );
 		}
 
-		Send4_Settings::update_connection(
-			array(
-				// One-shot: keeping them would only ever be a replay target.
-				'connect_id'     => '',
-				'connect_secret' => '',
-			)
-		);
+		// One-shot: keeping it would only ever be a replay target.
+		// adopt_minted_credentials() forgets it as well; this is for the
+		// handshake that may take its time below.
+		Send4_Connect_Attempt::forget();
 
 		// Saved whatever the handshake says: redeeming the code has already
 		// revoked the key a reconnect replaces. See adopt_minted_credentials().
@@ -632,7 +635,7 @@ class Send4_Admin {
 			'email' => isset( $_POST['map_email'] ) ? sanitize_text_field( wp_unslash( $_POST['map_email'] ) ) : '',
 		);
 
-		$valid_ids = wp_list_pluck( $descriptor['fields'], 'id' );
+		$valid_ids = array_map( 'strval', wp_list_pluck( $descriptor['fields'], 'id' ) );
 
 		foreach ( $mapping as $role => $field_id ) {
 			if ( '' !== $field_id && ! in_array( $field_id, $valid_ids, true ) ) {

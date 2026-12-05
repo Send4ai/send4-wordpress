@@ -26,13 +26,32 @@ class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating
 	const HELD_META = 'send4_held_for_payment';
 
 	/**
-	 * Field types that are never sent: those that carry no answer, and the two
-	 * that carry a secret. A card number (even the masked one Gravity Forms
-	 * keeps) and a password have no place in a messaging flow.
+	 * Field types that are never sent: those that carry no answer, and those
+	 * that carry a secret or a payment. A card number (even the masked one
+	 * Gravity Forms keeps) and a password have no place in a messaging flow.
+	 * The payment add-ons bring card fields of their own: Stripe's
+	 * `stripe_creditcard`, Square's `square_creditcard`, PayPal Checkout's
+	 * `paypal` and Mollie's `mollie`. The honeypot is the spam trap Gravity
+	 * Forms adds to the form itself.
+	 *
+	 * A Single Line Text field can be a password too: see is_password().
 	 *
 	 * @var string[]
 	 */
-	private static array $ignored_types = array( 'html', 'section', 'page', 'captcha', 'submit', 'creditcard', 'password' );
+	private static array $ignored_types = array(
+		'html',
+		'section',
+		'page',
+		'captcha',
+		'submit',
+		'honeypot',
+		'creditcard',
+		'stripe_creditcard',
+		'square_creditcard',
+		'paypal',
+		'mollie',
+		'password',
+	);
 
 	/**
 	 * Transient that remembers a US-only phone field was already reported, so
@@ -607,6 +626,21 @@ class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating
 	}
 
 	/**
+	 * Is this a Single Line Text field drawn as a password box?
+	 *
+	 * "Enable Password Input" on a Single Line Text field renders it as
+	 * <input type="password"> and keeps the type `text`, so the type list
+	 * above does not catch it. What the visitor typed there is a password,
+	 * and it is neither shown on the mapping screen nor sent.
+	 *
+	 * @param mixed $field GF_Field, or an array in older releases.
+	 * @return bool
+	 */
+	private function is_password( $field ): bool {
+		return ! empty( $this->read( $field, 'enablePasswordInput' ) );
+	}
+
+	/**
 	 * Describe the form's fields, flattening GF_Field objects into arrays.
 	 *
 	 * @param array $form Form definition.
@@ -624,7 +658,7 @@ class Send4_Adapter_Gravityforms implements Send4_Form_Adapter, Send4_Validating
 			$type  = (string) $this->read( $field, 'type' );
 			$label = (string) $this->read( $field, 'label' );
 
-			if ( '' === (string) $id || in_array( $type, self::$ignored_types, true ) ) {
+			if ( '' === (string) $id || in_array( $type, self::$ignored_types, true ) || $this->is_password( $field ) ) {
 				continue;
 			}
 

@@ -51,6 +51,13 @@ class Send4_Normalizer {
 			)
 		);
 
+		// Strings, as Send4_Submission's field ids are: a numeric id stored as
+		// an int matched mapped_ids() below and then failed the === against
+		// the slot, and the field reached neither `lead` nor `data`.
+		foreach ( array( 'phone', 'name', 'email' ) as $slot ) {
+			$mapping[ $slot ] = is_scalar( $mapping[ $slot ] ) ? (string) $mapping[ $slot ] : '';
+		}
+
 		$mapped_ids = self::mapped_ids( $mapping );
 
 		// The key each unmapped field lands under, worked out from the whole
@@ -476,7 +483,7 @@ class Send4_Normalizer {
 		$value = (string) $value;
 
 		if ( function_exists( 'mb_substr' ) ) {
-			return mb_substr( $value, 0, $length );
+			return mb_substr( $value, 0, $length, 'UTF-8' );
 		}
 
 		return substr( $value, 0, $length );

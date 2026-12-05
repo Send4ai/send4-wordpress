@@ -180,6 +180,31 @@ class Send4_Api_Client {
 	}
 
 	/**
+	 * Drop a token Send4 has just answered 401 to, if it is the one cached.
+	 *
+	 * It is dead whether or not signing in works now. Left cached, every
+	 * visitor's submit, admin screen and queue run for the rest of its day
+	 * sent it first and spent a request learning that again. Only that
+	 * token: another request may have cached a fresh one meanwhile.
+	 *
+	 * @param string $token The token that was refused.
+	 * @return void
+	 */
+	private function discard_token( $token ): void {
+		if ( null !== $this->credentials ) {
+			$this->candidate_token = '';
+
+			return;
+		}
+
+		$cached = get_transient( self::TOKEN_TRANSIENT );
+
+		if ( is_array( $cached ) && isset( $cached['token'] ) && hash_equals( (string) $cached['token'], (string) $token ) ) {
+			delete_transient( self::TOKEN_TRANSIENT );
+		}
+	}
+
+	/**
 	 * What a cached token answers to: the credential it was exchanged for and
 	 * the API it was exchanged at.
 	 *
@@ -471,7 +496,8 @@ class Send4_Api_Client {
 		if ( 200 !== $http || empty( $body['client_id'] ) || empty( $body['client_secret'] ) ) {
 			return new WP_Error(
 				'send4_exchange_failed',
-				$this->describe_connect_failure( $http, $body )
+				$this->describe_connect_failure( $http, $body ),
+				array( 'status' => $http )
 			);
 		}
 
@@ -528,6 +554,7 @@ class Send4_Api_Client {
 		$body = $this->decode( $response );
 
 		if ( 401 === $code ) {
+			$this->discard_token( $token );
 			$token = $this->token( true );
 
 			if ( is_wp_error( $token ) ) {
@@ -595,6 +622,7 @@ class Send4_Api_Client {
 			return $result;
 		}
 
+		$this->discard_token( $token );
 		$token = $this->token( true );
 
 		if ( is_wp_error( $token ) ) {
@@ -645,6 +673,7 @@ class Send4_Api_Client {
 
 		// The token may simply have expired between the cache and the call.
 		if ( 401 === $code ) {
+			$this->discard_token( $token );
 			$token = $this->token( true );
 
 			if ( is_wp_error( $token ) ) {
@@ -994,11 +1023,12 @@ class Send4_Api_Client {
 			'headers'     => array_merge(
 				array(
 					'Accept'     => 'application/json',
+					// The one User-Agent sent: WP_Http lets this header win
+					// over its own `user-agent` argument.
 					'User-Agent' => 'Send4WordPress/' . SEND4_VERSION . '; ' . home_url( '/' ),
 				),
 				$extra_headers
 			),
-			'user-agent'  => 'Send4WordPress/' . SEND4_VERSION,
 		);
 
 		if ( null !== $body ) {

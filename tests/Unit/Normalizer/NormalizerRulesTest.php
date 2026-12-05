@@ -515,4 +515,36 @@ class Send4_Normalizer_Rules_Test extends Send4_Test_Case {
 		$this->assertSame( 191, strlen( $envelope['form']['key'] ) );
 		$this->assertSame( 191, strlen( $envelope['form']['name'] ) );
 	}
+
+	/**
+	 * A numeric field id stored as an int still maps its field: into `lead`,
+	 * and not lost from both.
+	 *
+	 * @return void
+	 */
+	public function test_a_mapping_stored_as_ints_still_maps_its_fields() {
+		$submission = new Send4_Submission(
+			'gravityforms:7',
+			'Roof quote',
+			array(
+				Send4_Submission::field( '2', 'Phone', '+37060012345' ),
+				Send4_Submission::field( '3', 'Email', 'j@x.lt' ),
+				Send4_Submission::field( '5', 'City', 'Vilnius' ),
+			),
+			'512'
+		);
+
+		$envelope = Send4_Normalizer::build(
+			$submission,
+			array(
+				'phone' => 2,
+				'email' => 3,
+			),
+			'gravityforms:7:512:abc'
+		);
+
+		$this->assertSame( '+37060012345', $envelope['lead']['phone'] );
+		$this->assertSame( 'j@x.lt', $envelope['lead']['email'] );
+		$this->assertSame( array( 'city' => 'Vilnius' ), $envelope['data'] );
+	}
 }

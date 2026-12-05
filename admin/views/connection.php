@@ -40,7 +40,7 @@ $send4_bar_account = $send4_account;
 					printf(
 						/* translators: %s: the configured URL. */
 						esc_html__( 'Send4 is configured to send to %s, which is not a Send4 address. Nothing will be sent until that is corrected.', 'send4' ),
-						'<code>' . esc_html( Send4_Settings::base_url() ) . '</code>'
+						'<code>' . esc_html( Send4_Settings::display_base_url() ) . '</code>'
 					);
 					?>
 				</p>
@@ -269,7 +269,7 @@ $send4_bar_account = $send4_account;
 
 				<p class="send4-xs send4-muted send4-footnote">
 					<?php esc_html_e( 'Sending to', 'send4' ); ?>
-					<code><?php echo esc_html( Send4_Settings::base_url() ); ?></code> —
+					<code><?php echo esc_html( Send4_Settings::display_base_url() ); ?></code> —
 					<?php esc_html_e( 'submissions and credentials only ever go to Send4.', 'send4' ); ?>
 				</p>
 			</div>

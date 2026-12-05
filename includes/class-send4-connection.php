@@ -550,6 +550,10 @@ class Send4_Connection {
 			update_option( Send4_Settings::BASE_URL_OPTION, untrailingslashit( $base_url ), false );
 		}
 
+		// Whichever way the site connected, a Connect attempt still waiting
+		// for its return is now only a way to replace this connection.
+		Send4_Connect_Attempt::forget();
+
 		Send4_Settings::update_connection(
 			array(
 				'client_id'     => (string) $client_id,

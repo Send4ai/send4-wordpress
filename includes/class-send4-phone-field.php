@@ -196,18 +196,33 @@ class Send4_Phone_Field {
 		// window.send4Iti, and whoever held the name before, or takes it after,
 		// keeps it. If somebody else's `var` got there first the accessor cannot
 		// be defined, and the global is handed back the old way.
+		//
+		// ⚠️ "While our file runs" cannot be told by the order of the three
+		// scripts alone. An optimizer that defers every <script src> and no
+		// inline one (WP Rocket, LiteSpeed Cache, Perfmatters and others do)
+		// runs both inline scripts before the library: the window had closed
+		// by the time it assigned, it went to the name, and no picker was
+		// ever drawn. So the setter also takes the exact release this plugin
+		// ships, whenever it comes, as long as it has not taken one yet; and
+		// the swap only happens once that release is what the name holds.
+		// phone-field.js looks on window.intlTelInput for the same release
+		// as a last resort.
+		$release = wp_json_encode( self::ITI_VERSION );
+
 		wp_add_inline_script(
 			self::LIBRARY_HANDLE,
-			'(function(w){var held=w.intlTelInput,loading=true;w.send4ItiLoaded=function(){loading=false;};'
+			'(function(w,r){var held=w.intlTelInput,loading=true;w.send4ItiLoaded=function(){loading=false;};'
+			. 'function ours(v){return !w.send4Iti&&typeof v==="function"&&v.version===r;}'
 			. 'try{Object.defineProperty(w,"intlTelInput",{configurable:true,enumerable:true,'
-			. 'get:function(){return held;},set:function(v){if(loading){w.send4Iti=v;}else{held=v;}}});}'
-			. 'catch(e){w.send4ItiPrevious=held;w.send4ItiSwap=true;}})(window);',
+			. 'get:function(){return held;},set:function(v){if(loading||ours(v)){w.send4Iti=v;}else{held=v;}}});}'
+			. 'catch(e){w.send4ItiPrevious=held;w.send4ItiSwap=true;}})(window,' . $release . ');',
 			'before'
 		);
 		wp_add_inline_script(
 			self::LIBRARY_HANDLE,
-			'(function(w){if(w.send4ItiSwap){w.send4Iti=w.intlTelInput;if(w.send4ItiPrevious){w.intlTelInput=w.send4ItiPrevious;}}'
-			. 'if(w.send4ItiLoaded){w.send4ItiLoaded();}})(window);',
+			'(function(w,r){var v=w.intlTelInput;'
+			. 'if(w.send4ItiSwap&&typeof v==="function"&&v.version===r){w.send4Iti=v;if(w.send4ItiPrevious){w.intlTelInput=w.send4ItiPrevious;}}'
+			. 'if(w.send4ItiLoaded){w.send4ItiLoaded();}})(window,' . $release . ');',
 			'after'
 		);
 	}
@@ -277,6 +292,24 @@ class Send4_Phone_Field {
 				$adapter->report_mask( $form_key, $field_id, 'picker' );
 
 				return;
+			}
+
+			// WPForms Pro's Phone field. In its US format it takes ten digits
+			// and would refuse the +12025550123 the picker writes; in its Smart
+			// format it draws a country picker of its own, and ours would
+			// only find that one there and stand aside.
+			if ( $adapter instanceof Send4_Adapter_Wpforms ) {
+				$format = $adapter->phone_format( $form_data, $field_id );
+
+				if ( 'us' === $format ) {
+					$adapter->report_us_format( $form_key, $field_id, 'picker' );
+
+					return;
+				}
+
+				if ( 'smart' === $format ) {
+					return;
+				}
 			}
 		}
 
@@ -710,6 +743,7 @@ class Send4_Phone_Field {
 
 		return array(
 			'major'    => strtok( self::ITI_VERSION, '.' ),
+			'release'  => self::ITI_VERSION,
 			// Absolute: utils.js is an ES module loaded with import(), and a
 			// relative specifier would resolve against the page, not this file.
 			'utilsUrl' => SEND4_PLUGIN_URL . 'public/lib/intl-tel-input/js/utils.js?ver=' . self::ITI_VERSION,

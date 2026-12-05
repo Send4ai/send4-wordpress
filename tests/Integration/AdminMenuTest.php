@@ -203,12 +203,7 @@ class Send4_Admin_Menu_Test extends Send4_Test_Case {
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		Send4_Settings::update_connection(
-			array(
-				'connect_id'     => 'wpconnect_abc123',
-				'connect_secret' => 'shhh',
-			)
-		);
+		Send4_Connect_Attempt::start( 'wpconnect_abc123', 'shhh' );
 
 		$pagenow                  = 'admin.php';
 		$_GET['page']             = Send4_Admin::CONNECTION_SLUG;
@@ -238,7 +233,7 @@ class Send4_Admin_Menu_Test extends Send4_Test_Case {
 
 		$connection = Send4_Settings::connection();
 		$this->assertSame( 'minted-id', $connection['client_id'] );
-		$this->assertSame( '', $connection['connect_id'], 'The one-shot pair must not survive redemption.' );
+		$this->assertFalse( get_option( Send4_Connect_Attempt::OPTION ), 'The one-shot pair must not survive redemption.' );
 	}
 
 	/**
@@ -249,12 +244,7 @@ class Send4_Admin_Menu_Test extends Send4_Test_Case {
 	public function test_rendering_the_connection_screen_never_redirects() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
-		Send4_Settings::update_connection(
-			array(
-				'connect_id'     => 'wpconnect_abc123',
-				'connect_secret' => 'shhh',
-			)
-		);
+		Send4_Connect_Attempt::start( 'wpconnect_abc123', 'shhh' );
 
 		$_GET['page']             = Send4_Admin::CONNECTION_SLUG;
 		$_GET['send4_code']       = 'code-abc';
@@ -495,7 +485,7 @@ class Send4_Admin_Menu_Test extends Send4_Test_Case {
 		$this->assertStringContainsString( 'send4_notice=error', $destination );
 		$this->assertStringContainsString( 'wp-admin', $destination, 'The administrator stays on this site.' );
 
-		$this->assertSame( '', Send4_Settings::connection()['connect_id'], 'A refused registration leaves nothing to redeem.' );
+		$this->assertFalse( get_option( Send4_Connect_Attempt::OPTION ), 'A refused registration leaves nothing to redeem.' );
 	}
 
 	/**
@@ -525,7 +515,15 @@ class Send4_Admin_Menu_Test extends Send4_Test_Case {
 		);
 
 		$this->assertSame( 'https://app.send4.ai/connect/wordpress/wpconnect_abc123', $destination );
-		$this->assertSame( 'wpconnect_abc123', Send4_Settings::connection()['connect_id'] );
+		$this->assertSame(
+			array(
+				'connect_id'     => 'wpconnect_abc123',
+				'connect_secret' => 'registration-secret',
+			),
+			Send4_Connect_Attempt::claim( 'wpconnect_abc123' ),
+			'The attempt is kept, and this browser and user may finish it.'
+		);
+		$this->assertArrayNotHasKey( 'connect_id', get_option( Send4_Settings::CONNECTION_OPTION, array() ) );
 	}
 }
 

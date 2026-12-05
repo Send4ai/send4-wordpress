@@ -27,20 +27,17 @@ class Send4_Settings {
 	/**
 	 * Connection settings: client id, secret, and what the last handshake said.
 	 *
-	 * @return array{client_id:string,client_secret:string,client_name:string,connected_at:string,connect_id:string,connect_secret:string}
+	 * @return array{client_id:string,client_secret:string,client_name:string,connected_at:string}
 	 */
 	public static function connection() {
 		$stored = get_option( self::CONNECTION_OPTION, array() );
 		$stored = is_array( $stored ) ? $stored : array();
 
 		$connection = array(
-			'client_id'      => '',
-			'client_secret'  => '',
-			'client_name'    => '',
-			'connected_at'   => '',
-			// Only live between starting a connection and redeeming it.
-			'connect_id'     => '',
-			'connect_secret' => '',
+			'client_id'     => '',
+			'client_secret' => '',
+			'client_name'   => '',
+			'connected_at'  => '',
 		);
 
 		// This plugin only ever stores strings here. Anything else, in an option
@@ -72,6 +69,7 @@ class Send4_Settings {
 	 */
 	public static function disconnect(): void {
 		delete_option( self::CONNECTION_OPTION );
+		Send4_Connect_Attempt::forget();
 		Send4_Api_Client::forget_token();
 		Send4_Minimum_Version::forget();
 	}
@@ -126,6 +124,42 @@ class Send4_Settings {
 	}
 
 	/**
+	 * The API root as the screens and the CLI print it: without a username
+	 * or password, which an address behind a proxy can carry, and which a
+	 * screenshot or a support request has no business holding.
+	 *
+	 * @param string|null $url Address, defaults to the configured one.
+	 * @return string
+	 */
+	public static function display_base_url( $url = null ): string {
+		$url   = null === $url ? self::base_url() : (string) $url;
+		$parts = wp_parse_url( $url );
+
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) || ( ! isset( $parts['user'] ) && ! isset( $parts['pass'] ) ) ) {
+			return $url;
+		}
+
+		return ( isset( $parts['scheme'] ) ? $parts['scheme'] . '://' : '' )
+			. $parts['host']
+			. ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' )
+			. ( isset( $parts['path'] ) ? $parts['path'] : '' );
+	}
+
+	/**
+	 * Where "Open web app" goes: the configured Send4, or app.send4.ai when
+	 * the configured address is not one this plugin would send anything to.
+	 *
+	 * An option is not trusted with where the administrator's browser goes
+	 * any more than with where the leads go: a tampered one would otherwise
+	 * turn a button on every Send4 screen into a link to anywhere.
+	 *
+	 * @return string
+	 */
+	public static function web_app_url(): string {
+		return self::base_url_is_allowed() ? self::display_base_url() : self::DEFAULT_BASE_URL;
+	}
+
+	/**
 	 * True when the base URL is pinned by a constant and must not be edited.
 	 *
 	 * @return bool
@@ -149,12 +183,24 @@ class Send4_Settings {
 		$url   = null === $url ? self::base_url() : (string) $url;
 		$parts = wp_parse_url( $url );
 
-		if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+			return false;
+		}
+
+		// Every path is appended to this address, so a query or a fragment in
+		// it would carry them into the middle of every request. Userinfo is
+		// allowed: a proxy in front of a development Send4 may ask for it, and
+		// the screens show the address without it (display_base_url()).
+		if ( isset( $parts['query'] ) || isset( $parts['fragment'] ) ) {
 			return false;
 		}
 
 		$scheme = strtolower( $parts['scheme'] );
 		$host   = strtolower( $parts['host'] );
+
+		if ( ! self::is_hostname( $host ) ) {
+			return false;
+		}
 
 		if ( 'https' === $scheme ) {
 			return self::is_send4_host( $host );
@@ -199,11 +245,31 @@ class Send4_Settings {
 		$scheme = strtolower( $parts['scheme'] );
 		$host   = strtolower( $parts['host'] );
 
+		if ( ! self::is_hostname( $host ) ) {
+			return false;
+		}
+
 		if ( 'https' === $scheme ) {
 			return self::is_send4_host( $host ) || self::is_development_host( $host );
 		}
 
 		return 'http' === $scheme && self::is_development_host( $host );
+	}
+
+	/**
+	 * A host name a browser reads the way PHP does: letters, digits and
+	 * hyphens in dot-separated labels, or the IPv6 loopback.
+	 *
+	 * WordPress's wp_parse_url() takes `https://evil.com\.send4.ai` to have the host
+	 * `evil.com\.send4.ai`, which ends in .send4.ai. A browser turns the
+	 * backslash into a slash and goes to evil.com. A host with anything in
+	 * it that a host name cannot hold is refused before the suffix is read.
+	 *
+	 * @param string $host Lower-cased host, as wp_parse_url() gives it.
+	 * @return bool
+	 */
+	private static function is_hostname( $host ): bool {
+		return '[::1]' === $host || 1 === preg_match( '/\A[a-z0-9-]+(?:\.[a-z0-9-]+)*\z/', $host );
 	}
 
 	/**
@@ -234,7 +300,9 @@ class Send4_Settings {
 	 * @return bool
 	 */
 	private static function names_a_development_machine( $host ): bool {
-		$local = array( 'localhost', '127.0.0.1', '::1', 'host.docker.internal' );
+		// The IPv6 loopback with its brackets: that is how wp_parse_url()
+		// gives the host of http://[::1]:8000.
+		$local = array( 'localhost', '127.0.0.1', '[::1]', 'host.docker.internal' );
 
 		return in_array( $host, $local, true ) || self::host_ends_with( $host, '.local' );
 	}
@@ -351,6 +419,12 @@ class Send4_Settings {
 				'email' => '',
 			)
 		);
+
+		// Field ids are strings everywhere they are compared. One stored as
+		// an int, by an import or a filter, would otherwise fail every ===.
+		foreach ( array( 'phone', 'name', 'email' ) as $slot ) {
+			$form['mapping'][ $slot ] = is_scalar( $form['mapping'][ $slot ] ) ? (string) $form['mapping'][ $slot ] : '';
+		}
 
 		$form['validate_phone'] = ! empty( $form['validate_phone'] );
 

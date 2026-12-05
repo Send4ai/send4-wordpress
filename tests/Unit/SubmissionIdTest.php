@@ -162,4 +162,49 @@ class Send4_Submission_Id_Test extends Send4_Test_Case {
 		$this->assertSame( $secret, Send4_Submission_Id::secret() );
 		$this->assertNotSame( wp_salt(), $secret );
 	}
+
+	/**
+	 * Two first submissions at once: the one that finds a secret already
+	 * written, by the other, uses that one rather than replacing it.
+	 *
+	 * @return void
+	 */
+	public function test_a_secret_written_meanwhile_by_another_request_is_kept() {
+		global $wpdb;
+
+		delete_option( Send4_Submission_Id::SECRET_OPTION );
+
+		// This request read "no secret" from its cache; the other request's
+		// secret is already in the database.
+		$theirs = str_repeat( 'ab', 16 );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->insert(
+			$wpdb->options,
+			array(
+				'option_name'  => Send4_Submission_Id::SECRET_OPTION,
+				'option_value' => $theirs,
+				'autoload'     => 'no',
+			)
+		);
+		$notoptions = (array) wp_cache_get( 'notoptions', 'options' );
+		$notoptions[ Send4_Submission_Id::SECRET_OPTION ] = true;
+		wp_cache_set( 'notoptions', $notoptions, 'options' );
+
+		$this->assertSame( $theirs, Send4_Submission_Id::secret() );
+		$this->assertSame( $theirs, get_option( Send4_Submission_Id::SECRET_OPTION ), 'And the cache now says so too.' );
+	}
+
+	/**
+	 * Something too short to be a secret is replaced, as before.
+	 *
+	 * @return void
+	 */
+	public function test_a_stored_value_that_is_not_a_secret_is_replaced() {
+		update_option( Send4_Submission_Id::SECRET_OPTION, 'short', false );
+
+		$secret = Send4_Submission_Id::secret();
+
+		$this->assertSame( 32, strlen( $secret ) );
+		$this->assertSame( $secret, get_option( Send4_Submission_Id::SECRET_OPTION ) );
+	}
 }

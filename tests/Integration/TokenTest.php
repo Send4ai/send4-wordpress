@@ -502,4 +502,64 @@ class Send4_Token_Test extends Send4_Test_Case {
 		$this->assertWPError( $handshake );
 		$this->assertSame( 'send4_missing_ability', $handshake->get_error_code() );
 	}
+
+	/**
+	 * A token Send4 answered 401 to is dropped even when signing in again
+	 * fails, so the next call does not send it first.
+	 *
+	 * @return void
+	 */
+	public function test_a_refused_token_is_not_kept_when_signing_in_again_fails() {
+		$this->http->queueToken( 'revoked-token' );
+		$this->http->queue( Send4_Http_Recorder::response( 401, array( 'message' => 'Unauthenticated.' ) ) );
+		$this->http->queueTokenRejected( 401, 'invalid_client' );
+
+		$result = ( new Send4_Api_Client() )->submit( $this->envelope() );
+
+		$this->assertSame( 401, $result->code );
+		$this->assertFalse( get_transient( Send4_Api_Client::TOKEN_TRANSIENT ), 'The revoked token is gone.' );
+
+		// The next call signs in first, rather than spending a request on it.
+		$this->http->reset();
+		$this->http->queueTokenRejected( 401, 'invalid_client' );
+
+		( new Send4_Api_Client() )->submit( $this->envelope() );
+
+		$this->assertSame( 1, $this->http->requestCount() );
+		$this->assertStringEndsWith( '/api/v2/auth/token', $this->http->requests()[0]['url'] );
+	}
+
+	/**
+	 * Only that token: one another request cached meanwhile stays.
+	 *
+	 * @return void
+	 */
+	public function test_a_token_cached_by_another_request_meanwhile_is_kept() {
+		$this->http->queueToken( 'old-token' );
+
+		$client = new Send4_Api_Client();
+		$client->token();
+
+		$fresh          = get_transient( Send4_Api_Client::TOKEN_TRANSIENT );
+		$fresh['token'] = 'fresh-token';
+
+		// Another request signs in while this one's POST is out.
+		$swap = static function ( $preempt, $args, $url ) use ( $fresh ) {
+			if ( false !== strpos( $url, '/submissions' ) ) {
+				set_transient( Send4_Api_Client::TOKEN_TRANSIENT, $fresh, DAY_IN_SECONDS );
+			}
+
+			return $preempt;
+		};
+		add_filter( 'pre_http_request', $swap, 1, 3 );
+
+		$this->http->queue( Send4_Http_Recorder::response( 401, array( 'message' => 'Unauthenticated.' ) ) );
+		$this->http->queueTokenRejected( 429, '' );
+
+		$client->submit( $this->envelope() );
+
+		remove_filter( 'pre_http_request', $swap, 1 );
+
+		$this->assertSame( 'fresh-token', get_transient( Send4_Api_Client::TOKEN_TRANSIENT )['token'] );
+	}
 }

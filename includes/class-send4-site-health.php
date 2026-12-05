@@ -251,29 +251,6 @@ class Send4_Site_Health {
 	}
 
 	/**
-	 * The Send4 address with no username or password in it.
-	 *
-	 * The Info section is made to be copied into a support request, and an
-	 * address behind a proxy can carry both.
-	 *
-	 * @param string $url The configured address.
-	 * @return string
-	 */
-	private static function address_without_credentials( $url ): string {
-		$url   = (string) $url;
-		$parts = wp_parse_url( $url );
-
-		if ( ! is_array( $parts ) || empty( $parts['host'] ) || ( ! isset( $parts['user'] ) && ! isset( $parts['pass'] ) ) ) {
-			return $url;
-		}
-
-		return ( isset( $parts['scheme'] ) ? $parts['scheme'] . '://' : '' )
-			. $parts['host']
-			. ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' )
-			. ( isset( $parts['path'] ) ? $parts['path'] : '' );
-	}
-
-	/**
 	 * Add the Send4 section to Site Health → Info.
 	 *
 	 * @param mixed $info Debug information, by section.
@@ -315,7 +292,7 @@ class Send4_Site_Health {
 			),
 			'api_url'         => array(
 				'label' => __( 'Send4 URL', 'send4' ),
-				'value' => self::address_without_credentials( Send4_Settings::base_url() ),
+				'value' => Send4_Settings::display_base_url(),
 			),
 			'minimum_version' => array(
 				'label' => __( 'Plugin version Send4 asks for', 'send4' ),

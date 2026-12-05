@@ -481,9 +481,13 @@ class Send4_Phone_Field_Enqueue_Test extends Send4_Test_Case {
 		$after  = implode( '', (array) wp_scripts()->get_data( Send4_Phone_Field::LIBRARY_HANDLE, 'after' ) );
 
 		$this->assertStringContainsString( 'Object.defineProperty(w,"intlTelInput"', $before );
-		$this->assertStringContainsString( 'if(loading){w.send4Iti=v;}', $before );
+		$this->assertStringContainsString( 'if(loading||ours(v)){w.send4Iti=v;}', $before );
+		// The release the setter and the swap recognise as ours, whenever an
+		// optimizer lets it run.
+		$this->assertStringContainsString( '(window,"' . Send4_Phone_Field::ITI_VERSION . '")', $before );
+		$this->assertStringContainsString( '(window,"' . Send4_Phone_Field::ITI_VERSION . '")', $after );
 		// Where somebody else's `var` holds the name, the old swap still runs.
-		$this->assertStringContainsString( 'w.send4Iti=w.intlTelInput', $after );
+		$this->assertStringContainsString( 'w.send4Iti=v;if(w.send4ItiPrevious)', $after );
 		$this->assertStringContainsString( 'w.send4ItiLoaded()', $after );
 		$this->assertSame( Send4_Phone_Field::ITI_VERSION, wp_scripts()->registered[ Send4_Phone_Field::LIBRARY_HANDLE ]->ver );
 	}

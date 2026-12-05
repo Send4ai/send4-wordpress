@@ -99,7 +99,7 @@ class Send4_Cli {
 			sprintf(
 				'Connected to %s at %s. %d flow(s) listening for WordPress forms.',
 				$name,
-				Send4_Settings::base_url(),
+				Send4_Settings::display_base_url(),
 				Send4_Connection::flow_count( isset( $result['flows'] ) ? $result['flows'] : array() )
 			)
 		);
@@ -242,7 +242,7 @@ class Send4_Cli {
 			WP_CLI::error( sprintf( 'No form with key %s. Run `wp send4 forms` to list them.', $form_key ) );
 		}
 
-		$ids = wp_list_pluck( $descriptor['fields'], 'id' );
+		$ids = array_map( 'strval', wp_list_pluck( $descriptor['fields'], 'id' ) );
 
 		foreach ( $mapping as $value ) {
 			if ( '' !== $value && ! in_array( $value, $ids, true ) ) {
@@ -460,7 +460,7 @@ class Send4_Cli {
 		$connection = Send4_Settings::connection();
 		$counts     = Send4_Queue::table_exists() ? Send4_Queue::counts() : array();
 
-		WP_CLI::log( 'Send4 URL:     ' . Send4_Settings::base_url() );
+		WP_CLI::log( 'Send4 URL:     ' . Send4_Settings::display_base_url() );
 		WP_CLI::log( 'Client ID:     ' . ( '' !== $connection['client_id'] ? $connection['client_id'] : '(not set)' ) );
 		WP_CLI::log( 'Account:       ' . ( '' !== $connection['client_name'] ? $connection['client_name'] : '(not connected)' ) );
 		WP_CLI::log( 'Queue table:   ' . ( Send4_Queue::table_exists() ? Send4_Queue::table() : 'MISSING' ) );

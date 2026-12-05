@@ -541,7 +541,7 @@ class Send4_Admin_Dashboard {
 		$initials = '';
 
 		foreach ( array_slice( is_array( $words ) ? $words : array(), 0, 2 ) as $word ) {
-			$initials .= mb_substr( $word, 0, 1 );
+			$initials .= mb_substr( $word, 0, 1, 'UTF-8' );
 		}
 
 		if ( '' === $initials ) {
@@ -550,7 +550,7 @@ class Send4_Admin_Dashboard {
 
 		// WordPress polyfills mb_substr when mbstring is missing, but not
 		// mb_strtoupper, so this one has to be asked for rather than assumed.
-		return function_exists( 'mb_strtoupper' ) ? mb_strtoupper( $initials ) : strtoupper( $initials );
+		return function_exists( 'mb_strtoupper' ) ? mb_strtoupper( $initials, 'UTF-8' ) : strtoupper( $initials );
 	}
 
 	/**

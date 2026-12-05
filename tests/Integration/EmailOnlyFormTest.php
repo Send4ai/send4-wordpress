@@ -419,6 +419,24 @@ class Send4_Email_Only_Form_Test extends Send4_Test_Case {
 
 		$this->fail( 'handle_save_mapping() always redirects.' );
 	}
+
+	/**
+	 * A mapped phone field since deleted from the form maps nothing, so the
+	 * list says what the mapping screen says: the form is email only.
+	 *
+	 * @return void
+	 */
+	public function test_the_forms_list_reads_a_deleted_phone_field_as_unmapped() {
+		$this->enableForm(
+			$this->form_key,
+			array(
+				'phone' => 'a-field-deleted-since',
+				'email' => 'your-email',
+			)
+		);
+
+		$this->assertStringContainsString( 'Email only', $this->render() );
+	}
 }
 
 /**

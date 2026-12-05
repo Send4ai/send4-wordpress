@@ -467,8 +467,6 @@ class Send4_Delivery {
 			);
 
 			if ( $result->is_final() ) {
-				$status = Send4_Api_Result::UNROUTED === $result->outcome ? 'unrouted' : 'delivered';
-
 				// Send4 is answering again: visitors stop being queued
 				// without a try.
 				if ( 0 === $summary['delivered'] ) {
@@ -476,9 +474,7 @@ class Send4_Delivery {
 				}
 
 				Send4_Queue::delete( (int) $row->id );
-				Send4_Settings::record_delivery( $row->form_key, $status, $result->message );
-				$context['status'] = $status;
-				Send4_Logger::log( 'info', 'Queued submission delivered on retry.', $context );
+				self::record_retried( $row->form_key, $result, $context );
 				++$summary['delivered'];
 				continue;
 			}
@@ -521,6 +517,41 @@ class Send4_Delivery {
 		self::unschedule_when_idle();
 
 		return $summary;
+	}
+
+	/**
+	 * Record a queued submission Send4 has now taken, the way send() records
+	 * one it took first time.
+	 *
+	 * A duplicate is not "delivered" with Send4's "already received" as its
+	 * error: that showed a warning under a green badge. It usually means an
+	 * earlier attempt did get through and only the answer was lost.
+	 *
+	 * @param string           $form_key Form key.
+	 * @param Send4_Api_Result $result   A final result.
+	 * @param array            $context  Log context so far.
+	 * @return void
+	 */
+	private static function record_retried( $form_key, Send4_Api_Result $result, array $context ): void {
+		switch ( $result->outcome ) {
+			case Send4_Api_Result::DUPLICATE:
+				Send4_Settings::record_delivery( $form_key, 'duplicate' );
+				$context['status'] = 'duplicate';
+				Send4_Logger::log( 'info', 'Queued submission was already in Send4; nothing more to send.', $context );
+				break;
+
+			case Send4_Api_Result::UNROUTED:
+				Send4_Settings::record_delivery( $form_key, 'unrouted', $result->message );
+				$context['status'] = 'unrouted';
+				Send4_Logger::log( 'warning', 'Queued submission delivered on retry, but no flow is listening for this form.', $context );
+				break;
+
+			default:
+				Send4_Settings::record_delivery( $form_key, 'delivered' );
+				$context['status'] = 'delivered';
+				$context['run_id'] = $result->run_id;
+				Send4_Logger::log( 'info', 'Queued submission delivered on retry.', $context );
+		}
 	}
 
 	/**

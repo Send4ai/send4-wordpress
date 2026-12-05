@@ -307,4 +307,22 @@ class Send4_Elementor_Detection_Test extends Send4_Test_Case {
 			)
 		);
 	}
+
+	/**
+	 * Elementor leaves field_type out of the saved widget while it is the
+	 * default, so a field without one is a Text field, not a field of no type.
+	 *
+	 * @return void
+	 */
+	public function test_a_field_saved_without_a_type_is_a_text_field() {
+		$post_id = $this->page( 'publish', 'cafe123', array( 'city' ) );
+		$data    = json_decode( (string) get_post_meta( $post_id, '_elementor_data', true ), true );
+
+		unset( $data[0]['elements'][0]['settings']['form_fields'][0]['field_type'] );
+		update_metadata( 'post', $post_id, '_elementor_data', wp_slash( (string) wp_json_encode( $data ) ) );
+
+		$forms = ( new Send4_Adapter_Elementor() )->detect_forms();
+
+		$this->assertSame( 'text', $forms[0]['fields'][0]['type'] );
+	}
 }

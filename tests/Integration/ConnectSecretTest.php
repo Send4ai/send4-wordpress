@@ -220,8 +220,6 @@ class Send4_Connect_Secret_Test extends Send4_Test_Case {
 				'client_secret'  => '',
 				'client_name'    => '',
 				'connected_at'   => '1700000000',
-				'connect_id'     => '',
-				'connect_secret' => '',
 			),
 		Send4_Settings::connection()
 		);

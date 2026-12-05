@@ -41,6 +41,9 @@
 # litter in a developer's checkout would otherwise ship. Plugin Check reports
 # hidden files as an error. Unanchored on purpose: these can appear anywhere.
 .DS_Store
+# macOS writes a file named "Icon" and a carriage return into a folder that
+# was given a custom icon. The ? stands for the carriage return.
+Icon?
 .idea
 .vscode
 *.swp

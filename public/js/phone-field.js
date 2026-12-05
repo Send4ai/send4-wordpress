@@ -71,19 +71,28 @@
 
 	/**
 	 * Our copy of intl-tel-input, if it loaded intact and is the major this
-	 * file was written against. Never window.intlTelInput, which WPForms Pro's
-	 * older copy may own.
+	 * file was written against. Not window.intlTelInput, which WPForms Pro's
+	 * older copy may own, unless it holds the very release this plugin ships:
+	 * where an optimizer deferred our library and not the inline scripts
+	 * around it, that is where ours can end up (see
+	 * Send4_Phone_Field::register_assets()).
 	 *
 	 * @return {Function|null}
 	 */
 	function library() {
 		var candidate = window.send4Iti;
 
-		if ( typeof candidate !== 'function' || typeof candidate.version !== 'string' ) {
-			return null;
+		if ( typeof candidate === 'function' && typeof candidate.version === 'string' && candidate.version.split( '.' )[ 0 ] === String( config.major ) ) {
+			return candidate;
 		}
 
-		return candidate.version.split( '.' )[ 0 ] === String( config.major ) ? candidate : null;
+		var global = window.intlTelInput;
+
+		if ( typeof global === 'function' && typeof global.version === 'string' && config.release && global.version === String( config.release ) ) {
+			return global;
+		}
+
+		return null;
 	}
 
 	/**
@@ -895,7 +904,12 @@
 			}
 		} );
 
-		reseedSoon( form );
+		// The country code is not put back here. A form that waits for
+		// something before it reads its fields (a reCAPTCHA v3 token, an
+		// AJAX step) read them after a timer would have run, so an untouched
+		// field was sent as "+370 ", passed the form's own required check,
+		// and was refused afterwards. It comes back when the visitor returns
+		// to the field (the focus listener in attach()) or the form is reset.
 	}
 
 	/**
@@ -922,10 +936,10 @@
 	 * ⚠️ That handler runs when the submit starts, and Forminator does not
 	 * always read the fields then. With a card payment on the form it takes
 	 * the payment first and reads them in the callback, by which time the
-	 * country code is back in an untouched field (reseedSoon()). So the fields
-	 * are tidied once more on before:forminator:form:submit, the event
-	 * Forminator fires with the data it is about to send, on every path. See
-	 * tidyForSending().
+	 * visitor may have been back in the field, and the country code with
+	 * them. So the fields are tidied once more on before:forminator:form:submit,
+	 * the event Forminator fires with the data it is about to send, on every
+	 * path. See tidyForSending().
 	 *
 	 * @param {HTMLFormElement|null} form The form a picker was just put in.
 	 * @return void
@@ -1038,8 +1052,9 @@
 
 	/**
 	 * Show the country code again once the form has read its fields: after a
-	 * submit that blanked it, and after a reset (Contact Form 7 resets the form
-	 * when a message is sent). A timer, because both have to finish first.
+	 * reset (Contact Form 7 resets the form when a message is sent), and once
+	 * Forminator has the data it is about to send. A timer, because both have
+	 * to finish first. Not after any other submit: see onSubmit().
 	 *
 	 * @param {HTMLFormElement} form The form.
 	 * @return void
@@ -1147,9 +1162,9 @@
 
 		utils = 'loading';
 
-		var url = new URL( config.utilsUrl, document.baseURI ).href;
-
 		try {
+			var url = new URL( config.utilsUrl, document.baseURI ).href;
+
 			lib.attachUtils( function () {
 				return import( url );
 			} ).then( function () {

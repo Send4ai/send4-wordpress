@@ -44,7 +44,7 @@ $send4_bar_account = $data['account'];
 					printf(
 						/* translators: %s: the configured URL. */
 						esc_html__( 'Send4 is configured to send to %s, which is not a Send4 address. Nothing will be sent until that is corrected.', 'send4' ),
-						'<code>' . esc_html( Send4_Settings::base_url() ) . '</code>'
+						'<code>' . esc_html( Send4_Settings::display_base_url() ) . '</code>'
 					);
 					?>
 				</p>

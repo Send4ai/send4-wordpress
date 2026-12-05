@@ -70,7 +70,40 @@ class Send4_Submission_Id {
 			return $secret;
 		}
 
+		// Two first submissions at once each made a secret, and the one written
+		// last replaced the other: the entry the first was made for would get
+		// a different id if it were ever sent again, and Send4 would take it
+		// for a new lead. add_option() does not help, as WordPress writes it
+		// as an upsert. INSERT IGNORE lets only the first writer in, and
+		// everyone reads back what it wrote.
+		global $wpdb;
+
 		$secret = self::random_hex( 32 );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a write only the first request may make, then the value it made; the caches are dropped below.
+		$wpdb->query(
+			$wpdb->prepare(
+				"INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+				self::SECRET_OPTION,
+				$secret
+			)
+		);
+		$stored = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::SECRET_OPTION ) );
+		// phpcs:enable
+
+		wp_cache_delete( self::SECRET_OPTION, 'options' );
+		$notoptions = wp_cache_get( 'notoptions', 'options' );
+
+		if ( is_array( $notoptions ) && isset( $notoptions[ self::SECRET_OPTION ] ) ) {
+			unset( $notoptions[ self::SECRET_OPTION ] );
+			wp_cache_set( 'notoptions', $notoptions, 'options' );
+		}
+
+		if ( is_string( $stored ) && 32 <= strlen( $stored ) ) {
+			return $stored;
+		}
+
+		// Something not a secret is stored there: replaced, as before.
 		update_option( self::SECRET_OPTION, $secret, false );
 
 		return $secret;

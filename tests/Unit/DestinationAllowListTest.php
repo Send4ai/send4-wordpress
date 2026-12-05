@@ -102,6 +102,7 @@ class Send4_Destination_Allow_List_Test extends Send4_Test_Case {
 			'the loopback address'   => array( 'http://127.0.0.1:9200' ),
 			'the host from Docker'   => array( 'http://host.docker.internal:8080' ),
 			'a .local name'          => array( 'http://app.send4.local' ),
+			'the IPv6 loopback'      => array( 'http://[::1]:8000' ),
 		);
 	}
 
@@ -131,6 +132,18 @@ class Send4_Destination_Allow_List_Test extends Send4_Test_Case {
 			'somebody else entirely' => array(
 				'https://evil.com',
 				'it is not Send4 at all',
+			),
+			'a backslash a browser reads as a slash' => array(
+				'https://evil.com\\.send4.ai',
+				'PHP reads the host as ending in .send4.ai, a browser goes to evil.com',
+			),
+			'a query on the root' => array(
+				'https://app.send4.ai?to=evil.com',
+				'every path would be appended after it',
+			),
+			'a fragment on the root' => array(
+				'https://app.send4.ai#x',
+				'every path would be appended after it',
 			),
 			'a suffix that only looks like Send4' => array(
 				'https://app.send4.ai.evil.com',
@@ -283,5 +296,52 @@ class Send4_Destination_Allow_List_Test extends Send4_Test_Case {
 			'a bare path'                => array( '/wp-admin/', 'there is no host to check' ),
 			'not a URL at all'           => array( 'approve me', 'neither scheme nor host' ),
 		);
+	}
+	/**
+	 * The approval link the Connect button follows is read the same way: a
+	 * host with a character no host name has is refused, whatever it ends in.
+	 *
+	 * @return void
+	 */
+	public function test_an_approval_link_a_browser_reads_differently_is_refused() {
+		$this->assertTrue( Send4_Settings::authorize_url_is_allowed( 'https://app.send4.ai/connect/wordpress/wpconnect_abc' ) );
+		$this->assertFalse( Send4_Settings::authorize_url_is_allowed( 'https://evil.com\\.send4.ai/connect' ) );
+		$this->assertFalse( Send4_Settings::authorize_url_is_allowed( 'https://evil.com%2f.send4.ai/connect' ) );
+		$this->assertFalse( Send4_Settings::authorize_url_is_allowed( 'https://app.send4.ai@evil.com/connect' ) );
+	}
+
+	/**
+	 * The screens print the address without a username or password in it.
+	 *
+	 * @return void
+	 */
+	public function test_the_printed_address_carries_no_credentials() {
+		update_option( Send4_Settings::BASE_URL_OPTION, 'https://proxy:hunter2@staging.send4.ai/base', false );
+
+		$this->assertSame( 'https://staging.send4.ai/base', Send4_Settings::display_base_url() );
+		$this->assertSame( 'https://staging.send4.ai/base', Send4_Settings::web_app_url() );
+		$this->assertSame( 'https://app.send4.ai', Send4_Settings::display_base_url( 'https://app.send4.ai' ) );
+	}
+
+	/**
+	 * "Open web app" never follows an option to somewhere that is not Send4.
+	 *
+	 * @return void
+	 */
+	public function test_open_web_app_falls_back_to_send4_for_an_address_that_is_not_one() {
+		update_option( Send4_Settings::BASE_URL_OPTION, 'https://evil.example', false );
+
+		$this->assertSame( Send4_Settings::DEFAULT_BASE_URL, Send4_Settings::web_app_url() );
+
+		$send4_bar_title   = 'Connection';
+		$send4_bar_state   = 'connected';
+		$send4_bar_account = '';
+
+		ob_start();
+		include SEND4_PLUGIN_DIR . 'admin/views/partials/app-bar.php';
+		$html = (string) ob_get_clean();
+
+		$this->assertStringNotContainsString( 'evil.example', $html );
+		$this->assertStringContainsString( 'href="' . Send4_Settings::DEFAULT_BASE_URL . '"', $html );
 	}
 }

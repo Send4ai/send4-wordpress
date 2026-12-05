@@ -331,4 +331,76 @@ class Send4_Wpforms_Phone_Validation_Test extends Send4_Test_Case {
 		$this->assertNotEmpty( $errors[31][2] ?? '' );
 		$this->assertSame( array(), $this->formatAfter( $this->fixture( 'wpforms/submission.php' )['form_data'], true ), 'And not a second time.' );
 	}
+
+	/**
+	 * WPForms Pro's Phone field in its US format takes ten digits and no
+	 * country code, so Send4's check stands aside, as for a mask, says so
+	 * once, and the mapping screen is told why.
+	 *
+	 * @return void
+	 */
+	public function test_a_pro_phone_field_in_the_us_format_is_left_to_wpforms() {
+		$this->enableChecking();
+		Send4_Logger::clear();
+
+		$form_data                          = $this->fixture( 'wpforms/submission.php' )['form_data'];
+		$form_data['fields']['2']['type']   = 'phone';
+		$form_data['fields']['2']['format'] = 'us';
+
+		$this->assertSame( array(), $this->process( array( 2 => '(415) 555-0132' ), $form_data ) );
+		$this->assertSame( array(), $this->process( array( 2 => '(415) 555-0133' ), $form_data ) );
+
+		$warnings = array_values(
+			array_filter(
+				Send4_Logger::entries(),
+				static function ( $entry ) {
+					return 'warning' === $entry['level'];
+				}
+			)
+		);
+
+		$this->assertCount( 1, $warnings );
+		$this->assertStringContainsString( '"US"', $warnings[0]['message'] );
+
+		$adapter = new Send4_Adapter_Wpforms();
+
+		$this->assertSame( 'us', $adapter->phone_format( $form_data, '2' ) );
+		$this->assertSame( '', $adapter->phone_format( $form_data, '1' ), 'Only a Phone field has a format.' );
+
+		// The Smart and International formats keep the check.
+		$form_data['fields']['2']['format'] = 'smart';
+
+		$this->assertArrayHasKey( '2', $this->process( array( 2 => self::BAD_PHONE ), $form_data )[31] );
+	}
+
+	/**
+	 * Neither the US nor the Smart format gets our picker: the first would
+	 * refuse what it writes, the second has a picker of its own.
+	 *
+	 * @return void
+	 */
+	public function test_a_pro_phone_field_in_the_us_or_smart_format_gets_no_picker() {
+		$this->enableChecking();
+		Send4_Settings::update_form( self::FORM_KEY, array( 'phone_field' => array( 'picker' => true ) ) );
+
+		$form_data                        = $this->fixture( 'wpforms/submission.php' )['form_data'];
+		$form_data['fields']['2']['type'] = 'phone';
+
+		foreach ( array( 'us', 'smart' ) as $format ) {
+			Send4_Phone_Field::reset();
+			$form_data['fields']['2']['format'] = $format;
+
+			Send4_Phone_Field::on_wpforms_render( $form_data );
+
+			$this->assertNull( Send4_Phone_Field::config(), $format . ': no target.' );
+		}
+
+		Send4_Phone_Field::reset();
+		$form_data['fields']['2']['format'] = 'international';
+
+		Send4_Phone_Field::on_wpforms_render( $form_data );
+
+		$this->assertSame( self::FORM_KEY, Send4_Phone_Field::config()['targets'][0]['key'] );
+		Send4_Phone_Field::reset();
+	}
 }

@@ -460,12 +460,7 @@ class Send4_Admin_Outage_Test extends Send4_Test_Case {
 	public function test_a_return_leg_whose_handshake_times_out_keeps_the_new_credential() {
 		global $pagenow;
 
-		Send4_Settings::update_connection(
-			array(
-				'connect_id'     => 'wpconnect_abc123',
-				'connect_secret' => 'shhh',
-			)
-		);
+		Send4_Connect_Attempt::start( 'wpconnect_abc123', 'shhh' );
 
 		$pagenow                  = 'admin.php';
 		$_GET['page']             = Send4_Admin::CONNECTION_SLUG;
@@ -496,8 +491,7 @@ class Send4_Admin_Outage_Test extends Send4_Test_Case {
 		$connection = Send4_Settings::connection();
 		$this->assertSame( 'minted-id', $connection['client_id'] );
 		$this->assertSame( 'minted-secret', $connection['client_secret'] );
-		$this->assertSame( '', $connection['connect_id'] );
-		$this->assertSame( '', $connection['connect_secret'] );
+		$this->assertFalse( get_option( Send4_Connect_Attempt::OPTION ) );
 
 		// The workspace name the handshake did not bring is filled in by the
 		// next one that works.

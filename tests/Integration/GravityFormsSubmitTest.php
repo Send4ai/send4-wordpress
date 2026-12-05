@@ -177,4 +177,53 @@ class Send4_Gravity_Forms_Submit_Test extends Send4_Test_Case {
 		$this->assertSame( 0, $this->http->requestCount() );
 		$this->assertSame( array(), $this->queueRows() );
 	}
+
+	/**
+	 * A Single Line Text field with "Enable Password Input" on is a password
+	 * box, and the Stripe add-on's card field is a payment: neither is
+	 * described for mapping nor sent.
+	 *
+	 * @return void
+	 */
+	public function test_a_password_input_and_a_card_field_are_never_sent() {
+		$this->enableFixtureForm();
+		$this->registerAdapterHooks();
+
+		$form             = $this->fixture( 'gravityforms/form.php' );
+		$form['fields'][] = array(
+			'id'                  => 8,
+			'label'               => 'Choose a password',
+			'type'                => 'text',
+			'enablePasswordInput' => true,
+		);
+		$form['fields'][] = array(
+			'id'    => 9,
+			'label' => 'Card',
+			'type'  => 'stripe_creditcard',
+		);
+
+		$entry      = $this->fixture( 'gravityforms/entry.php' );
+		$entry['8'] = 'hunter2-secret';
+		$entry['9'] = 'XXXXXXXXXXXX4242';
+
+		$this->http->queueToken();
+		$this->http->queue202();
+
+		do_action( 'gform_after_submission', $entry, $form );
+
+		$sent = (string) wp_json_encode( $this->http->lastBody() );
+
+		$this->assertStringNotContainsString( 'hunter2-secret', $sent );
+		$this->assertStringNotContainsString( '4242', $sent );
+
+		GFAPI::$forms = array( $form );
+		$detected     = ( new Send4_Adapter_Gravityforms() )->detect_forms();
+		GFAPI::$forms = array();
+
+		$ids = wp_list_pluck( $detected[0]['fields'], 'id' );
+
+		$this->assertNotContains( '8', $ids, 'Not offered for mapping either.' );
+		$this->assertNotContains( '9', $ids );
+		$this->assertContains( '5', $ids, 'A plain text field still is.' );
+	}
 }

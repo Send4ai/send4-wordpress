@@ -60,7 +60,7 @@ defined( 'ABSPATH' ) || exit;
 			</span>
 		<?php endif; ?>
 
-		<a class="send4-btn send4-btn--ghost" href="<?php echo esc_url( Send4_Settings::base_url() ); ?>" target="_blank" rel="noopener noreferrer">
+		<a class="send4-btn send4-btn--ghost" href="<?php echo esc_url( Send4_Settings::web_app_url() ); ?>" target="_blank" rel="noopener noreferrer">
 			<?php esc_html_e( 'Open web app', 'send4' ); ?>
 			<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
 		</a>

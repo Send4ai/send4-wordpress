@@ -442,7 +442,9 @@ class Send4_Adapter_Elementor implements Send4_Form_Adapter, Send4_Validating_Ad
 				continue;
 			}
 
-			$type = isset( $field['field_type'] ) ? (string) $field['field_type'] : '';
+			// Elementor leaves a setting out of the saved widget while it has
+			// its default value: a field with no field_type is a Text field.
+			$type = isset( $field['field_type'] ) && '' !== (string) $field['field_type'] ? (string) $field['field_type'] : 'text';
 			$id   = isset( $field['custom_id'] ) ? (string) $field['custom_id'] : '';
 
 			if ( '' === $id || in_array( $type, self::$ignored_types, true ) ) {

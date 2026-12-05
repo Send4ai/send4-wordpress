@@ -33,15 +33,23 @@ $send4_reach_warning = Send4_Connection::reach_warning(
 	$send4_on_form
 );
 
-// A Gravity Forms phone field in its "standard" format accepts US numbers only,
-// so neither phone check runs on it. Said here, where they are switched on.
+// A phone field that cannot hold a country code: Gravity Forms' "standard"
+// format and WPForms Pro's "US" format accept US numbers only, and a Ninja
+// Forms input mask that does not open with + keeps the code out. Neither phone
+// check runs on such a field. Said here, where they are switched on.
 $send4_us_only = false;
+$send4_masked  = false;
 
 foreach ( $send4_fields as $send4_field ) {
-	if ( ! empty( $send4_field['us_only'] ) && (string) $send4_field['id'] === (string) $form['mapping']['phone'] ) {
-		$send4_us_only = true;
+	if ( (string) $send4_field['id'] !== (string) $form['mapping']['phone'] ) {
+		continue;
 	}
+
+	$send4_us_only = ! empty( $send4_field['us_only'] );
+	$send4_masked  = ! empty( $send4_field['masked'] );
 }
+
+$send4_plugin = strtok( $form_key, ':' );
 
 $send4_bar_title   = __( 'Forms & Triggers', 'send4' );
 $send4_bar_state   = Send4_Connection::connection_state( $handshake );
@@ -152,9 +160,17 @@ $send4_bar_account = 'connected' === $send4_bar_state && is_array( $handshake ) 
 							</p>
 						<?php endif; ?>
 
-						<?php if ( $send4_us_only ) : ?>
+						<?php if ( $send4_us_only && 'wpforms' === $send4_plugin ) : ?>
+							<div class="send4-notice send4-notice--warn">
+								<p><?php esc_html_e( 'This phone field uses the WPForms "US" format, which only accepts US numbers written (###) ###-####. Neither check below runs on it: WPForms would refuse every number they let through. To use them, set the field\'s Format to Smart or International in WPForms.', 'send4' ); ?></p>
+							</div>
+						<?php elseif ( $send4_us_only ) : ?>
 							<div class="send4-notice send4-notice--warn">
 								<p><?php esc_html_e( 'This phone field uses the Gravity Forms "Standard" format, which only accepts US numbers written (###) ###-####. Neither check below runs on it: Gravity Forms would refuse every number they let through. To use them, set the field\'s Phone Format to International in Gravity Forms.', 'send4' ); ?></p>
+							</div>
+						<?php elseif ( $send4_masked ) : ?>
+							<div class="send4-notice send4-notice--warn">
+								<p><?php esc_html_e( 'This phone field has an input mask that does not begin with +, so it cannot hold a country code. Neither check below runs on it: the form would refuse every number they let through. To use them, clear the field\'s input mask in Ninja Forms.', 'send4' ); ?></p>
 							</div>
 						<?php endif; ?>
 

@@ -38,11 +38,17 @@ function send4_uninstall_current_site(): void {
 	delete_option( 'send4_api_base_url' );
 	delete_option( 'send4_id_secret' );
 	delete_option( 'send4_plugin_requirement' );
+	delete_option( 'send4_connect_attempt' );
 	// Literal on purpose: the plugin's classes are not loaded during uninstall.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'send4\\_seen\\_%'" );
+	// By name as well as by the prefix below, which only reaches the options
+	// table: behind a persistent object cache these are the ones that matter.
 	delete_transient( 'send4_access_token' );
 	delete_transient( 'send4_handshake' );
+	delete_transient( 'send4_sign_in_cooldown' );
+	delete_transient( 'send4_unreachable' );
+	delete_transient( 'send4_retention_fallback' );
 	// The others are named at run time, an admin notice per user and a Gravity
 	// Forms format warning per form and field, so they go by prefix, along with
 	// any transient added after this file was last edited. Only the options
